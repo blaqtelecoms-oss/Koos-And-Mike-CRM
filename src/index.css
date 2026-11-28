@@ -1464,8 +1464,8 @@ button, a, [role="button"] {
   background: rgba(18,20,24,.54);
   border-color: rgba(255,255,255,.28);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 8px 20px rgba(0,0,0,.20);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
 }
 [data-theme="light"] .km-pill,
 [data-theme="light"] .km-icon-btn,
@@ -1634,7 +1634,7 @@ button, a, [role="button"] {
    whatever sits behind it. No pane sits on another pane. */
 
 :root {
-  --lg-surface: linear-gradient(150deg, rgba(255,255,255,.11), rgba(255,255,255,.05) 48%, rgba(255,255,255,.09));
+  --lg-surface: linear-gradient(150deg, rgba(255,255,255,.07), rgba(255,255,255,.03) 48%, rgba(255,255,255,.055));
   --lg-rim: rgba(255,255,255,.30);
   --lg-rim-bright: rgba(255,255,255,.66);
   --lg-depth: inset 0 1px 1px rgba(255,255,255,.60), inset 0 -2px 6px rgba(255,255,255,.15);
@@ -1642,7 +1642,7 @@ button, a, [role="button"] {
   --lg-text-shadow: 0 1px 2px rgba(0,0,0,.45);
 }
 [data-theme="light"] {
-  --lg-surface: linear-gradient(150deg, rgba(255,255,255,.46), rgba(255,255,255,.26) 50%, rgba(255,255,255,.38));
+  --lg-surface: linear-gradient(150deg, rgba(255,255,255,.34), rgba(255,255,255,.18) 50%, rgba(255,255,255,.27));
   --lg-rim: rgba(255,255,255,.85);
   --lg-rim-bright: #fff;
   --lg-depth: inset 0 1px 1px rgba(255,255,255,.95), inset 0 -2px 6px rgba(255,255,255,.55);
@@ -1660,8 +1660,8 @@ button, a, [role="button"] {
   border-left-color: rgba(255,255,255,.48);
   border-radius: 22px;
   box-shadow: var(--lg-shadow), var(--lg-depth);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
   text-shadow: var(--lg-text-shadow);
 }
 [data-theme="light"] .km-card,
@@ -1775,7 +1775,7 @@ button, a, [role="button"] {
   .km-sidebar {
     background:
       linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 30%, rgba(255,255,255,.08)),
-      linear-gradient(180deg, rgba(10,12,20,.34), rgba(10,12,20,.22));
+      linear-gradient(180deg, rgba(10,12,20,.24), rgba(10,12,20,.15));
     -webkit-backdrop-filter: blur(20px) saturate(160%);
     backdrop-filter: blur(20px) saturate(160%);
     border-right: 1px solid rgba(255,255,255,.22);
@@ -1790,7 +1790,7 @@ button, a, [role="button"] {
 @media (max-width: 900px) {
   .km-topbar {
     background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.06)),
-                linear-gradient(180deg, rgba(10,12,20,.32), rgba(10,12,20,.22));
+                linear-gradient(180deg, rgba(10,12,20,.22), rgba(10,12,20,.15));
     -webkit-backdrop-filter: blur(22px) saturate(160%);
     backdrop-filter: blur(22px) saturate(160%);
     border-bottom: 1px solid rgba(255,255,255,.28);
@@ -1799,7 +1799,7 @@ button, a, [role="button"] {
   .km-mnav::before {
     background:
       linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 55%, rgba(255,255,255,.12)),
-      linear-gradient(180deg, rgba(10,12,20,.32), rgba(10,12,20,.22));
+      linear-gradient(180deg, rgba(10,12,20,.22), rgba(10,12,20,.15));
     border: 1px solid rgba(255,255,255,.32);
     box-shadow:
       inset 0 1px 1px rgba(255,255,255,.60),
