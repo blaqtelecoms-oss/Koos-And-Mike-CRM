@@ -1348,15 +1348,10 @@ button, a, [role="button"] {
   z-index: 0;
 }
 [data-theme="light"] .km-app::before {
-  /* Light mode wants a bright room, not a dark garage behind a cream veil:
-     the photo is lifted and warmed so it reads as daylight showroom, and the
-     veil drops back so the scene stays sharp behind the glass. */
   background:
-    radial-gradient(900px 720px at 4% -16%, rgba(255,193,69,.16), transparent 62%),
-    radial-gradient(1000px 800px at 100% 110%, rgba(255,214,150,.18), transparent 60%),
-    linear-gradient(180deg, rgba(255,252,246,.30), rgba(255,250,240,.42)),
+    radial-gradient(900px 720px at 4% -16%, rgba(255,193,69,.12), transparent 60%),
+    linear-gradient(180deg, rgba(253,248,236,.44), rgba(253,248,236,.58)),
     url("/app-bg.png") center / cover no-repeat;
-  filter: brightness(1.85) saturate(70%) contrast(84%) sepia(.20);
 }
 
 /* Cards: clear liquid glass. Only a whisper of tint sits on the pane, so the
