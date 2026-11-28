@@ -1369,10 +1369,14 @@ button, a, [role="button"] {
   border: 0;
   border-radius: 26px;
   box-shadow:
-    0 22px 46px rgba(0,0,0,.26),
-    /* light pooling softly inward from the edge — glow, never a stroke */
-    inset 0 0 30px -8px rgba(255,255,255,.10),
-    inset 0 0 70px -26px rgba(190,215,255,.16);
+    0 22px 46px rgba(0,0,0,.28),
+    /* light gathered on the top lip, bounced back along the bottom */
+    inset 0 1px 0 rgba(255,255,255,.52),
+    inset 0 -1px 0 rgba(255,255,255,.16),
+    /* prismatic bloom: cool on the left, warm on the right, soft — no line */
+    inset 3px 0 12px -6px rgba(186,214,255,.55),
+    inset -3px 0 12px -6px rgba(255,205,170,.50),
+    inset 0 -3px 14px -8px rgba(255,236,200,.55);
   -webkit-backdrop-filter: blur(7px) saturate(165%) brightness(1.02);
   backdrop-filter: blur(7px) saturate(165%) brightness(1.02);
   text-shadow: 0 1px 3px rgba(0,0,0,.55);
@@ -1392,8 +1396,10 @@ button, a, [role="button"] {
     linear-gradient(160deg, rgba(255,255,255,.42), rgba(255,255,255,.22) 52%, rgba(255,255,255,.34));
   box-shadow:
     0 20px 44px rgba(120,100,40,.12),
-    inset 0 0 30px -8px rgba(255,255,255,.28),
-    inset 0 0 70px -26px rgba(255,246,228,.30);
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 -1px 0 rgba(255,255,255,.50),
+    inset 3px 0 12px -6px rgba(255,255,255,.90),
+    inset -3px 0 12px -6px rgba(255,240,210,.85);
   text-shadow: none;
 }
 
@@ -1408,21 +1414,18 @@ button, a, [role="button"] {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  padding: 18px;
+  padding: 13px;
   pointer-events: none;
-  /* Feathered, so the band has no edge of its own: the light simply thickens
-     towards the rim and melts into the pane. */
-  filter: blur(9px);
-  -webkit-backdrop-filter: blur(2px) saturate(215%) brightness(1.14);
-  backdrop-filter: blur(2px) saturate(215%) brightness(1.14);
+  -webkit-backdrop-filter: blur(2px) saturate(215%) brightness(1.16) contrast(1.08);
+  backdrop-filter: blur(2px) saturate(215%) brightness(1.16) contrast(1.08);
   background: conic-gradient(from 140deg,
-    rgba(186,214,255,.12),
-    rgba(255,255,255,.03) 18%,
-    rgba(255,214,170,.12) 38%,
-    rgba(255,255,255,.02) 55%,
-    rgba(206,186,255,.10) 74%,
-    rgba(255,255,255,.03) 88%,
-    rgba(186,214,255,.12));
+    rgba(186,214,255,.16),
+    rgba(255,255,255,.05) 18%,
+    rgba(255,214,170,.16) 38%,
+    rgba(255,255,255,.04) 55%,
+    rgba(206,186,255,.14) 74%,
+    rgba(255,255,255,.05) 88%,
+    rgba(186,214,255,.16));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
