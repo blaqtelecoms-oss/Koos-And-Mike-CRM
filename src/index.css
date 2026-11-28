@@ -1364,24 +1364,21 @@ button, a, [role="button"] {
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(120% 90% at 50% -30%, rgba(255,255,255,.12), rgba(255,255,255,0) 62%),
-    linear-gradient(160deg, rgba(14,16,20,.26), rgba(10,12,16,.13) 52%, rgba(16,18,23,.22));
+    radial-gradient(120% 90% at 50% -30%, rgba(255,255,255,.14), rgba(255,255,255,0) 62%),
+    linear-gradient(160deg, rgba(14,16,20,.36), rgba(10,12,16,.20) 52%, rgba(16,18,23,.32));
   border: 0;
   border-radius: 26px;
   box-shadow:
     0 22px 46px rgba(0,0,0,.28),
-    /* bright specular lip on the top edge, light bounced back underneath */
-    inset 0 1px 0 rgba(255,255,255,.72),
-    inset 0 -1px 0 rgba(255,255,255,.22),
+    /* light gathered on the top lip, bounced back along the bottom */
+    inset 0 1px 0 rgba(255,255,255,.52),
+    inset 0 -1px 0 rgba(255,255,255,.16),
     /* prismatic bloom: cool on the left, warm on the right, soft — no line */
-    inset 3px 0 12px -6px rgba(186,214,255,.60),
-    inset -3px 0 12px -6px rgba(255,205,170,.55),
-    inset 0 -3px 14px -8px rgba(255,236,200,.55),
-    /* chromatic dispersion: a hair of cyan on one flank, magenta on the other */
-    inset 1px 1px 0 -1px rgba(160,225,255,.55),
-    inset -1px -1px 0 -1px rgba(255,170,205,.42);
-  -webkit-backdrop-filter: blur(6px) saturate(175%) brightness(1.03);
-  backdrop-filter: blur(6px) saturate(175%) brightness(1.03);
+    inset 3px 0 12px -6px rgba(186,214,255,.55),
+    inset -3px 0 12px -6px rgba(255,205,170,.50),
+    inset 0 -3px 14px -8px rgba(255,236,200,.55);
+  -webkit-backdrop-filter: blur(7px) saturate(165%) brightness(1.02);
+  backdrop-filter: blur(7px) saturate(165%) brightness(1.02);
   text-shadow: 0 1px 3px rgba(0,0,0,.55);
   transition: background .22s ease, box-shadow .22s ease;
 }
@@ -1395,16 +1392,14 @@ button, a, [role="button"] {
 [data-theme="light"] .km-card-tight,
 [data-theme="light"] .km-app .bg-card {
   background:
-    radial-gradient(120% 90% at 50% -30%, rgba(255,255,255,.30), rgba(255,255,255,0) 62%),
-    linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.16) 52%, rgba(255,255,255,.27));
+    radial-gradient(120% 90% at 50% -30%, rgba(255,255,255,.35), rgba(255,255,255,0) 62%),
+    linear-gradient(160deg, rgba(255,255,255,.42), rgba(255,255,255,.22) 52%, rgba(255,255,255,.34));
   box-shadow:
     0 20px 44px rgba(120,100,40,.12),
-    inset 0 1px 0 rgba(255,255,255,.95),
-    inset 0 -1px 0 rgba(255,255,255,.62),
-    inset 3px 0 12px -6px rgba(255,255,255,.95),
-    inset -3px 0 12px -6px rgba(255,240,210,.90),
-    inset 1px 1px 0 -1px rgba(175,225,255,.60),
-    inset -1px -1px 0 -1px rgba(255,180,215,.45);
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 -1px 0 rgba(255,255,255,.50),
+    inset 3px 0 12px -6px rgba(255,255,255,.90),
+    inset -3px 0 12px -6px rgba(255,240,210,.85);
   text-shadow: none;
 }
 
@@ -1419,24 +1414,18 @@ button, a, [role="button"] {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  padding: 16px;
+  padding: 13px;
   pointer-events: none;
-  -webkit-backdrop-filter: blur(4px) saturate(250%) brightness(1.24) contrast(1.12);
-  backdrop-filter: blur(4px) saturate(250%) brightness(1.24) contrast(1.12);
-  /* the rim bends the scene: cool cyan one side, warm amber the other,
-     a violet seam at the diagonal, and a bright specular line on top */
+  -webkit-backdrop-filter: blur(2px) saturate(215%) brightness(1.16) contrast(1.08);
+  backdrop-filter: blur(2px) saturate(215%) brightness(1.16) contrast(1.08);
   background: conic-gradient(from 140deg,
-    rgba(150,225,255,.26),
-    rgba(255,255,255,.14) 16%,
-    rgba(255,205,150,.26) 36%,
-    rgba(255,255,255,.10) 50%,
-    rgba(205,170,255,.24) 68%,
-    rgba(255,190,225,.20) 84%,
-    rgba(150,225,255,.26));
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.55),
-    inset 1px 0 0 rgba(150,225,255,.30),
-    inset -1px 0 0 rgba(255,180,215,.26);
+    rgba(186,214,255,.16),
+    rgba(255,255,255,.05) 18%,
+    rgba(255,214,170,.16) 38%,
+    rgba(255,255,255,.04) 55%,
+    rgba(206,186,255,.14) 74%,
+    rgba(255,255,255,.05) 88%,
+    rgba(186,214,255,.16));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -1455,18 +1444,15 @@ button, a, [role="button"] {
   border-radius: inherit;
   pointer-events: none;
   background:
-    /* specular streak raking across the top-left corner */
-    linear-gradient(118deg, rgba(255,255,255,.20) 0 9%, rgba(255,255,255,0) 24%),
-    radial-gradient(140% 70% at 50% -18%, rgba(255,255,255,.22), rgba(255,255,255,0) 62%),
-    radial-gradient(90% 60% at 50% 118%, rgba(255,240,215,.12), rgba(255,255,255,0) 60%);
+    radial-gradient(140% 70% at 50% -18%, rgba(255,255,255,.20), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 60% at 50% 118%, rgba(255,240,215,.10), rgba(255,255,255,0) 60%);
 }
 [data-theme="light"] .km-card::before,
 [data-theme="light"] .km-card-tight::before,
 [data-theme="light"] .km-app .bg-card::before {
   background:
-    linear-gradient(118deg, rgba(255,255,255,.55) 0 9%, rgba(255,255,255,0) 24%),
-    radial-gradient(140% 70% at 50% -18%, rgba(255,255,255,.48), rgba(255,255,255,0) 62%),
-    radial-gradient(90% 60% at 50% 118%, rgba(255,248,232,.34), rgba(255,255,255,0) 60%);
+    radial-gradient(140% 70% at 50% -18%, rgba(255,255,255,.45), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 60% at 50% 118%, rgba(255,248,232,.30), rgba(255,255,255,0) 60%);
 }
 
 /* Pills, chips and icon buttons: same pane, thinner */
@@ -1639,5 +1625,250 @@ button, a, [role="button"] {
 
 @media (min-width: 901px) and (prefers-reduced-motion: reduce) {
   .km-app * { transition: none !important; animation: none !important; }
+}
+
+/* ===== Liquid Glass (Apple-style optics) =====
+   The canvas carries the colour — indigo, cyan and coral orbs glowing over the
+   showroom scene — and every pane above it stays optically clear. Glass is read
+   from a 1px directional specular rim, layered inner highlights that give the
+   pane thickness, and (on the floating bars) an SVG-bent band that refracts
+   whatever sits behind it. No pane sits on another pane. */
+
+:root {
+  --mut: #b9bdc7;
+  --lg-canvas:
+    radial-gradient(62% 54% at 10% 4%, rgba(79,70,229,.58), transparent 62%),
+    radial-gradient(50% 46% at 92% 0%, rgba(34,211,238,.30), transparent 60%),
+    radial-gradient(56% 50% at 84% 98%, rgba(248,113,113,.26), transparent 64%),
+    radial-gradient(48% 44% at 16% 92%, rgba(139,92,246,.32), transparent 62%),
+    linear-gradient(165deg, rgba(7,8,18,.80), rgba(9,10,22,.84) 48%, rgba(20,10,16,.86)),
+    url("/app-bg.png") center / cover no-repeat,
+    #05060c;
+  --lg-surface: linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.07) 48%, rgba(255,255,255,.13));
+  --lg-rim: rgba(255,255,255,.30);
+  --lg-rim-bright: rgba(255,255,255,.66);
+  --lg-depth: inset 0 1px 1px rgba(255,255,255,.60), inset 0 -2px 6px rgba(255,255,255,.15);
+  --lg-shadow: 0 18px 44px rgba(0,0,0,.32);
+  --lg-text-shadow: 0 1px 2px rgba(0,0,0,.45);
+}
+[data-theme="light"] {
+  --lg-canvas:
+    radial-gradient(60% 52% at 8% 2%, rgba(129,140,248,.42), transparent 62%),
+    radial-gradient(48% 44% at 94% 0%, rgba(56,189,248,.30), transparent 60%),
+    radial-gradient(54% 48% at 86% 98%, rgba(251,146,120,.28), transparent 64%),
+    radial-gradient(46% 42% at 14% 92%, rgba(196,181,253,.34), transparent 62%),
+    linear-gradient(165deg, rgba(253,248,236,.82), rgba(255,252,244,.86) 50%, rgba(253,244,232,.86)),
+    url("/app-bg.png") center / cover no-repeat,
+    #fdf8ec;
+  --lg-surface: linear-gradient(150deg, rgba(255,255,255,.62), rgba(255,255,255,.40) 50%, rgba(255,255,255,.54));
+  --lg-rim: rgba(255,255,255,.85);
+  --lg-rim-bright: #fff;
+  --lg-depth: inset 0 1px 1px rgba(255,255,255,.95), inset 0 -2px 6px rgba(255,255,255,.55);
+  --lg-shadow: 0 18px 40px rgba(96,84,52,.16);
+  --lg-text-shadow: none;
+  --mut: #5f5a4c;
+}
+
+/* 1. Vibrant ambient canvas */
+.km-app { background: #05060c; }
+[data-theme="light"] .km-app { background: #fdf8ec; }
+.km-app::before {
+  background: var(--lg-canvas);
+  filter: none;
+}
+@media (max-width: 900px) {
+  .km-app::before { display: block; }
+}
+
+/* 2. Ultra-clear panes: specular rim, layered thickness, no frost */
+.km-card,
+.km-card-tight,
+.km-app .bg-card {
+  background: var(--lg-surface);
+  border: 1px solid var(--lg-rim);
+  border-top-color: var(--lg-rim-bright);
+  border-left-color: rgba(255,255,255,.48);
+  border-radius: 22px;
+  box-shadow: var(--lg-shadow), var(--lg-depth);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  text-shadow: var(--lg-text-shadow);
+}
+[data-theme="light"] .km-card,
+[data-theme="light"] .km-card-tight,
+[data-theme="light"] .km-app .bg-card {
+  background: var(--lg-surface);
+  border-left-color: var(--lg-rim-bright);
+  box-shadow: var(--lg-shadow), var(--lg-depth);
+}
+[data-theme="light"] .km-stat.highlight {
+  box-shadow: 0 10px 26px rgba(240,164,0,.18), var(--lg-depth);
+}
+/* the rim itself carries the specular read now — the old edge band retires */
+.km-card::after,
+.km-card-tight::after,
+.km-app .bg-card::after { display: none; }
+.km-card::before,
+.km-card-tight::before,
+.km-app .bg-card::before {
+  background:
+    linear-gradient(150deg, rgba(255,255,255,.30) 0 5%, rgba(255,255,255,0) 26%),
+    radial-gradient(120% 62% at 50% -12%, rgba(255,255,255,.18), rgba(255,255,255,0) 62%);
+}
+[data-theme="light"] .km-card::before,
+[data-theme="light"] .km-card-tight::before,
+[data-theme="light"] .km-app .bg-card::before {
+  background:
+    linear-gradient(150deg, rgba(255,255,255,.75) 0 5%, rgba(255,255,255,0) 26%),
+    radial-gradient(120% 62% at 50% -12%, rgba(255,255,255,.50), rgba(255,255,255,0) 62%);
+}
+/* the highlighted stat keeps the glass thickness under its gold glow */
+.km-stat.highlight { box-shadow: 0 10px 26px rgba(255,157,0,.20), var(--lg-depth); }
+
+/* no glass on glass: nested chips stay glossy but stop blurring */
+.km-card .km-pill,
+.km-card .km-chip,
+.km-card .km-icon-btn,
+.km-card .km-tile,
+.km-card .km-card,
+.km-card-tight .km-pill,
+.km-card-tight .km-chip,
+.km-card-tight .km-icon-btn {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 3. Liquid droplets: buttons, pills and icon buttons */
+.km-btn-primary {
+  border-radius: 999px;
+  background: linear-gradient(160deg, #ffd08a 0%, var(--gold) 42%, var(--gold-deep) 100%);
+  box-shadow:
+    0 10px 24px rgba(255,157,0,.34),
+    inset 0 1px 1px rgba(255,255,255,.80),
+    inset 0 -3px 8px rgba(150,84,0,.38);
+  transition: transform .2s cubic-bezier(.32,.72,0,1), box-shadow .2s ease;
+}
+.km-btn-primary:hover {
+  transform: scale(1.02);
+  box-shadow:
+    0 12px 28px rgba(255,157,0,.44),
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -3px 8px rgba(150,84,0,.34);
+}
+.km-pill,
+.km-chip,
+.km-icon-btn {
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,.08));
+  border: 1px solid rgba(255,255,255,.30);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.60),
+    inset 0 -2px 6px rgba(255,255,255,.15),
+    0 6px 16px rgba(0,0,0,.18);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+.km-pill:hover,
+.km-chip:hover,
+.km-icon-btn:hover { border-color: rgba(255,255,255,.58); }
+[data-theme="light"] .km-pill,
+[data-theme="light"] .km-chip,
+[data-theme="light"] .km-icon-btn {
+  background: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.46));
+  border-color: rgba(255,255,255,.90);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -2px 6px rgba(255,255,255,.50),
+    0 6px 16px rgba(96,84,52,.10);
+}
+
+/* 4. Floating bars: clear glass + an SVG-refracted edge band */
+.km-sidebar::after,
+.km-mnav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 14px;
+  -webkit-backdrop-filter: blur(1.5px) saturate(165%) brightness(1.05);
+  backdrop-filter: blur(1.5px) saturate(165%) brightness(1.05);
+  filter: url(#km-liquid-distort);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+@media (min-width: 901px) {
+  .km-sidebar {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 30%, rgba(255,255,255,.08)),
+      linear-gradient(180deg, rgba(10,12,20,.44), rgba(10,12,20,.30));
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-right: 1px solid rgba(255,255,255,.22);
+    box-shadow:
+      inset 1px 0 0 rgba(255,255,255,.28),
+      inset 0 1px 1px rgba(255,255,255,.35),
+      inset 0 -2px 6px rgba(255,255,255,.10);
+  }
+  .km-sidebar > * { position: relative; z-index: 1; }
+}
+
+@media (max-width: 900px) {
+  .km-topbar {
+    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.06)),
+                linear-gradient(180deg, rgba(10,12,20,.40), rgba(10,12,20,.30));
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    border-bottom: 1px solid rgba(255,255,255,.28);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 8px 24px rgba(0,0,0,.22);
+  }
+  .km-mnav::before {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 55%, rgba(255,255,255,.12)),
+      linear-gradient(180deg, rgba(10,12,20,.40), rgba(10,12,20,.30));
+    border: 1px solid rgba(255,255,255,.32);
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,.60),
+      inset 0 -2px 6px rgba(255,255,255,.15);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+  }
+  [data-theme="light"] .km-topbar {
+    background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.52));
+    border-bottom-color: rgba(255,255,255,.95);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.95), 0 8px 24px rgba(96,84,52,.14);
+  }
+  [data-theme="light"] .km-mnav::before {
+    background: linear-gradient(180deg, rgba(255,255,255,.80), rgba(255,255,255,.58));
+    border-color: rgba(255,255,255,.95);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.95), inset 0 -2px 6px rgba(255,255,255,.55);
+  }
+}
+
+/* Dialogs: the same clear pane, one step more substantial so data stays crisp */
+[role="dialog"] {
+  background: linear-gradient(150deg, rgba(255,255,255,.18), rgba(12,14,22,.42) 55%, rgba(255,255,255,.10));
+  border: 1px solid rgba(255,255,255,.32);
+  border-top-color: rgba(255,255,255,.62);
+  box-shadow:
+    0 34px 90px rgba(0,0,0,.48),
+    inset 0 1px 1px rgba(255,255,255,.60),
+    inset 0 -2px 6px rgba(255,255,255,.15);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  text-shadow: var(--lg-text-shadow);
+}
+[data-theme="light"] [role="dialog"] {
+  background: linear-gradient(150deg, rgba(255,255,255,.74), rgba(255,255,255,.50));
+  border-color: rgba(255,255,255,.92);
+  box-shadow:
+    0 30px 80px rgba(96,84,52,.22),
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -2px 6px rgba(255,255,255,.55);
+  text-shadow: none;
 }
 
