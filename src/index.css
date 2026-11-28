@@ -1354,29 +1354,33 @@ button, a, [role="button"] {
     url("/app-bg.png") center / cover no-repeat;
 }
 
-/* Cards: smoked-glass panes. The scene behind stays clearly visible through
-   the tint, but the pane is dark enough for the ink to read on it; the light
-   bends in a band along the edges (::after) under an iridescent hairline
-   (::before) — the reference look, with legible content. */
+/* Cards: clear liquid glass. Only a whisper of tint sits on the pane, so the
+   photo stays sharp through it; the glass is read from the way light gathers
+   and splits at its edges (::before sheen, ::after refraction band) — never
+   from a frame. */
 .km-card,
 .km-card-tight,
 .km-app .bg-card {
   position: relative;
   isolation: isolate;
-  /* Smoked tint under the specular highlight: the photo still reads through
-     the pane, but the ink always has a steady base to sit on. */
   background:
-    radial-gradient(130% 90% at 0% 0%, rgba(255,255,255,.18), rgba(255,255,255,0) 55%),
-    linear-gradient(150deg, rgba(18,20,24,.60), rgba(12,14,17,.48) 48%, rgba(20,22,26,.56));
+    radial-gradient(120% 90% at 50% -30%, rgba(255,255,255,.14), rgba(255,255,255,0) 62%),
+    linear-gradient(160deg, rgba(14,16,20,.36), rgba(10,12,16,.20) 52%, rgba(16,18,23,.32));
   border: 0;
   border-radius: 26px;
   box-shadow:
-    0 26px 60px rgba(0,0,0,.38),
-    inset 0 1px 0 rgba(255,255,255,.34);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
-  backdrop-filter: blur(10px) saturate(140%);
-  text-shadow: 0 1px 2px rgba(0,0,0,.42);
-  transition: background .22s ease, border-color .22s ease, box-shadow .22s ease;
+    0 22px 46px rgba(0,0,0,.28),
+    /* light gathered on the top lip, bounced back along the bottom */
+    inset 0 1px 0 rgba(255,255,255,.52),
+    inset 0 -1px 0 rgba(255,255,255,.16),
+    /* prismatic bloom: cool on the left, warm on the right, soft — no line */
+    inset 3px 0 12px -6px rgba(186,214,255,.55),
+    inset -3px 0 12px -6px rgba(255,205,170,.50),
+    inset 0 -3px 14px -8px rgba(255,236,200,.55);
+  -webkit-backdrop-filter: blur(7px) saturate(165%) brightness(1.02);
+  backdrop-filter: blur(7px) saturate(165%) brightness(1.02);
+  text-shadow: 0 1px 3px rgba(0,0,0,.55);
+  transition: background .22s ease, box-shadow .22s ease;
 }
 .km-card input,
 .km-card textarea,
@@ -1387,16 +1391,21 @@ button, a, [role="button"] {
 [data-theme="light"] .km-card,
 [data-theme="light"] .km-card-tight,
 [data-theme="light"] .km-app .bg-card {
-  background: linear-gradient(150deg, rgba(255,255,255,.70), rgba(255,255,255,.54) 48%, rgba(255,255,255,.64));
-  border-color: rgba(255,255,255,.72);
+  background:
+    radial-gradient(120% 90% at 50% -30%, rgba(255,255,255,.35), rgba(255,255,255,0) 62%),
+    linear-gradient(160deg, rgba(255,255,255,.42), rgba(255,255,255,.22) 52%, rgba(255,255,255,.34));
   box-shadow:
-    0 22px 50px rgba(120,100,40,.14),
-    inset 0 1px 0 rgba(255,255,255,.85);
+    0 20px 44px rgba(120,100,40,.12),
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 -1px 0 rgba(255,255,255,.50),
+    inset 3px 0 12px -6px rgba(255,255,255,.90),
+    inset -3px 0 12px -6px rgba(255,240,210,.85);
   text-shadow: none;
 }
 
-/* Refracted edge band: the backdrop is bent and lifted in a ring just inside
-   the rim, so the photo ripples at the glass edge like the reference. */
+/* Thick-glass edge: in a band just inside the edge the backdrop is bent,
+   lifted and split into warm and cool light, so the photo ripples through
+   the rim the way it does in the reference. Soft, never a stroke. */
 .km-card::after,
 .km-card-tight::after,
 .km-app .bg-card::after {
@@ -1405,18 +1414,46 @@ button, a, [role="button"] {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  padding: 16px;
+  padding: 13px;
   pointer-events: none;
-  -webkit-backdrop-filter: blur(3px) saturate(190%) brightness(1.08) contrast(1.05);
-  backdrop-filter: blur(3px) saturate(190%) brightness(1.08) contrast(1.05);
+  -webkit-backdrop-filter: blur(2px) saturate(215%) brightness(1.16) contrast(1.08);
+  backdrop-filter: blur(2px) saturate(215%) brightness(1.16) contrast(1.08);
+  background: conic-gradient(from 140deg,
+    rgba(186,214,255,.16),
+    rgba(255,255,255,.05) 18%,
+    rgba(255,214,170,.16) 38%,
+    rgba(255,255,255,.04) 55%,
+    rgba(206,186,255,.14) 74%,
+    rgba(255,255,255,.05) 88%,
+    rgba(186,214,255,.16));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
 }
 
-/* No rim: the pane is defined by its tint and light alone, so nothing reads
-   as a frame around the content. */
+/* Specular sheen: light pooling at the top of the pane and glowing faintly
+   along the bottom lip — the interior reads as glass with no outline. */
+.km-card::before,
+.km-card-tight::before,
+.km-app .bg-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(140% 70% at 50% -18%, rgba(255,255,255,.20), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 60% at 50% 118%, rgba(255,240,215,.10), rgba(255,255,255,0) 60%);
+}
+[data-theme="light"] .km-card::before,
+[data-theme="light"] .km-card-tight::before,
+[data-theme="light"] .km-app .bg-card::before {
+  background:
+    radial-gradient(140% 70% at 50% -18%, rgba(255,255,255,.45), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 60% at 50% 118%, rgba(255,248,232,.30), rgba(255,255,255,0) 60%);
+}
 
 /* Pills, chips and icon buttons: same pane, thinner */
 .km-pill,
