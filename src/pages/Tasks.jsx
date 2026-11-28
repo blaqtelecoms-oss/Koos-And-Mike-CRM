@@ -98,7 +98,7 @@ export default function Tasks() {
         </div>
       </GlassCard>
 
-      <div className="km-main-grid" style={{ gridTemplateColumns: "2fr 1fr" }}>
+      <div className="km-main-grid km-tasks-grid">
         {/* Tasks list */}
         <div>
           {tasks.length === 0 ? (

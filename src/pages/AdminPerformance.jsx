@@ -211,7 +211,7 @@ export default function AdminPerformance() {
         </div>
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-5 sm:space-y-8">
 
         {/* Portal Links — only for Blaq Telecoms admin */}
         {user?.email?.toLowerCase().includes("blaq") && (
@@ -234,16 +234,16 @@ export default function AdminPerformance() {
         )}
 
         {/* Date Selector */}
-        <div className="flex items-center gap-4">
-          <h2 className="text-2xl font-bold text-gray-900">Daily Performance Report</h2>
-          <div className="flex items-center gap-2 ml-auto rounded-xl border overflow-hidden" style={{ borderColor: "var(--glass-border)" }}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Daily Performance Report</h2>
+          <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto rounded-xl border overflow-hidden" style={{ borderColor: "var(--glass-border)" }}>
             <button
               onClick={() => setSelectedDate(moment(selectedDate).subtract(1, "day").format("YYYY-MM-DD"))}
-              className="p-2 hover:bg-white/70 transition-colors"
+              className="p-2 hover:bg-white/70 transition-colors shrink-0"
             >
               <ChevronLeft className="w-4 h-4" style={{ color: "var(--mut)" }} />
             </button>
-            <div className="px-4 py-2 text-gray-900 text-sm font-medium" style={{ background: "var(--glass)" }}>
+            <div className="flex-1 sm:flex-none px-3 sm:px-4 py-2 text-gray-900 text-sm font-medium text-center sm:text-left" style={{ background: "var(--glass)" }}>
               {moment(selectedDate).format("dddd, DD MMM YYYY")}
               {isYesterday && <span className="ml-2 text-xs" style={{ color: GOLD }}>(Yesterday)</span>}
               {selectedDate === moment().format("YYYY-MM-DD") && <span className="ml-2 text-xs" style={{ color: "var(--mut)" }}>(Today)</span>}
@@ -251,7 +251,7 @@ export default function AdminPerformance() {
             <button
               onClick={() => setSelectedDate(moment(selectedDate).add(1, "day").format("YYYY-MM-DD"))}
               disabled={selectedDate >= moment().format("YYYY-MM-DD")}
-              className="p-2 hover:bg-white/70 transition-colors disabled:opacity-30"
+              className="p-2 hover:bg-white/70 transition-colors disabled:opacity-30 shrink-0"
             >
               <ChevronRight className="w-4 h-4" style={{ color: "var(--mut)" }} />
             </button>
@@ -317,7 +317,7 @@ export default function AdminPerformance() {
             {/* CC Follow-up Detail Table */}
             {followUpsOnDate.filter(f => ccAgentNames.includes(f.reported_by)).length > 0 && (
               <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "var(--glass-border)" }}>
-                <div className="px-6 py-4 border-b" style={{ background: "var(--line)", borderColor: "var(--glass-border)" }}>
+                <div className="px-4 py-4 sm:px-6 border-b" style={{ background: "var(--line)", borderColor: "var(--glass-border)" }}>
                   <h3 className="text-gray-900 font-bold flex items-center gap-2">
                     <Phone className="w-4 h-4" style={{ color: GOLD }} />
                     Call Centre Activity — {moment(selectedDate).format("DD MMM YYYY")}
@@ -571,14 +571,14 @@ export default function AdminPerformance() {
                   if (staffByRole.length === 0) return null;
                 return (
                   <div key={role} className="rounded-2xl border overflow-hidden" style={{ borderColor: "var(--glass-border)" }}>
-                    <div className="px-6 py-4 border-b" style={{ background: "var(--line)", borderColor: "var(--glass-border)" }}>
+                    <div className="px-4 py-4 sm:px-6 border-b" style={{ background: "var(--line)", borderColor: "var(--glass-border)" }}>
                       <h3 className="text-gray-900 font-bold">{role === "Sales" ? "Sales Consultants" : "Call Centre Agents"} ({staffByRole.length})</h3>
                     </div>
                     <div className="divide-y" style={{ borderColor: "var(--line)" }}>
                       {staffByRole.map(staff => (
-                        <div key={staff.id} className="px-6 py-4 hover:bg-black/5 transition-colors">
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="flex-1">
+                        <div key={staff.id} className="px-4 py-4 sm:px-6 hover:bg-black/5 transition-colors">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                            <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-2">
                                 <p className="text-gray-900 font-semibold">{staff.name}</p>
                                 {staff.is_manager && <span className="text-xs px-2 py-1 rounded" style={{ background: "rgba(255,157,0,.14)", color: GOLD }}>Manager</span>}
@@ -589,7 +589,7 @@ export default function AdminPerformance() {
                                 {staff.whatsapp_number && <p className="text-gray-600">💬 {staff.whatsapp_number}</p>}
                               </div>
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2 sm:justify-end">
                               <Button
                                 onClick={() => {
                                   setEditingStaff(staff);
@@ -643,7 +643,7 @@ export default function AdminPerformance() {
         {/* Leads received that day — detail table */}
         {leadsOnDate.length > 0 && (
           <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "var(--glass-border)" }}>
-            <div className="px-6 py-4 border-b" style={{ background: "var(--line)", borderColor: "var(--glass-border)" }}>
+            <div className="px-4 py-4 sm:px-6 border-b" style={{ background: "var(--line)", borderColor: "var(--glass-border)" }}>
               <h3 className="text-gray-900 font-bold flex items-center gap-2">
                 <Star className="w-4 h-4" style={{ color: GOLD }} />
                 Leads Received — {moment(selectedDate).format("DD MMM YYYY")} ({leadsOnDate.length})

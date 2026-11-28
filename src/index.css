@@ -564,6 +564,9 @@ body:has(.km-app) {
 /* ===== Grids ===== */
 .km-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
 .km-main-grid { display: grid; grid-template-columns: 2.7fr 1fr; gap: 14px; }
+.km-main-grid > *, .km-two-col > * { min-width: 0; }
+/* Tasks page keeps its own desktop ratio but still collapses to one column on phones */
+.km-tasks-grid { grid-template-columns: 2fr 1fr; }
 .km-two-col { display: grid; grid-template-columns: 1fr 1.75fr; gap: 14px; }
 .km-tiles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .km-3cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
