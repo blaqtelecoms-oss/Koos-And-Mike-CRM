@@ -46,6 +46,10 @@
   --chart-3: 0 0% 55%;
   --chart-4: 35 70% 60%;
   --chart-5: 0 0% 70%;
+  --kb-card: #141414;
+  --kb-card-drag: #1e1a0e;
+  --kb-border: rgba(255,255,255,.07);
+  --kb-col-border: rgba(255,255,255,.04);
   --sidebar-bg: linear-gradient(180deg, #161616, #0c0c0c 70%);
   --sidebar-ink: #fff;
   --sidebar-mut: #b8b095;
@@ -55,6 +59,10 @@
 
 /* ===== Light theme (cream canvas, dark sidebar, gold accents) ===== */
 [data-theme="light"] {
+  --kb-card: #fffdf8;
+  --kb-card-drag: #fff6df;
+  --kb-border: rgba(23,19,10,.10);
+  --kb-col-border: rgba(23,19,10,.08);
   --sidebar-bg: linear-gradient(180deg, #fffdf8, #f7efdf 70%);
   --sidebar-ink: #17130a;
   --sidebar-mut: #8a8271;

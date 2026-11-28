@@ -56,8 +56,8 @@ function LeadCard({ lead, index }) {
           {...provided.dragHandleProps}
           className="rounded-xl p-3 border mb-2 cursor-grab active:cursor-grabbing transition-shadow"
           style={{
-            background: snapshot.isDragging ? "#1e1a0e" : "#141414",
-            borderColor: snapshot.isDragging ? GOLD : "#ffffff12",
+            background: snapshot.isDragging ? "var(--kb-card-drag)" : "var(--kb-card)",
+            borderColor: snapshot.isDragging ? GOLD : "var(--kb-border)",
             boxShadow: snapshot.isDragging ? `0 8px 24px #C9A84C30` : "none",
           }}
         >
@@ -212,7 +212,7 @@ export default function LeadKanban() {
             const stageLeads = leadsByStage[stage] || [];
             return (
               <div key={stage} className="flex-shrink-0 w-60 rounded-xl flex flex-col"
-                style={{ background: "transparent", border: "1px solid #ffffff0a" }}>
+                style={{ background: "transparent", border: "1px solid var(--kb-col-border)" }}>
                 {/* Column header */}
                 <div className="px-3 py-2.5 rounded-t-xl border-b flex items-center justify-between"
                   style={{ borderColor: color + "30", background: color + "12" }}>
