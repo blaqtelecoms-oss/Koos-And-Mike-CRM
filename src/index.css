@@ -1628,22 +1628,12 @@ button, a, [role="button"] {
 }
 
 /* ===== Liquid Glass (Apple-style optics) =====
-   The canvas carries the colour — indigo, cyan and coral orbs glowing over the
-   showroom scene — and every pane above it stays optically clear. Glass is read
+   The showroom scene stays exactly as it was; the panes above it read as glass
    from a 1px directional specular rim, layered inner highlights that give the
    pane thickness, and (on the floating bars) an SVG-bent band that refracts
    whatever sits behind it. No pane sits on another pane. */
 
 :root {
-  --mut: #b9bdc7;
-  --lg-canvas:
-    radial-gradient(62% 54% at 10% 4%, rgba(79,70,229,.58), transparent 62%),
-    radial-gradient(50% 46% at 92% 0%, rgba(34,211,238,.30), transparent 60%),
-    radial-gradient(56% 50% at 84% 98%, rgba(248,113,113,.26), transparent 64%),
-    radial-gradient(48% 44% at 16% 92%, rgba(139,92,246,.32), transparent 62%),
-    linear-gradient(165deg, rgba(7,8,18,.80), rgba(9,10,22,.84) 48%, rgba(20,10,16,.86)),
-    url("/app-bg.png") center / cover no-repeat,
-    #05060c;
   --lg-surface: linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.07) 48%, rgba(255,255,255,.13));
   --lg-rim: rgba(255,255,255,.30);
   --lg-rim-bright: rgba(255,255,255,.66);
@@ -1652,35 +1642,15 @@ button, a, [role="button"] {
   --lg-text-shadow: 0 1px 2px rgba(0,0,0,.45);
 }
 [data-theme="light"] {
-  --lg-canvas:
-    radial-gradient(60% 52% at 8% 2%, rgba(129,140,248,.42), transparent 62%),
-    radial-gradient(48% 44% at 94% 0%, rgba(56,189,248,.30), transparent 60%),
-    radial-gradient(54% 48% at 86% 98%, rgba(251,146,120,.28), transparent 64%),
-    radial-gradient(46% 42% at 14% 92%, rgba(196,181,253,.34), transparent 62%),
-    linear-gradient(165deg, rgba(253,248,236,.82), rgba(255,252,244,.86) 50%, rgba(253,244,232,.86)),
-    url("/app-bg.png") center / cover no-repeat,
-    #fdf8ec;
   --lg-surface: linear-gradient(150deg, rgba(255,255,255,.62), rgba(255,255,255,.40) 50%, rgba(255,255,255,.54));
   --lg-rim: rgba(255,255,255,.85);
   --lg-rim-bright: #fff;
   --lg-depth: inset 0 1px 1px rgba(255,255,255,.95), inset 0 -2px 6px rgba(255,255,255,.55);
   --lg-shadow: 0 18px 40px rgba(96,84,52,.16);
   --lg-text-shadow: none;
-  --mut: #5f5a4c;
 }
 
-/* 1. Vibrant ambient canvas */
-.km-app { background: #05060c; }
-[data-theme="light"] .km-app { background: #fdf8ec; }
-.km-app::before {
-  background: var(--lg-canvas);
-  filter: none;
-}
-@media (max-width: 900px) {
-  .km-app::before { display: block; }
-}
-
-/* 2. Ultra-clear panes: specular rim, layered thickness, no frost */
+/* 1. Ultra-clear panes: specular rim, layered thickness, no frost */
 .km-card,
 .km-card-tight,
 .km-app .bg-card {
