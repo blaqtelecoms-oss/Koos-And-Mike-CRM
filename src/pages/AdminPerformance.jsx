@@ -650,7 +650,7 @@ export default function AdminPerformance() {
               </h3>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="ap-leads-table w-full text-sm">
                 <thead>
                   <tr style={{ borderBottom: "1px solid var(--line)" }}>
                     {["Lead Name", "Phone", "Car Interested", "Consultant", "Status", "Response Time", "Called?"].map(h => (
