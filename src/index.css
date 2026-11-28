@@ -1530,6 +1530,20 @@ button, a, [role="button"] {
     transform .22s cubic-bezier(.32,.72,0,1);
 }
 
+/* ===== Smoothness =====
+   Scrolling and route changes settle gently; motion is dropped entirely when
+   the visitor asks for reduced motion. */
+@keyframes kmPageFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  [data-page-content] { animation: kmPageFade .2s ease-out; }
+}
+
 /* ===== Liquid glass — mobile =====
    Sticky top bar, floating bottom nav, sheets and touch feedback. */
 @media (max-width: 900px) {
