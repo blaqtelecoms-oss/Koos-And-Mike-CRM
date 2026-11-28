@@ -159,25 +159,30 @@ export default function Layout({ children, currentPageName }) {
         {/* Top bar */}
         <div className="km-topbar">
           <div className="km-topbar-brand">
-            <img src={`${PUBLIC_ASSETS}/km-logo-round.png`} alt="Koos & Mike Cars" />
+            <span className="km-topbar-logo">
+              <img src={`${PUBLIC_ASSETS}/km-logo-round.png`} alt="Koos & Mike Cars" />
+            </span>
             <div>
               <b>Koos &amp; Mike</b>
               <small>Lead Management</small>
             </div>
           </div>
-          <div className="km-pill km-pill-search">
-            <Search style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
-            <span>Search…</span>
+          <div className="km-topbar-actions">
+            <div className="km-pill km-pill-search">
+              <Search style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
+              <span>Search…</span>
+            </div>
+            <div className="km-pill km-topbar-bell">
+              <Bell style={{ width: 17, height: 17, strokeWidth: 1.7 }} />
+              <span className="km-notification-dot" />
+            </div>
+            <div className="km-pill km-topbar-avatar">
+              <Avatar name={user?.full_name || user?.email || "?"} size={28} />
+              <span className="km-pill-name">{firstName}</span>
+              <i className="km-topbar-online" aria-hidden="true" />
+            </div>
+            <ThemeToggle />
           </div>
-          <div className="km-pill" style={{ padding: "0 12px" }}>
-            <Bell style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
-            <span className="km-notification-dot" />
-          </div>
-          <div className="km-pill" style={{ padding: "0 12px" }}>
-            <Avatar name={user?.full_name || user?.email || "?"} size={28} />
-            <span className="km-pill-name">{firstName}</span>
-          </div>
-          <ThemeToggle />
         </div>
 
         {/* Page content */}
