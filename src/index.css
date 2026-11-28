@@ -369,7 +369,7 @@ body:has(.km-app) {
 /* ===== Stat card ===== */
 .km-stat { font-size: 12.5px; color: var(--mut); transition: .25s; }
 .km-stat:hover { transform: translateY(-2px); border-color: rgba(255,157,0,.2); }
-.km-stat.highlight { border: 1.5px solid rgba(255,157,0,.35); box-shadow: 0 8px 24px rgba(255,157,0,.15); }
+.km-stat.highlight { box-shadow: 0 8px 24px rgba(255,157,0,.15); }
 
 .km-stat-header {
   display: flex;
@@ -1368,7 +1368,7 @@ button, a, [role="button"] {
   background:
     radial-gradient(130% 90% at 0% 0%, rgba(255,255,255,.18), rgba(255,255,255,0) 55%),
     linear-gradient(150deg, rgba(18,20,24,.60), rgba(12,14,17,.48) 48%, rgba(20,22,26,.56));
-  border: 1px solid rgba(255,255,255,.26);
+  border: 0;
   border-radius: 26px;
   box-shadow:
     0 26px 60px rgba(0,0,0,.38),
@@ -1415,30 +1415,8 @@ button, a, [role="button"] {
   mask-composite: exclude;
 }
 
-/* Iridescent rim: a 1px hairline that catches blue, white and warm light. */
-.km-card::before,
-.km-card-tight::before,
-.km-app .bg-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(135deg,
-    rgba(255,255,255,.95),
-    rgba(186,214,255,.55) 22%,
-    rgba(255,255,255,.10) 46%,
-    rgba(255,192,150,.45) 70%,
-    rgba(208,176,255,.42) 86%,
-    rgba(255,255,255,.85));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  opacity: .8;
-}
+/* No rim: the pane is defined by its tint and light alone, so nothing reads
+   as a frame around the content. */
 
 /* Pills, chips and icon buttons: same pane, thinner */
 .km-pill,
