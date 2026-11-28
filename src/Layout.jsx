@@ -64,7 +64,7 @@ export default function Layout({ children, currentPageName }) {
       {/* ===== Sidebar ===== */}
       <aside className="km-sidebar">
         {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 700, fontSize: 15, letterSpacing: "-0.2px", color: "#fff", padding: "0 6px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 700, fontSize: 15, letterSpacing: "-0.2px", color: "var(--sidebar-ink)", padding: "0 6px" }}>
           <img
             src={`${PUBLIC_ASSETS}/km-logo-round.png`}
             alt="Koos & Mike Cars"
@@ -145,7 +145,7 @@ export default function Layout({ children, currentPageName }) {
                 <b>{user.full_name || "User"}</b>
                 <small>{user.email}</small>
               </div>
-              <button onClick={handleLogout} style={{ background: "none", border: 0, cursor: "pointer", color: "#b8b095", padding: 4 }} title="Sign out">
+              <button onClick={handleLogout} style={{ background: "none", border: 0, cursor: "pointer", color: "var(--sidebar-mut)", padding: 4 }} title="Sign out">
                 <LogOut style={{ width: 18, height: 18 }} />
               </button>
             </div>
