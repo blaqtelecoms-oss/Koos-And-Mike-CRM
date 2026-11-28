@@ -154,7 +154,7 @@ body:has(.km-app) {
   min-height: 0;
   height: 100%;
   border-radius: 0;
-  padding: 22px 14px 14px;
+  padding: 22px 20px 16px;
   background: var(--sidebar-bg);
   color: #f3f3f3;
   display: flex;
@@ -180,8 +180,8 @@ body:has(.km-app) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  margin: 20px -4px 12px;
-  padding: 0 4px;
+  margin: 20px 0 12px;
+  padding: 0;
   scrollbar-width: none;
 }
 .km-nav-scroll::-webkit-scrollbar { display: none; }
@@ -191,7 +191,7 @@ body:has(.km-app) {
   letter-spacing: 1.8px;
   text-transform: uppercase;
   color: #ff9d00aa;
-  margin: 20px 14px 8px;
+  margin: 20px 12px 8px;
 }
 
 .km-nav-item {
@@ -203,7 +203,7 @@ body:has(.km-app) {
   background: none;
   color: #a3a3a3;
   font: 500 13.5px 'Inter';
-  padding: 11px 14px;
+  padding: 11px 12px;
   border-radius: 12px;
   cursor: pointer;
   margin-bottom: 3px;
@@ -530,7 +530,7 @@ body:has(.km-app) {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px;
+  padding: 11px 12px;
   border-radius: 12px;
   background: rgba(255,255,255,.04);
   border: 1px solid var(--glass-border);
@@ -545,7 +545,7 @@ body:has(.km-app) {
   gap: 8px;
   color: #ef4444;
   font-size: 12px;
-  padding: 12px 10px 2px;
+  padding: 12px 12px 2px;
   cursor: pointer;
   background: none;
   border: 0;

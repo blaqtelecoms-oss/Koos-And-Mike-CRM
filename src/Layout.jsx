@@ -64,7 +64,7 @@ export default function Layout({ children, currentPageName }) {
       {/* ===== Sidebar ===== */}
       <aside className="km-sidebar">
         {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 700, fontSize: 15, letterSpacing: "-0.2px", color: "var(--sidebar-ink)", padding: "0 6px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 700, fontSize: 15, letterSpacing: "-0.2px", color: "var(--sidebar-ink)", padding: 0 }}>
           <img
             src={`${PUBLIC_ASSETS}/km-logo-round.png`}
             alt="Koos & Mike Cars"
