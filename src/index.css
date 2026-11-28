@@ -1327,33 +1327,6 @@ button, a, [role="button"] {
    heavy blur, a thin lit top edge and a faint prismatic rim. Shared by
    desktop and mobile; the media blocks below add viewport specifics. */
 
-/* Full-bleed showroom photo behind the interface, blurred and tinted so the
-   glass panes above it have real light and colour to refract. */
-.km-app {
-  background: var(--app-canvas);
-}
-.km-app::before {
-  content: "";
-  display: block;
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background:
-    radial-gradient(900px 720px at 4% -16%, rgba(255,157,0,.10), transparent 60%),
-    linear-gradient(180deg, rgba(8,9,11,.40), rgba(6,7,9,.54)),
-    url("/app-bg.png") center / cover no-repeat;
-  filter: brightness(1.04) contrast(104%) saturate(112%);
-  pointer-events: none;
-  z-index: 0;
-}
-[data-theme="light"] .km-app::before {
-  background:
-    radial-gradient(900px 720px at 4% -16%, rgba(255,193,69,.12), transparent 60%),
-    linear-gradient(180deg, rgba(253,248,236,.44), rgba(253,248,236,.58)),
-    url("/app-bg.png") center / cover no-repeat;
-}
-
 /* Cards: clear liquid glass. Only a whisper of tint sits on the pane, so the
    photo stays sharp through it; the glass is read from the way light gathers
    and splits at its edges (::before sheen, ::after refraction band) — never
@@ -1607,22 +1580,6 @@ button, a, [role="button"] {
   }
 }
 
-/* ===== Liquid glass — desktop =====
-   The sidebar becomes a lit, translucent slab; the rest is shared above. */
-@media (min-width: 901px) {
-  .km-sidebar {
-    background:
-      linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 26%),
-      linear-gradient(180deg, rgba(22,22,22,.44), rgba(10,10,10,.56));
-    -webkit-backdrop-filter: blur(20px) saturate(175%);
-    backdrop-filter: blur(20px) saturate(175%);
-    box-shadow:
-      inset -1px 0 0 rgba(255,255,255,.10),
-      inset 0 1px 0 rgba(255,255,255,.12),
-      inset 0 -1px 0 rgba(150,195,255,.08);
-  }
-}
-
 @media (min-width: 901px) and (prefers-reduced-motion: reduce) {
   .km-app * { transition: none !important; animation: none !important; }
 }
@@ -1753,7 +1710,6 @@ button, a, [role="button"] {
 }
 
 /* 4. Floating bars: clear glass + an SVG-refracted edge band */
-.km-sidebar::after,
 .km-mnav::after {
   content: "";
   position: absolute;
@@ -1769,22 +1725,6 @@ button, a, [role="button"] {
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-}
-
-@media (min-width: 901px) {
-  .km-sidebar {
-    background:
-      linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 30%, rgba(255,255,255,.08)),
-      linear-gradient(180deg, rgba(10,12,20,.24), rgba(10,12,20,.15));
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    backdrop-filter: blur(20px) saturate(160%);
-    border-right: 1px solid rgba(255,255,255,.22);
-    box-shadow:
-      inset 1px 0 0 rgba(255,255,255,.28),
-      inset 0 1px 1px rgba(255,255,255,.35),
-      inset 0 -2px 6px rgba(255,255,255,.10);
-  }
-  .km-sidebar > * { position: relative; z-index: 1; }
 }
 
 @media (max-width: 900px) {
