@@ -1599,11 +1599,11 @@ button, a, [role="button"] {
   --lg-text-shadow: 0 1px 2px rgba(0,0,0,.45);
 }
 [data-theme="light"] {
-  --lg-surface: linear-gradient(150deg, rgba(255,255,255,.40), rgba(255,255,255,.30) 50%, rgba(255,255,255,.36));
-  --lg-rim: rgba(255,255,255,.55);
-  --lg-rim-bright: rgba(255,255,255,.72);
-  --lg-depth: inset 0 1px 0 rgba(255,255,255,.55);
-  --lg-shadow: 0 18px 40px rgba(96,84,52,.16);
+  --lg-surface: linear-gradient(160deg, rgba(255,255,255,.74), rgba(255,255,255,.58) 52%, rgba(255,255,255,.66));
+  --lg-rim: rgba(255,255,255,.92);
+  --lg-rim-bright: #fff;
+  --lg-depth: inset 0 1px 0 rgba(255,255,255,.98), inset 0 -1px 0 rgba(120,104,70,.05);
+  --lg-shadow: 0 18px 40px rgba(96,84,52,.11), 0 0 0 1px rgba(120,104,70,.06);
   --lg-text-shadow: none;
 }
 
@@ -1646,8 +1646,8 @@ button, a, [role="button"] {
 [data-theme="light"] .km-card-tight::before,
 [data-theme="light"] .km-app .bg-card::before {
   background:
-    linear-gradient(150deg, rgba(255,255,255,.16) 0 4%, rgba(255,255,255,0) 22%),
-    radial-gradient(120% 62% at 50% -12%, rgba(255,255,255,.10), rgba(255,255,255,0) 60%);
+    linear-gradient(160deg, rgba(255,255,255,.30) 0 4%, rgba(255,255,255,0) 22%),
+    radial-gradient(120% 62% at 50% -12%, rgba(255,255,255,.16), rgba(255,255,255,0) 60%);
 }
 /* the highlighted stat keeps the glass thickness under its gold glow */
 .km-stat.highlight { box-shadow: 0 10px 26px rgba(255,157,0,.20), var(--lg-depth); }
