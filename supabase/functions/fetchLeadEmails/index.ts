@@ -342,7 +342,9 @@ serve(async (req) => {
         if (!result.lead_name || !result.phone || !result.email) {
           const details = body.match(/User Details:?\s*\n+([\s\S]{0,400})/i);
           if (details) {
-            const block = details[1];
+            // The block runs on into the email's call-to-action buttons; cut it
+            // there so a button label is never mistaken for the customer name.
+            const block = details[1].split(/Respond via WhatsApp|Enquiry Details|View listing|Unsubscribe/i)[0];
             if (!result.email) {
               const emailMatch = block.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
               if (emailMatch) result.email = emailMatch[0].trim();
@@ -353,7 +355,8 @@ serve(async (req) => {
             }
             if (!result.lead_name) {
               const lines = block.split(/\n+/).map(l => l.trim()).filter(Boolean);
-              const nameLine = lines.find(l => !l.includes('@') && !/\d{3,}/.test(l) && /^[A-Za-z][A-Za-z'’.-]+(?:\s+[A-Za-z][A-Za-z'’.-]+)+$/.test(l));
+              // Single-word names are common ("Xolani"), so allow them too.
+              const nameLine = lines.find(l => !l.includes('@') && !/\d{3,}/.test(l) && /^[A-Za-z][A-Za-z'’.-]+(?:\s+[A-Za-z][A-Za-z'’.-]+)*$/.test(l));
               if (nameLine) result.lead_name = nameLine;
             }
           }
@@ -410,10 +413,33 @@ Return ONLY valid JSON.`)) || {};
         continue;
       }
 
+      // A lead is only a duplicate when that same enquiry already reached the
+      // CRM: the same listing again, or the same customer captured by another
+      // channel (website form, WhatsApp, manual entry) in the last 24 hours.
+      // Two platform enquiries for different cars are two leads, and an old
+      // record — or an old test entry — must never block a new one. Treating
+      // any known phone number as a duplicate is what dropped real enquiries.
       if (parsed.phone) {
-        const { data: existing } = await client.from('leads').select('id').eq('phone', parsed.phone).limit(1);
-        if (existing && existing.length > 0) {
-          results.push({ id: email.id, status: "skipped", reason: "Duplicate phone: " + parsed.phone });
+        const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+        const { data: recent } = await client
+          .from('leads')
+          .select('id, notes')
+          .eq('phone', parsed.phone)
+          .gte('created_date', since)
+          .limit(20);
+        const duplicate = (recent || []).find((row) => {
+          const notes = row.notes || '';
+          if (parsed.lead_ref && notes.includes(`Ref: ${parsed.lead_ref}`)) return true;
+          // No EmailID means the customer was already captured elsewhere
+          // (form, WhatsApp, manual) — this email is that same enquiry.
+          return !notes.includes('EmailID:');
+        });
+        if (duplicate) {
+          results.push({
+            id: email.id,
+            status: "skipped",
+            reason: "Enquiry already captured for " + parsed.phone,
+          });
           continue;
         }
       }
