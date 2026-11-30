@@ -10,7 +10,7 @@ const IMAP_CONFIG = {
 
 const quoteIMAP = (value) => String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
-async function connectIMAP(password, sinceDate = null, isAlreadyProcessed = null) {
+async function connectIMAP(password, sinceDate = null, loadSeen = null) {
   const socket = tls.connect({
     host: IMAP_CONFIG.host,
     port: IMAP_CONFIG.port,
@@ -96,11 +96,8 @@ async function connectIMAP(password, sinceDate = null, isAlreadyProcessed = null
   // lose leads for good, because the window moves forward on the next run.
   // Already-imported ids are skipped here so a wide window stays cheap: only
   // unseen mail is actually downloaded.
-  const ids = [];
-  for (const id of messageIds) {
-    if (isAlreadyProcessed && (await isAlreadyProcessed(id))) continue;
-    ids.push(id);
-  }
+  const seen = loadSeen ? await loadSeen(messageIds) : new Set();
+  const ids = messageIds.filter((id) => !seen.has(id));
   const batchSize = 20;
   let tagSeq = 4;
 
@@ -241,6 +238,7 @@ async function parseLeadWithLLM(prompt: string): Promise<Record<string, any>> {
 }
 
 serve(async (req) => {
+  let claimedImport = false;
   try {
     const client = db();
 
@@ -262,18 +260,19 @@ serve(async (req) => {
       sinceDate = `${day}-${month}-${year}`;
     }
 
-    // Every auto-imported lead carries "EmailID: <n>" in its notes. Ask the
-    // database per email instead of paging through leads, so an old email can
-    // never be re-imported once it drops out of the newest rows.
-    const isAlreadyProcessed = async (id: string) => {
+    // Every email already dealt with is recorded in lead_import_seen. One
+    // indexed lookup replaces a per-email search through lead notes — doing
+    // that for every message in the week-long window is what made a pass take
+    // over 30 seconds, far too slow to run every 15 seconds.
+    const loadSeen = async (ids: string[]) => {
+      const seen = new Set<string>();
+      if (ids.length === 0) return seen;
       const { data } = await client
-        .from('leads')
-        .select('notes')
-        .ilike('notes', `%EmailID: ${id}%`)
-        .limit(20);
-      // "%EmailID: 536%" also matches 5361, so confirm the id itself.
-      const exact = new RegExp(`EmailID: ${id}(\\s|$)`);
-      return (data || []).some((row) => exact.test(row.notes || ''));
+        .from('lead_import_seen')
+        .select('email_id')
+        .in('email_id', ids);
+      for (const row of data || []) seen.add(String(row.email_id));
+      return seen;
     };
 
     const emailPassword = (Deno.env.get("LEADS_EMAIL_PASSWORD") || "").trim();
@@ -281,9 +280,41 @@ serve(async (req) => {
       return json({ error: "LEADS_EMAIL_PASSWORD is not configured for this app", processed: 0 });
     }
 
+    // The schedule fires every 15 seconds, but a full pass over the mailbox
+    // takes longer than that. Claim the run with a conditional update — the
+    // database serialises it — so an overlapping tick falls through instead of
+    // downloading and importing the same enquiry twice.
+    // A pass takes a few seconds; the claim only has to outlive it. If an
+    // invocation dies mid-run the next tick takes over after 90 seconds
+    // instead of stalling the inbox.
+    const lockIso = new Date(Date.now() + 90 * 1000).toISOString();
+    const nowIso = new Date().toISOString();
+    const takeLock = (query) => query.select('id');
+    const staleClaim = await takeLock(
+      client
+        .from('lead_import_state')
+        .update({ locked_until: lockIso })
+        .eq('id', 'fetchLeadEmails')
+        .lt('locked_until', nowIso)
+    );
+    const claim =
+      (staleClaim.data || []).length > 0
+        ? staleClaim
+        : await takeLock(
+            client
+              .from('lead_import_state')
+              .update({ locked_until: lockIso })
+              .eq('id', 'fetchLeadEmails')
+              .is('locked_until', null)
+          );
+    if (!(claim.data || []).length) {
+      return json({ message: "Import already running", processed: 0 });
+    }
+    claimedImport = true;
+
     let emails = [];
     try {
-      emails = await connectIMAP(emailPassword, sinceDate, isAlreadyProcessed);
+      emails = await connectIMAP(emailPassword, sinceDate, loadSeen);
     } catch (err) {
       return json({ error: "IMAP extraction failed: " + err.message, processed: 0 });
     }
@@ -295,11 +326,6 @@ serve(async (req) => {
     const results = [];
 
     for (const email of emails) {
-      if (await isAlreadyProcessed(String(email.id))) {
-        results.push({ id: email.id, status: "skipped", reason: "Already processed" });
-        continue;
-      }
-
       const subject = extractSubject(email.raw);
       const from = extractFrom(email.raw);
       const rawBody = extractEmailBody(email.raw);
@@ -485,6 +511,15 @@ Return ONLY valid JSON.`)) || {};
       } catch (_) {}
     }
 
+    // Remember every email dealt with — imported, duplicate or not a lead — so
+    // the next pass only downloads genuinely new mail.
+    const handledIds = emails.map((email) => String(email.id));
+    if (handledIds.length > 0) {
+      await client
+        .from('lead_import_seen')
+        .upsert(handledIds.map((id) => ({ email_id: id })), { ignoreDuplicates: true });
+    }
+
     return json({
       message: `Processed ${emails.length} email(s)`,
       results
@@ -492,5 +527,15 @@ Return ONLY valid JSON.`)) || {};
 
   } catch (error) {
     return json({ error: error.message, processed: 0 });
+  } finally {
+    if (claimedImport) {
+      // Release the claim so the next 15-second tick can run straight away.
+      try {
+        await db()
+          .from('lead_import_state')
+          .update({ locked_until: null })
+          .eq('id', 'fetchLeadEmails');
+      } catch (_) {}
+    }
   }
 });
