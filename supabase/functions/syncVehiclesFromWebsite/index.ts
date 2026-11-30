@@ -56,17 +56,20 @@ serve(async () => {
     for (const car of liveCars) liveMap[car.slug] = toVehicle(car);
 
     const client = db();
-    const { data: dbVehicles, error } = await client.from("vehicles").select("id, website_slug").limit(1000);
+    const { data: dbVehicles, error } = await client.from("vehicles").select("id, website_slug, images").limit(1000);
     if (error) throw error;
 
     let removed = 0;
     let added = 0;
+    let refreshed = 0;
     let skipped = 0;
     const knownSlugs = new Set<string>();
+    const storedImages = new Map<string, unknown>();
 
     for (const dbV of dbVehicles ?? []) {
       if (!dbV.website_slug) continue;
       knownSlugs.add(dbV.website_slug);
+      storedImages.set(dbV.website_slug, dbV.images);
       if (!liveMap[dbV.website_slug]) {
         await client.from("vehicles").update({ status: "Sold" }).eq("id", dbV.id);
         removed++;
@@ -79,11 +82,26 @@ serve(async () => {
         if (insertError) throw insertError;
         added++;
       } else {
+        // Re-uploaded listings delete the old file, leaving the vehicle pointing
+        // at a 404 that shows the logo on WhatsApp. Follow the website's current
+        // photo, keeping a photo we already host ourselves.
+        const live = vehicle.images[0] ?? "";
+        const stored = storedImages.get(slug);
+        const current = Array.isArray(stored) ? stored[0] : stored;
+        const ownCopy = typeof current === "string" && current.includes("/storage/v1/object/public/");
+        if (live && !ownCopy && live !== current) {
+          const { error: refreshError } = await client
+            .from("vehicles")
+            .update({ images: vehicle.images })
+            .eq("website_slug", slug);
+          if (refreshError) throw refreshError;
+          refreshed++;
+        }
         skipped++;
       }
     }
 
-    return json({ success: true, live: liveCars.length, added, removed, skipped });
+    return json({ success: true, live: liveCars.length, added, removed, refreshed, skipped });
   } catch (error) {
     return json({ error: (error as Error).message }, 500);
   }

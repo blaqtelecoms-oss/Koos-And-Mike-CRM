@@ -15,8 +15,9 @@
 //
 // The photo on the inventory record can also be gone: listings are
 // re-photographed and the dealership website's old uploads are deleted, so the
-// stored link answers with the site's 404 page. The vehicle's own listing page
-// still shows its current photo, so that is used instead.
+// stored link answers with the site's 404 page. The live listing feed still
+// carries the current photo, and the listing page itself shows it too, so
+// those are used instead.
 const words = (value: unknown) =>
   String(value ?? "")
     .toLowerCase()
@@ -73,6 +74,39 @@ const usableImage = async (images: unknown) => {
   return "";
 };
 
+// The photo stored on the vehicle goes stale long before the car does: the
+// dealership re-uploads its listings, so the old upload is deleted and the
+// link answers with the site's 404 page. The live listing feed still carries
+// the current photo for every car on the floor, so it is read once per run.
+const LIVE_INVENTORY = "https://koosandmike.co.za/wp-json/vehica/v1/cars?per_page=300";
+let liveCache: { at: number; photos: Map<string, string> } | null = null;
+
+const livePhotos = async () => {
+  if (liveCache && Date.now() - liveCache.at < 5 * 60_000) return liveCache.photos;
+  const photos = new Map<string, string>();
+  try {
+    const res = await fetch(LIVE_INVENTORY, { signal: AbortSignal.timeout(10000) });
+    if (res.ok) {
+      const data: any = await res.json();
+      for (const car of data?.results ?? []) {
+        const gallery = car?.attributes?.find((a: any) => a?.name === "Gallery");
+        const link = gallery?.images?.[0]?.url;
+        if (car?.slug && typeof link === "string") photos.set(String(car.slug), link);
+      }
+    }
+  } catch {
+    // No live feed right now; the caller still has the stored photo to try.
+  }
+  liveCache = { at: Date.now(), photos };
+  return photos;
+};
+
+const liveImage = async (slug: string) => {
+  if (!slug) return "";
+  const link = (await livePhotos()).get(slug) ?? "";
+  return link && (await isImageLink(link)) ? link : "";
+};
+
 // The photo of a listing as it is on the dealership website right now.
 const listingImage = async (slug: string) => {
   if (!slug) return "";
@@ -102,7 +136,12 @@ const scoreVehicle = (vehicle: any, text: string, textWords: string[]) => {
   if (!modelWords.length || !wordPresent(modelWords[0], text, textWords)) return 0;
 
   const score = modelWords.filter((w) => wordPresent(w, text, textWords)).length / modelWords.length;
-  if (score >= 0.6) return score;
+  // An enquiry can mix trim words from two variants of the same car
+  // ("Touareg V6 TDI Luxury R-Line" against "TOUAREG 3.0 V6 TDI LUXURY
+  // TIPTRONIC"), which lands just under 0.6 and used to fall through to the
+  // logo. More than half the variant's words still identifies the car; exactly
+  // half ("Corolla Cross" vs "Corolla Quest") does not, so that stays a miss.
+  if (score > 0.5) return score;
 
   // The enquiry names only the base model ("2020 Toyota Hilux"): accept it when
   // every distinctive word it names is part of this variant. Years are skipped.
@@ -140,8 +179,10 @@ export const findVehicleImage = async (sb: any, carInterested: unknown) => {
   for (const { vehicle } of ranked) {
     const stored = await usableImage(vehicle.images);
     if (stored) return stored;
-    const live = await listingImage(String(vehicle.website_slug ?? ""));
+    const live = await liveImage(String(vehicle.website_slug ?? ""));
     if (live) return live;
+    const page = await listingImage(String(vehicle.website_slug ?? ""));
+    if (page) return page;
   }
   return "";
 };
