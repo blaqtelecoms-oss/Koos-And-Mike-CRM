@@ -1412,6 +1412,8 @@ button, a, [role="button"] {
 .wa-bubble.out { align-self: flex-end; background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #1a1300; border-bottom-right-radius: 4px; box-shadow: 0 6px 16px rgba(255,157,0,.18); }
 .wa-time { display: block; margin-top: 4px; font-size: 9.5px; text-align: right; color: var(--mut); }
 .wa-bubble.out .wa-time { color: rgba(26,19,0,.62); }
+.wa-fail { display: block; margin-top: 3px; font-size: 10px; line-height: 1.4; color: #b91c1c; }
+.wa-bubble.out .wa-fail { color: #7f1d1d; }
 .wa-quick { display: flex; gap: 6px; padding: 10px 14px 0; overflow-x: auto; scrollbar-width: none; }
 .wa-quick::-webkit-scrollbar { display: none; }
 .wa-quick-chip { flex-shrink: 0; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255,255,255,.04); color: var(--mut); font-size: 11px; white-space: nowrap; cursor: pointer; }

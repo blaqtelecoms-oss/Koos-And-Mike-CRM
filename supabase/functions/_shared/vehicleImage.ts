@@ -21,6 +21,40 @@ const wordPresent = (word: string, text: string, textWords: string[]) => {
   return textWords.some((w) => w.startsWith(word) || (word.startsWith(w) && w.length >= 3));
 };
 
+// Photos on the dealership website now answer with the site's HTML page instead of
+// the JPEG (the uploads were removed). Meta downloads the header image itself, so a
+// link that is not an image makes the whole template message fail after Meta has
+// accepted it. Storage links are always images; any other link is checked first.
+const supabaseHost = () => {
+  try {
+    return new URL(Deno.env.get("SUPABASE_URL") ?? "").host;
+  } catch {
+    return "";
+  }
+};
+
+const isImageLink = async (link: string) => {
+  try {
+    const res = await fetch(link, { method: "HEAD", signal: AbortSignal.timeout(4000) });
+    return res.ok && (res.headers.get("content-type") ?? "").startsWith("image/");
+  } catch {
+    return false;
+  }
+};
+
+const usableImage = async (images: unknown) => {
+  const links = (Array.isArray(images) ? images : [images]).filter(
+    (link): link is string => typeof link === "string" && link.startsWith("https://"),
+  );
+  const host = supabaseHost();
+  const ordered = host ? [...links].sort((a, b) => Number(!a.includes(host)) - Number(!b.includes(host))) : links;
+  for (const link of ordered) {
+    if (host && link.includes(host)) return link;
+    if (await isImageLink(link)) return link;
+  }
+  return "";
+};
+
 export const findVehicleImage = async (sb: any, carInterested: unknown) => {
   const text = String(carInterested ?? "")
     .toLowerCase()
@@ -47,6 +81,5 @@ export const findVehicleImage = async (sb: any, carInterested: unknown) => {
   }
   if (!best || bestScore < 0.6) return "";
 
-  const image = Array.isArray(best.images) ? best.images[0] : best.images;
-  return typeof image === "string" && image.startsWith("https://") ? image : "";
+  return usableImage(best.images);
 };

@@ -160,11 +160,17 @@ async function handleMessage(value: any) {
     });
   }
 
-  // Delivery receipts for messages we sent.
+  // Delivery receipts for messages we sent. Meta accepts a message and can still
+  // fail it afterwards (e.g. it could not download the template image), so the
+  // reason it reports is kept — otherwise the inbox can only say "failed".
   for (const status of value?.statuses ?? []) {
+    const failure = Array.isArray(status.errors) ? status.errors[0] : null;
+    const reason = failure
+      ? [failure.message || failure.title, failure.error_data?.details].filter(Boolean).join(" — ")
+      : "";
     await sb
       .from("whatsapp_messages")
-      .update({ status: status.status })
+      .update(reason ? { status: status.status, error: reason } : { status: status.status })
       .eq("wa_message_id", status.id);
   }
 }

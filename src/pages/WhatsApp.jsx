@@ -305,6 +305,9 @@ export default function WhatsApp() {
                           {moment(item.created_at).format("HH:mm")}
                           {item.direction === "out" && item.status ? ` · ${item.status}` : ""}
                         </span>
+                        {item.status === "failed" && item.error && (
+                          <span className="wa-fail">{item.error}</span>
+                        )}
                       </div>
                     </Fragment>
                   );
