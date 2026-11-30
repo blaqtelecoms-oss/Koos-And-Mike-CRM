@@ -1,4 +1,5 @@
 import { db, json, serve } from "../_shared/supabase.ts";
+import { findVehicleImage } from "../_shared/vehicleImage.ts";
 
 // Business-initiated WhatsApp welcome message for a newly created lead.
 // Called by the `lead_created_automation` trigger on public.leads through
@@ -33,18 +34,6 @@ const clean = (value: unknown, fallback: string) => {
 
 // The template carries an image header, so every message needs a public image link.
 const FALLBACK_IMAGE = `${Deno.env.get("SUPABASE_URL") ?? ""}/storage/v1/object/public/app-assets/km-logo.png`;
-
-// Same matching rule as the leads screen: the enquiry text contains the make and model.
-const findVehicleImage = async (sb: any, carInterested: unknown) => {
-  const text = String(carInterested ?? "").toLowerCase();
-  if (!text) return "";
-  const { data } = await sb.from("vehicles").select("make, model, images").limit(2000);
-  const match = (data ?? []).find(
-    (v: any) => v.make && v.model && text.includes(String(v.make).toLowerCase()) && text.includes(String(v.model).toLowerCase()),
-  );
-  const image = Array.isArray(match?.images) ? match.images[0] : match?.images;
-  return typeof image === "string" && image.startsWith("https://") ? image : "";
-};
 
 serve(async (req) => {
   // Only internal.invoke_edge() (the lead_created_automation trigger) may call this.

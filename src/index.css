@@ -12,8 +12,8 @@
   --gold: #ff9d00;
   --gold-light: #ffb84d;
   --gold-deep: #e08800;
-  --glass: rgba(26,26,26,.72);
-  --glass-border: rgba(255,255,255,.08);
+  --glass: rgba(18,18,18,.40);
+  --glass-border: rgba(255,255,255,.22);
   --line: rgba(255,255,255,.08);
   --shadow: 0 10px 30px rgba(0,0,0,.45);
   --app-canvas: linear-gradient(135deg, #141414 0%, #0f0f0f 50%, #1a1a1a 100%);
@@ -46,21 +46,34 @@
   --chart-3: 0 0% 55%;
   --chart-4: 35 70% 60%;
   --chart-5: 0 0% 70%;
+  --kb-card: #141414;
+  --kb-card-drag: #1e1a0e;
+  --kb-border: rgba(255,255,255,.07);
+  --kb-col-border: rgba(255,255,255,.04);
   --sidebar-bg: linear-gradient(180deg, #161616, #0c0c0c 70%);
+  --sidebar-ink: #fff;
+  --sidebar-mut: #b8b095;
   --sidebar-foreground: #a3a3a3;
   --sidebar-active: linear-gradient(135deg, #ff9d00, #e08800);
 }
 
 /* ===== Light theme (cream canvas, dark sidebar, gold accents) ===== */
 [data-theme="light"] {
+  --kb-card: #fffdf8;
+  --kb-card-drag: #fff6df;
+  --kb-border: rgba(23,19,10,.10);
+  --kb-col-border: rgba(23,19,10,.08);
+  --sidebar-bg: linear-gradient(180deg, #fffdf8, #f7efdf 70%);
+  --sidebar-ink: #17130a;
+  --sidebar-mut: #8a8271;
   --bg: #fdf8ec;
   --ink: #17130a;
   --mut: #6f6a5c;
   --gold: #f0a400;
   --gold-light: #ffc145;
   --gold-deep: #d18600;
-  --glass: rgba(255,255,255,.88);
-  --glass-border: rgba(23,19,10,.10);
+  --glass: rgba(255,255,255,.52);
+  --glass-border: rgba(23,19,10,.12);
   --line: rgba(23,19,10,.09);
   --shadow: 0 10px 30px rgba(120,100,40,.12);
   --app-canvas: linear-gradient(135deg, #fefbf0 0%, #fffdf6 45%, #fbf3df 100%);
@@ -149,7 +162,7 @@ body:has(.km-app) {
   min-height: 0;
   height: 100%;
   border-radius: 0;
-  padding: 22px 14px 14px;
+  padding: 22px 20px 16px;
   background: var(--sidebar-bg);
   color: #f3f3f3;
   display: flex;
@@ -175,8 +188,8 @@ body:has(.km-app) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  margin: 20px -4px 12px;
-  padding: 0 4px;
+  margin: 20px 0 12px;
+  padding: 0;
   scrollbar-width: none;
 }
 .km-nav-scroll::-webkit-scrollbar { display: none; }
@@ -186,7 +199,7 @@ body:has(.km-app) {
   letter-spacing: 1.8px;
   text-transform: uppercase;
   color: #ff9d00aa;
-  margin: 20px 14px 8px;
+  margin: 20px 12px 8px;
 }
 
 .km-nav-item {
@@ -198,7 +211,7 @@ body:has(.km-app) {
   background: none;
   color: #a3a3a3;
   font: 500 13.5px 'Inter';
-  padding: 11px 14px;
+  padding: 11px 12px;
   border-radius: 12px;
   cursor: pointer;
   margin-bottom: 3px;
@@ -257,6 +270,9 @@ body:has(.km-app) {
 }
 
 .km-pill-search { min-width: 240px; color: var(--mut); }
+.km-topbar-brand { display: none; }
+.km-topbar-actions { display: flex; align-items: center; gap: 12px; }
+.km-topbar-online { display: none; }
 
 .km-notification-dot {
   position: absolute;
@@ -268,6 +284,19 @@ body:has(.km-app) {
   background: #ef4444;
   border: 2px solid var(--bg);
 }
+
+/* ===== Scrollbars (subtle, theme-aware) ===== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.16) transparent;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.28); }
+[data-theme="light"] * { scrollbar-color: rgba(23,19,10,.18) transparent; }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(23,19,10,.18); }
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(23,19,10,.3); }
 
 /* ===== Content area ===== */
 .km-content {
@@ -355,7 +384,7 @@ body:has(.km-app) {
 /* ===== Stat card ===== */
 .km-stat { font-size: 12.5px; color: var(--mut); transition: .25s; }
 .km-stat:hover { transform: translateY(-2px); border-color: rgba(255,157,0,.2); }
-.km-stat.highlight { border: 1.5px solid rgba(255,157,0,.35); box-shadow: 0 8px 24px rgba(255,157,0,.15); }
+.km-stat.highlight { box-shadow: 0 8px 24px rgba(255,157,0,.15); }
 
 .km-stat-header {
   display: flex;
@@ -511,7 +540,7 @@ body:has(.km-app) {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px;
+  padding: 11px 12px;
   border-radius: 12px;
   background: rgba(255,255,255,.04);
   border: 1px solid var(--glass-border);
@@ -526,7 +555,7 @@ body:has(.km-app) {
   gap: 8px;
   color: #ef4444;
   font-size: 12px;
-  padding: 12px 10px 2px;
+  padding: 12px 12px 2px;
   cursor: pointer;
   background: none;
   border: 0;
@@ -537,6 +566,9 @@ body:has(.km-app) {
 /* ===== Grids ===== */
 .km-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
 .km-main-grid { display: grid; grid-template-columns: 2.7fr 1fr; gap: 14px; }
+.km-main-grid > *, .km-two-col > * { min-width: 0; }
+/* Tasks page keeps its own desktop ratio but still collapses to one column on phones */
+.km-tasks-grid { grid-template-columns: 2fr 1fr; }
 .km-two-col { display: grid; grid-template-columns: 1fr 1.75fr; gap: 14px; }
 .km-tiles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .km-3cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
@@ -562,9 +594,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .km-app .bg-popover {
-  background: #1a1a1a;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(18,18,18,.74);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow);
 }
@@ -627,6 +659,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .km-app option { background: #1a1a1a !important; color: var(--ink) !important; }
 
+/* ===== Mobile navigation (bottom bar + more sheet) ===== */
+.km-mnav { display: none; position: fixed; }
+
+@keyframes kmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes kmSheetUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
   body:has(.km-app) { overflow: auto; height: auto; }
@@ -635,21 +679,439 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     grid-template-columns: 1fr;
     grid-template-rows: auto;
     height: auto;
-  }
-  .km-sidebar { min-height: 0; height: auto; }
-  .km-nav-scroll {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
     overflow: visible;
   }
-  .km-nav-group-label { grid-column: 1 / -1; }
-  .km-content { overflow: visible; padding: 0 14px 14px; }
+  .km-app::before { display: none; }
+  .km-sidebar { display: none; }
+  .km-content { overflow: visible; padding: 0 16px calc(112px + env(safe-area-inset-bottom)); }
+  .km-card { padding: 16px; }
+  .km-card-tight { padding: 14px; }
   .km-stats-grid, .km-3cards { grid-template-columns: 1fr 1fr; }
   .km-main-grid, .km-two-col { grid-template-columns: 1fr; }
-  .km-topbar { justify-content: flex-start; padding: 0 0 0 14px; }
-  .km-pill-search { min-width: 0; flex: 1; }
+  .km-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin: 0 -16px 6px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    border-bottom: 1px solid transparent;
+  }
+  .km-topbar-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .km-topbar-logo {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 16px rgba(0,0,0,.26);
+  }
+  .km-topbar-logo img { width: 28px; height: 28px; object-fit: contain; display: block; }
+  .km-topbar-brand > div { min-width: 0; }
+  .km-topbar-brand b { display: block; font-size: 13.5px; font-weight: 650; letter-spacing: -.35px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .km-topbar-brand small { display: block; margin-top: 2px; font-size: 7.5px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); opacity: .8; }
+  .km-pill-search { display: none; }
+  .km-topbar-actions { gap: 7px; flex-shrink: 0; }
+  .km-topbar .km-pill {
+    height: 38px;
+    min-width: 38px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 13px;
+    background: linear-gradient(160deg, rgba(255,255,255,.15), rgba(255,255,255,.05));
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+  }
+  .km-topbar .km-pill-name { display: none; }
+  .km-topbar-avatar { position: relative; }
+  .km-topbar-avatar .km-avatar { width: 26px; height: 26px; font-size: 10.5px; box-shadow: 0 0 0 1.5px rgba(255,157,0,.5); }
+  .km-topbar-online {
+    display: block;
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    border: 1.5px solid #14161a;
+  }
+  .km-topbar .km-notification-dot { top: 9px; right: 10px; width: 6px; height: 6px; border-width: 1.5px; }
+  .km-hero { margin: 18px 0 14px; align-items: center; }
+  .km-hero .km-h1 { font-size: 26px; }
+  .km-chip-scroll { flex-wrap: wrap !important; overflow: visible; margin: 0; padding: 0; }
+  .km-chip-scroll .km-chip { flex-shrink: 1; font-size: 11.5px; padding: 5px 10px; }
+  .km-table-wrap { -webkit-overflow-scrolling: touch; }
+
+  .km-mnav {
+    display: flex;
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 60;
+    align-items: flex-end;
+    padding: 8px 6px 6px;
+    border-radius: 999px;
+    box-shadow: 0 18px 44px rgba(0,0,0,.55);
+  }
+  /* Bar surface with a notch cut out around the raised button */
+  .km-mnav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(10,10,10,.96);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.09);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle 27px at 50% calc(100% - 58px), transparent 26.5px, #000 27px);
+    mask-image: radial-gradient(circle 27px at 50% calc(100% - 58px), transparent 26.5px, #000 27px);
+  }
+  .km-mnav > * { position: relative; z-index: 1; }
+  [data-theme="light"] .km-mnav { box-shadow: 0 18px 40px rgba(120,100,40,.18); }
+  [data-theme="light"] .km-mnav::before {
+    background: rgba(255,255,255,.94);
+    border-color: rgba(23,19,10,.1);
+  }
+  [data-theme="light"] .km-mnav-badge { border-color: #fff; }
+
+  .km-mnav-more {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  /* The raised button reads as a droplet: lit crown, deep core, soft rim */
+  .km-mnav-more-orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    transform: translateY(-28px);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 24%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 38%),
+      radial-gradient(circle at 50% 88%, var(--gold-deep) 0%, var(--gold) 52%, var(--gold-light) 100%);
+    color: #1a1300;
+    border: 1px solid rgba(255,255,255,.34);
+    box-shadow:
+      0 12px 26px rgba(255,157,0,.34),
+      0 2px 6px rgba(0,0,0,.32),
+      inset 0 1px 1px rgba(255,255,255,.72),
+      inset 0 -6px 12px rgba(140,78,0,.42);
+    transition: transform .18s cubic-bezier(.32,.72,0,1), box-shadow .2s ease;
+  }
+  .km-mnav-more-orb::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: radial-gradient(60% 40% at 50% 0%, rgba(255,255,255,.42), rgba(255,255,255,0) 70%);
+    pointer-events: none;
+  }
+  .km-mnav-more-orb svg { position: relative; z-index: 1; width: 20px; height: 20px; stroke-width: 2.2; }
+  .km-mnav-more:active .km-mnav-more-orb {
+    transform: translateY(-28px) scale(.94);
+    box-shadow:
+      0 8px 18px rgba(255,157,0,.3),
+      inset 0 1px 1px rgba(255,255,255,.7),
+      inset 0 -6px 12px rgba(140,78,0,.45);
+  }
+
+  .km-mnav-item {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border: 0;
+    background: none;
+    color: #a3a3a3;
+    font: 600 9.5px/1.1 'Inter';
+    letter-spacing: .2px;
+    border-radius: 10px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .2s;
+  }
+  .km-mnav-item > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .km-mnav-item svg { width: 20px; height: 20px; stroke-width: 1.7; }
+  .km-mnav-item.active { color: var(--gold); }
+  .km-mnav-item.active svg { stroke-width: 2.2; }
+
+  /* Active tab: a faint glass bloom behind the lit icon */
+  .km-mnav-icon { position: relative; display: grid; place-items: center; height: 22px; }
+  .km-mnav-item.active .km-mnav-icon::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,157,0,.28) 0%, rgba(255,157,0,.10) 46%, rgba(255,157,0,0) 72%);
+    pointer-events: none;
+  }
+  .km-mnav-item.active .km-mnav-icon svg { position: relative; }
+  [data-theme="light"] .km-mnav-item.active .km-mnav-icon::before {
+    background: radial-gradient(circle, rgba(255,157,0,.24) 0%, rgba(255,157,0,.09) 46%, rgba(255,157,0,0) 72%);
+  }
+  .km-mnav-badge {
+    position: absolute;
+    top: -6px;
+    left: 11px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    border: 2px solid #101010;
+  }
+
+  .km-mnav-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(0,0,0,.45);
+    animation: kmFadeIn .18s ease-out;
+  }
+
+  .km-mnav-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 58;
+    max-height: 82vh;
+    overflow-y: auto;
+    background: var(--sidebar-bg);
+    color: #f3f3f3;
+    border-radius: 18px 18px 0 0;
+    border-top: 1px solid rgba(255,255,255,.08);
+    box-shadow: 0 -20px 44px rgba(0,0,0,.4);
+    padding: 16px 16px calc(118px + env(safe-area-inset-bottom));
+    animation: kmSheetUp .22s ease-out;
+  }
+
+  .km-mnav-sheet-head { display: flex; align-items: flex-start; gap: 8px; }
+  .km-mnav-close {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: #f3f3f3;
+    cursor: pointer;
+  }
+
+  .km-mnav-groups .km-nav-group-label { margin: 14px 14px 6px; }
+  .km-mnav-groups .km-nav-item { padding: 10px 14px; }
+  .km-mnav-sheet .km-user-card small { max-width: none; }
+
+  /* Bottom nav steps aside while a dialog or sheet is open */
+  body:has([role="dialog"][data-state="open"]) .km-mnav { display: none !important; }
 }
+
+/* ===== Small-phone refinements ===== */
+.leads-cards { display: none; }
+@media (max-width: 640px) {
+  .km-leads-filters { flex-direction: column; align-items: stretch !important; }
+  .km-leads-filters > div:first-child { min-width: 0 !important; }
+  .km-leads-filters .km-filter-select { width: 100% !important; }
+
+  .km-pagination { gap: 8px !important; }
+  .km-pagination-size { margin-left: 0 !important; width: 100%; justify-content: space-between; }
+  .km-pagination .km-page-size { width: 108px !important; }
+
+  /* Data tables collapse into one card per row on phones */
+  .km-table-cards { border-collapse: separate; border-spacing: 0; }
+  .km-table-cards thead { display: none; }
+  .km-table-cards, .km-table-cards tbody { display: block; width: 100%; }
+  .km-table-cards tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "lead actions" "interest status";
+    align-items: center;
+    gap: 7px 10px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .km-table-cards tr:first-child { border-top: 0; }
+  .km-table-cards td { display: block; padding: 0; border: 0; white-space: normal; min-width: 0; }
+  .km-table-cards td:nth-child(1) { grid-area: lead; }
+  .km-table-cards td:nth-child(2) { grid-area: interest; max-width: none !important; }
+  .km-table-cards td:nth-child(3) { grid-area: status; justify-self: end; }
+  .km-table-cards td:nth-child(4) { grid-area: actions; justify-self: end; text-align: right; }
+  .km-table-cards td:nth-child(2) > div { min-width: 0; }
+
+  /* Performance Monitor — leads table stacks into one card per lead */
+  .ap-leads-table { display: block; width: 100%; }
+  .ap-leads-table thead { display: none; }
+  .ap-leads-table tbody { display: block; width: 100%; }
+  .ap-leads-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name status"
+      "phone response"
+      "car car"
+      "consultant called";
+    align-items: center;
+    gap: 6px 10px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--line);
+  }
+  .ap-leads-table tr:first-child { border-top: 0; }
+  .ap-leads-table td { display: block; padding: 0; border: 0; min-width: 0; }
+  .ap-leads-table td:nth-child(1) { grid-area: name; font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .ap-leads-table td:nth-child(2) { grid-area: phone; font-size: 11.5px; color: var(--mut); }
+  .ap-leads-table td:nth-child(3) { grid-area: car; font-size: 12px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ap-leads-table td:nth-child(4) { grid-area: consultant; }
+  .ap-leads-table td:nth-child(4) span { font-size: 10.5px; }
+  .ap-leads-table td:nth-child(5) { grid-area: status; justify-self: end; }
+  .ap-leads-table td:nth-child(6) { grid-area: response; justify-self: end; font-size: 11px; color: var(--mut); }
+  .ap-leads-table td:nth-child(7) { grid-area: called; justify-self: end; }
+
+  /* Dialogs sit inset from the screen edge instead of edge-to-edge */
+  [role="dialog"]:not(.km-mnav-sheet):not(.lead-sheet) {
+    width: calc(100vw - 32px) !important;
+    max-width: none !important;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 18px;
+    padding: 16px;
+  }
+
+  /* Lead list becomes tappable cards */
+  .leads-table-desktop { display: none; }
+  .leads-cards { display: flex; flex-direction: column; }
+  .lead-card {
+    display: grid;
+    gap: 7px;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 14px 0;
+    cursor: pointer;
+  }
+  .lead-card:first-child { border-top: 0; }
+  .lead-card:active { opacity: .72; }
+  .lead-card-top { display: flex; align-items: center; gap: 10px; }
+  .lead-card-top .km-status { flex-shrink: 0; }
+  .lead-card-id { flex: 1; min-width: 0; }
+  .lead-card-name { font-size: 14px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lead-card-phone { font-size: 11.5px; color: var(--mut); margin-top: 1px; }
+  .lead-card-car { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mut); min-width: 0; }
+  .lead-card-car svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--gold); opacity: .85; }
+  .lead-card-car span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lead-card-car em { margin-left: auto; font-style: normal; font-size: 10px; padding: 2px 6px; border-radius: 8px; flex-shrink: 0; }
+  .lead-card-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--mut); min-width: 0; }
+  .lead-card-meta > svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .lead-card-meta > span { white-space: nowrap; }
+  .lead-card-consultant { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lead-card-dot { opacity: .5; }
+  .lead-card-chev { margin-left: auto; width: 15px !important; height: 15px !important; opacity: .45; }
+
+  /* Lead detail bottom sheet */
+  [role="dialog"].lead-sheet {
+    left: 50% !important;
+    top: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: calc(100vw - 32px) !important;
+    max-width: 420px !important;
+    max-height: 86vh;
+    transform: translate(-50%, -50%) !important;
+    overflow-y: auto;
+    border-radius: 22px !important;
+    padding: 18px 18px 0 !important;
+    animation: kmPopIn .18s ease-out !important;
+  }
+  [role="dialog"].lead-sheet::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 28px;
+    right: 28px;
+    height: 2px;
+    border-radius: 0 0 999px 999px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: .55;
+  }
+  .lead-sheet-actions {
+    position: sticky;
+    bottom: 0;
+    margin: 0 -18px;
+    padding: 10px 18px calc(16px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 22px 22px;
+  }
+}
+
+@keyframes kmPopIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ===== Lead detail sheet ===== */
+.lead-sheet { gap: 14px !important; }
+.lead-sheet-head { display: flex; align-items: center; gap: 12px; padding-right: 32px; }
+.lead-sheet-id { flex: 1; min-width: 0; }
+.lead-sheet-name { font-size: 16px; font-weight: 600; letter-spacing: -.2px; color: var(--ink); line-height: 1.2; }
+.lead-sheet-sub { font-size: 12.5px; color: var(--mut); margin-top: 3px; }
+.lead-sheet-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--mut); }
+.lead-sheet-meta > span:not(.km-status)::before { content: "·"; margin-right: 8px; opacity: .5; }
+.lead-sheet-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; padding: 12px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-border); }
+.lead-sheet-facts > div:last-child:nth-child(odd) { grid-column: span 2; }
+.lead-sheet-facts span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: var(--mut); }
+.lead-sheet-facts b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); margin-top: 3px; }
+.lead-sheet-label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: var(--mut); margin-bottom: 6px; }
+.lead-sheet-interest > span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: var(--mut); }
+.lead-sheet-interest > div { display: flex; align-items: center; gap: 7px; margin-top: 5px; font-size: 13px; color: var(--ink); min-width: 0; }
+.lead-sheet-interest svg { width: 15px; height: 15px; color: var(--gold); flex-shrink: 0; }
+.lead-sheet-interest b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.lead-sheet-interest em { margin-left: auto; font-style: normal; font-size: 10px; padding: 2px 6px; border-radius: 8px; flex-shrink: 0; }
+.lead-sheet-contact { display: grid; gap: 9px; }
+.lead-sheet-contact a { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--gold); text-decoration: none; min-width: 0; }
+.lead-sheet-contact a svg { width: 14px; height: 14px; flex-shrink: 0; }
+.lead-sheet-contact a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lead-sheet-notes { font-size: 12px; line-height: 1.55; color: var(--mut); background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px; padding: 10px 12px; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.lead-sheet-notes.expanded { display: block; max-height: 140px; overflow-y: auto; }
+.lead-sheet-notes-toggle { margin-top: 6px; padding: 0; border: 0; background: none; color: var(--gold); font-size: 11.5px; font-weight: 500; cursor: pointer; }
+.lead-sheet-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.lead-sheet-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: 58px; border-radius: 13px; border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink); font-size: 10px; font-weight: 500; cursor: pointer; }
+.lead-sheet-action svg { width: 17px; height: 17px; }
+.lead-sheet-action.primary { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #1a1300; border: 0; font-weight: 600; }
 
 /* ===== Route slide animation (mobile) ===== */
 @keyframes slideInFromRight {
@@ -742,13 +1204,28 @@ button, a, [role="button"] {
 [data-theme="light"] .km-app .km-content .bg-white\/5,
 [data-theme="light"] .km-app .km-content .bg-white\/10 { background-color: rgba(23,19,10,.05) !important; }
 [data-theme="light"] .km-app .km-content .border-white\/10 { border-color: var(--glass-border) !important; }
-[data-theme="light"] .km-sidebar { color: #f3f3f3; }
-[data-theme="light"] .km-nav-item { color: #a3a3a3; }
-[data-theme="light"] .km-nav-item:hover { color: #fff; }
+[data-theme="light"] .km-sidebar { color: var(--sidebar-ink); }
+[data-theme="light"] .km-nav-item { color: #5f5949; }
+[data-theme="light"] .km-nav-item:hover { background: rgba(23,19,10,.05); color: var(--ink); }
 [data-theme="light"] .km-nav-item.active,
 [data-theme="light"] .km-nav-item.active:hover { color: #000; }
 [data-theme="light"] .km-nav-item.active svg { color: #000; }
-[data-theme="light"] .km-user-card b { color: #fff; }
+[data-theme="light"] .km-nav-badge { background: rgba(23,19,10,.07); color: #55503f; }
+[data-theme="light"] .km-nav-item.active .km-nav-badge { background: rgba(0,0,0,.18); color: #000; }
+[data-theme="light"] .km-nav-group-label { color: #b97d00; }
+[data-theme="light"] .km-user-card { background: rgba(255,255,255,.72); border-color: rgba(23,19,10,.08); }
+[data-theme="light"] .km-user-card b { color: var(--ink); }
+[data-theme="light"] .km-user-card small { color: #8a8271; }
+[data-theme="light"] .km-mnav-sheet {
+  color: var(--ink);
+  border-top-color: rgba(23,19,10,.08);
+  box-shadow: 0 -20px 44px rgba(120,100,40,.22);
+}
+[data-theme="light"] .km-mnav-close {
+  border-color: rgba(23,19,10,.10);
+  background: rgba(23,19,10,.04);
+  color: var(--ink);
+}
 [data-theme="light"] .km-admin-page .bg-white\/70,
 [data-theme="light"] .km-admin-page .bg-white\/60,
 [data-theme="light"] .km-admin-page .bg-white\/90 { background-color: rgba(255,255,255,.9) !important; }
@@ -779,7 +1256,7 @@ button, a, [role="button"] {
 .sp-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(270px, 1fr); gap: 14px; align-items: start; }
 .sp-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-.sp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.sp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 .sp-kpi { position: relative; overflow: hidden; }
 .sp-kpi::after { content: ""; position: absolute; right: -30px; top: -30px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(255,157,0,.18), transparent 70%); pointer-events: none; }
 .sp-kpi-label { display: flex; align-items: center; gap: 6px; font-size: 10.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--mut); }
@@ -891,3 +1368,563 @@ button, a, [role="button"] {
   .sp-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sp-actions-right { margin-left: 0; width: 100%; justify-content: flex-end; }
 }
+
+/* ===== WhatsApp chat ===== */
+.wa-inbox {
+  display: grid;
+  grid-template-columns: minmax(250px, 350px) minmax(0, 1fr);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--glass);
+  min-height: 540px;
+  box-shadow: var(--shadow);
+}
+.wa-list { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line); }
+.wa-list-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 8px; }
+.wa-list-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.wa-list-title span { padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 500; color: var(--gold); background: rgba(255,157,0,.12); border: 1px solid rgba(255,157,0,.25); }
+.wa-search { display: flex; align-items: center; gap: 7px; margin: 0 12px 10px; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--glass-border); color: var(--mut); }
+.wa-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font-size: 12.5px; outline: none; }
+.wa-search input::placeholder { color: var(--mut); }
+.wa-list-scroll { flex: 1; min-height: 0; max-height: 470px; overflow-y: auto; }
+.wa-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; background: transparent; border: 0; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; }
+.wa-row:hover { background: rgba(255,255,255,.04); }
+.wa-row.active { background: rgba(255,157,0,.10); box-shadow: inset 2px 0 0 var(--gold); }
+.wa-row-body { flex: 1; min-width: 0; }
+.wa-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wa-row-name { font-size: 13.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wa-row-time { font-size: 10.5px; color: var(--mut); flex-shrink: 0; }
+.wa-row-msg { margin-top: 2px; font-size: 12px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wa-empty { padding: 24px 16px; text-align: center; font-size: 12px; color: var(--mut); }
+
+.wa-thread { display: flex; flex-direction: column; min-width: 0; background: radial-gradient(120% 120% at 0% 0%, rgba(255,157,0,.05), transparent 55%); }
+.wa-thread-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.02); }
+.wa-back { display: none; place-items: center; width: 34px; height: 34px; margin-left: -6px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+.wa-back:hover { background: rgba(255,255,255,.07); }
+.wa-thread-id { min-width: 0; }
+.wa-thread-id b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wa-thread-id span { display: block; font-size: 11px; color: var(--mut); }
+.wa-messages { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; max-height: 400px; overflow-y: auto; padding: 16px; overscroll-behavior: contain; }
+.wa-day { align-self: center; margin: 8px 0 4px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--glass-border); color: var(--mut); font-size: 9.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+.wa-bubble { max-width: 78%; padding: 8px 11px 7px; border-radius: 14px; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.wa-bubble.in { align-self: flex-start; background: var(--glass); border: 1px solid var(--glass-border); color: var(--ink); border-bottom-left-radius: 4px; }
+.wa-bubble.out { align-self: flex-end; background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #1a1300; border-bottom-right-radius: 4px; box-shadow: 0 6px 16px rgba(255,157,0,.18); }
+.wa-time { display: block; margin-top: 4px; font-size: 9.5px; text-align: right; color: var(--mut); }
+.wa-bubble.out .wa-time { color: rgba(26,19,0,.62); }
+.wa-fail { display: block; margin-top: 3px; font-size: 10px; line-height: 1.4; color: #b91c1c; }
+.wa-bubble.out .wa-fail { color: #7f1d1d; }
+.wa-quick { display: flex; gap: 6px; padding: 10px 14px 0; overflow-x: auto; scrollbar-width: none; }
+.wa-quick::-webkit-scrollbar { display: none; }
+.wa-quick-chip { flex-shrink: 0; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255,255,255,.04); color: var(--mut); font-size: 11px; white-space: nowrap; cursor: pointer; }
+.wa-quick-chip:hover { color: var(--gold); border-color: rgba(255,157,0,.4); }
+.wa-composer { display: flex; align-items: flex-end; gap: 8px; padding: 10px 14px 14px; }
+.wa-input { flex: 1; min-height: 42px; max-height: 110px; padding: 11px 15px; border: 1px solid var(--glass-border); border-radius: 21px; background: rgba(255,255,255,.05); color: var(--ink); font-size: 13px; line-height: 1.4; resize: none; outline: none; }
+.wa-input::placeholder { color: var(--mut); }
+.wa-input:focus { border-color: rgba(255,157,0,.45); box-shadow: 0 0 0 3px rgba(255,157,0,.1); }
+.wa-send { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border: 0; border-radius: 50%; background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #1a1300; cursor: pointer; box-shadow: 0 6px 16px rgba(255,157,0,.3); }
+.wa-send:hover { transform: translateY(-1px); }
+.wa-send:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; transform: none; }
+
+[data-theme="light"] .wa-search { background: rgba(23,19,10,.04); }
+[data-theme="light"] .wa-row:hover { background: rgba(23,19,10,.04); }
+[data-theme="light"] .wa-row.active { background: rgba(240,164,0,.12); }
+[data-theme="light"] .wa-thread-head { background: rgba(255,255,255,.65); }
+[data-theme="light"] .wa-day { background: rgba(23,19,10,.05); }
+[data-theme="light"] .wa-quick-chip { background: rgba(23,19,10,.03); }
+[data-theme="light"] .wa-input { background: #fff; }
+
+@media (max-width: 900px) {
+  .wa-inbox { grid-template-columns: 1fr; min-height: 0; border-radius: 18px; }
+  .wa-list { border-right: 0; }
+  .wa-list-scroll { max-height: none; }
+  .wa-thread { display: none; }
+  .wa-thread.wa-open {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    z-index: 70;
+    background: var(--bg);
+    padding-top: env(safe-area-inset-top);
+  }
+  .wa-input { font-size: 16px; }
+  .wa-back { display: grid; }
+  .wa-thread-head { padding: 10px 12px; }
+  .wa-messages { max-height: none; padding: 14px 12px; }
+  .wa-bubble { max-width: 84%; }
+  .wa-quick { padding: 8px 10px 0; }
+  .wa-composer { padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
+}
+
+/* ===== Liquid glass =====
+   A frosted pane over a blurred, lit backdrop: highly translucent surfaces,
+   heavy blur, a thin lit top edge and a faint prismatic rim. Shared by
+   desktop and mobile; the media blocks below add viewport specifics. */
+
+/* Cards: clear liquid glass. Only a whisper of tint sits on the pane, so the
+   photo stays sharp through it; the glass is read from the way light gathers
+   and splits at its edges (::before sheen, ::after refraction band) — never
+   from a frame. */
+.km-card,
+.km-card-tight,
+.km-app .bg-card {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 90% at 50% -30%, rgba(255,255,255,.14), rgba(255,255,255,0) 62%),
+    linear-gradient(160deg, rgba(14,16,20,.36), rgba(10,12,16,.20) 52%, rgba(16,18,23,.32));
+  border: 0;
+  border-radius: 26px;
+  box-shadow:
+    0 22px 46px rgba(0,0,0,.28),
+    /* light gathered on the top lip, bounced back along the bottom */
+    inset 0 1px 0 rgba(255,255,255,.52),
+    inset 0 -1px 0 rgba(255,255,255,.16),
+    /* prismatic bloom: cool on the left, warm on the right, soft — no line */
+    inset 3px 0 12px -6px rgba(186,214,255,.55),
+    inset -3px 0 12px -6px rgba(255,205,170,.50),
+    inset 0 -3px 14px -8px rgba(255,236,200,.55);
+  -webkit-backdrop-filter: blur(7px) saturate(165%) brightness(1.02);
+  backdrop-filter: blur(7px) saturate(165%) brightness(1.02);
+  text-shadow: 0 1px 3px rgba(0,0,0,.55);
+  transition: background .22s ease, box-shadow .22s ease;
+}
+.km-card input,
+.km-card textarea,
+.km-card select,
+.km-card-tight input,
+.km-card-tight textarea,
+.km-card-tight select { text-shadow: none; }
+[data-theme="light"] .km-card,
+[data-theme="light"] .km-card-tight,
+[data-theme="light"] .km-app .bg-card {
+  background:
+    radial-gradient(120% 90% at 50% -30%, rgba(255,255,255,.35), rgba(255,255,255,0) 62%),
+    linear-gradient(160deg, rgba(255,255,255,.42), rgba(255,255,255,.22) 52%, rgba(255,255,255,.34));
+  box-shadow:
+    0 20px 44px rgba(120,100,40,.12),
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 -1px 0 rgba(255,255,255,.50),
+    inset 3px 0 12px -6px rgba(255,255,255,.90),
+    inset -3px 0 12px -6px rgba(255,240,210,.85);
+  text-shadow: none;
+}
+
+/* Thick-glass edge: in a band just inside the edge the backdrop is bent,
+   lifted and split into warm and cool light, so the photo ripples through
+   the rim the way it does in the reference. Soft, never a stroke. */
+.km-card::after,
+.km-card-tight::after,
+.km-app .bg-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 13px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(2px) saturate(215%) brightness(1.16) contrast(1.08);
+  backdrop-filter: blur(2px) saturate(215%) brightness(1.16) contrast(1.08);
+  background: conic-gradient(from 140deg,
+    rgba(186,214,255,.16),
+    rgba(255,255,255,.05) 18%,
+    rgba(255,214,170,.16) 38%,
+    rgba(255,255,255,.04) 55%,
+    rgba(206,186,255,.14) 74%,
+    rgba(255,255,255,.05) 88%,
+    rgba(186,214,255,.16));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Specular sheen: light pooling at the top of the pane and glowing faintly
+   along the bottom lip — the interior reads as glass with no outline. */
+.km-card::before,
+.km-card-tight::before,
+.km-app .bg-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(140% 70% at 50% -18%, rgba(255,255,255,.20), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 60% at 50% 118%, rgba(255,240,215,.10), rgba(255,255,255,0) 60%);
+}
+[data-theme="light"] .km-card::before,
+[data-theme="light"] .km-card-tight::before,
+[data-theme="light"] .km-app .bg-card::before {
+  background:
+    radial-gradient(140% 70% at 50% -18%, rgba(255,255,255,.45), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 60% at 50% 118%, rgba(255,248,232,.30), rgba(255,255,255,0) 60%);
+}
+
+/* Pills, chips and icon buttons: same pane, thinner */
+.km-pill,
+.km-icon-btn,
+.km-chip,
+.sp-tool,
+.sp-platform-chip {
+  background: rgba(18,20,24,.54);
+  border-color: rgba(255,255,255,.28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 8px 20px rgba(0,0,0,.20);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+[data-theme="light"] .km-pill,
+[data-theme="light"] .km-icon-btn,
+[data-theme="light"] .km-chip,
+[data-theme="light"] .sp-tool,
+[data-theme="light"] .sp-platform-chip {
+  background: rgba(255,255,255,.58);
+  border-color: rgba(255,255,255,.82);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 18px rgba(120,100,40,.10);
+}
+
+/* Fields */
+.km-app input,
+.km-app textarea,
+.km-app select {
+  background: rgba(16,18,22,.52);
+  border-color: rgba(255,255,255,.30);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.30);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+[data-theme="light"] .km-app input,
+[data-theme="light"] .km-app textarea,
+[data-theme="light"] .km-app select {
+  background: rgba(255,255,255,.62);
+  border-color: rgba(255,255,255,.82);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+/* Dialogs: clear glass with a light bend at the edge, still legible over
+   the photo thanks to a slightly stronger tint than the cards. */
+[role="dialog"] {
+  background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(20,20,20,.34));
+  -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(1.02);
+  backdrop-filter: blur(14px) saturate(170%) brightness(1.02);
+  border: 1px solid rgba(255,255,255,.32);
+  box-shadow:
+    0 34px 90px rgba(0,0,0,.48),
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(150,195,255,.26),
+    inset 1px 0 0 rgba(255,180,140,.20);
+}
+[data-theme="light"] [role="dialog"] {
+  background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.44));
+  border-color: rgba(255,255,255,.85);
+  box-shadow:
+    0 34px 80px rgba(120,100,40,.22),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(150,190,255,.30);
+}
+
+/* Smooth, iOS-eased transitions on every interactive surface */
+.km-app button,
+.km-app a {
+  transition:
+    background-color .22s cubic-bezier(.32,.72,0,1),
+    color .18s ease,
+    border-color .22s ease,
+    box-shadow .22s ease,
+    opacity .18s ease,
+    transform .22s cubic-bezier(.32,.72,0,1);
+}
+
+/* ===== Smoothness =====
+   Scrolling and route changes settle gently; motion is dropped entirely when
+   the visitor asks for reduced motion. */
+@keyframes kmPageFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  [data-page-content] { animation: kmPageFade .2s ease-out; }
+}
+
+/* ===== Liquid glass — mobile =====
+   Sticky top bar, floating bottom nav, sheets and touch feedback. */
+@media (max-width: 900px) {
+  /* Sticky top bar: translucent glass like the bottom nav */
+  .km-topbar {
+    background: rgba(15,15,15,.42);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    backdrop-filter: blur(32px) saturate(190%);
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
+  [data-theme="light"] .km-topbar {
+    background: rgba(253,248,236,.55);
+    border-bottom-color: rgba(255,255,255,.75);
+  }
+
+  /* Bottom navigation: same transparent glass, notch intact */
+  .km-mnav::before {
+    background: rgba(18,18,18,.38);
+    -webkit-backdrop-filter: blur(34px) saturate(200%);
+    backdrop-filter: blur(34px) saturate(200%);
+    border-color: rgba(255,255,255,.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(150,195,255,.10);
+  }
+  [data-theme="light"] .km-mnav::before {
+    background: rgba(255,255,255,.42);
+    border-color: rgba(255,255,255,.85);
+  }
+
+  .km-mnav-sheet {
+    background: rgba(20,20,20,.55);
+    -webkit-backdrop-filter: blur(38px) saturate(190%);
+    backdrop-filter: blur(38px) saturate(190%);
+    border-top: 1px solid rgba(255,255,255,.16);
+  }
+  .lead-sheet-actions {
+    background: rgba(15,15,15,.62);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+  }
+
+  .km-app button,
+  .km-app a,
+  .lead-card,
+  .km-mnav-item {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lead-card:active { opacity: .72; transform: scale(.99); }
+  .km-content,
+  .km-mnav-sheet,
+  [role="dialog"] {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .km-app *,
+  .km-mnav,
+  .km-mnav::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .km-app * { transition: none !important; animation: none !important; }
+}
+
+/* ===== Liquid Glass (Apple-style optics) =====
+   The showroom scene stays exactly as it was; the panes above it read as glass
+   from a 1px directional specular rim, layered inner highlights that give the
+   pane thickness, and (on the floating bars) an SVG-bent band that refracts
+   whatever sits behind it. No pane sits on another pane. */
+
+:root {
+  --lg-surface: linear-gradient(150deg, rgba(255,255,255,.075), rgba(255,255,255,.055) 50%, rgba(255,255,255,.065));
+  --lg-rim: rgba(255,255,255,.13);
+  --lg-rim-bright: rgba(255,255,255,.24);
+  --lg-depth: inset 0 1px 0 rgba(255,255,255,.09);
+  --lg-shadow: 0 18px 44px rgba(0,0,0,.32);
+  --lg-text-shadow: 0 1px 2px rgba(0,0,0,.45);
+}
+[data-theme="light"] {
+  --lg-surface: linear-gradient(160deg, rgba(255,255,255,.74), rgba(255,255,255,.58) 52%, rgba(255,255,255,.66));
+  --lg-rim: rgba(255,255,255,.92);
+  --lg-rim-bright: #fff;
+  --lg-depth: inset 0 1px 0 rgba(255,255,255,.98), inset 0 -1px 0 rgba(120,104,70,.05);
+  --lg-shadow: 0 18px 40px rgba(96,84,52,.11), 0 0 0 1px rgba(120,104,70,.06);
+  --lg-text-shadow: none;
+}
+
+/* 1. Ultra-clear panes: specular rim, layered thickness, no frost */
+.km-card,
+.km-card-tight,
+.km-app .bg-card {
+  background: var(--lg-surface);
+  border: 1px solid var(--lg-rim);
+  border-top-color: var(--lg-rim-bright);
+  border-left-color: var(--lg-rim);
+  border-radius: 22px;
+  box-shadow: var(--lg-shadow), var(--lg-depth);
+  -webkit-backdrop-filter: blur(38px) saturate(115%);
+  backdrop-filter: blur(38px) saturate(115%);
+  text-shadow: var(--lg-text-shadow);
+}
+[data-theme="light"] .km-card,
+[data-theme="light"] .km-card-tight,
+[data-theme="light"] .km-app .bg-card {
+  background: var(--lg-surface);
+  border-left-color: var(--lg-rim-bright);
+  box-shadow: var(--lg-shadow), var(--lg-depth);
+}
+[data-theme="light"] .km-stat.highlight {
+  box-shadow: 0 10px 26px rgba(240,164,0,.18), var(--lg-depth);
+}
+/* the rim itself carries the specular read now — the old edge band retires */
+.km-card::after,
+.km-card-tight::after,
+.km-app .bg-card::after { display: none; }
+.km-card::before,
+.km-card-tight::before,
+.km-app .bg-card::before {
+  background:
+    linear-gradient(150deg, rgba(255,255,255,.05) 0 4%, rgba(255,255,255,0) 22%),
+    radial-gradient(120% 62% at 50% -12%, rgba(255,255,255,.04), rgba(255,255,255,0) 60%);
+}
+[data-theme="light"] .km-card::before,
+[data-theme="light"] .km-card-tight::before,
+[data-theme="light"] .km-app .bg-card::before {
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.30) 0 4%, rgba(255,255,255,0) 22%),
+    radial-gradient(120% 62% at 50% -12%, rgba(255,255,255,.16), rgba(255,255,255,0) 60%);
+}
+/* the highlighted stat keeps the glass thickness under its gold glow */
+.km-stat.highlight { box-shadow: 0 10px 26px rgba(255,157,0,.20), var(--lg-depth); }
+
+/* no glass on glass: nested chips stay glossy but stop blurring */
+.km-card .km-pill,
+.km-card .km-chip,
+.km-card .km-icon-btn,
+.km-card .km-tile,
+.km-card .km-card,
+.km-card-tight .km-pill,
+.km-card-tight .km-chip,
+.km-card-tight .km-icon-btn {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 3. Liquid droplets: buttons, pills and icon buttons */
+.km-btn-primary {
+  border-radius: 999px;
+  background: linear-gradient(160deg, #ffd08a 0%, var(--gold) 42%, var(--gold-deep) 100%);
+  box-shadow:
+    0 10px 24px rgba(255,157,0,.34),
+    inset 0 1px 1px rgba(255,255,255,.80),
+    inset 0 -3px 8px rgba(150,84,0,.38);
+  transition: transform .2s cubic-bezier(.32,.72,0,1), box-shadow .2s ease;
+}
+.km-btn-primary:hover {
+  transform: scale(1.02);
+  box-shadow:
+    0 12px 28px rgba(255,157,0,.44),
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -3px 8px rgba(150,84,0,.34);
+}
+.km-pill,
+.km-chip,
+.km-icon-btn {
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,.08));
+  border: 1px solid rgba(255,255,255,.30);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.60),
+    inset 0 -2px 6px rgba(255,255,255,.15),
+    0 6px 16px rgba(0,0,0,.18);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+.km-pill:hover,
+.km-chip:hover,
+.km-icon-btn:hover { border-color: rgba(255,255,255,.58); }
+[data-theme="light"] .km-pill,
+[data-theme="light"] .km-chip,
+[data-theme="light"] .km-icon-btn {
+  background: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.46));
+  border-color: rgba(255,255,255,.90);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -2px 6px rgba(255,255,255,.50),
+    0 6px 16px rgba(96,84,52,.10);
+}
+
+/* 4. Floating bars: clear glass + an SVG-refracted edge band */
+.km-mnav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 14px;
+  -webkit-backdrop-filter: blur(1.5px) saturate(165%) brightness(1.05);
+  backdrop-filter: blur(1.5px) saturate(165%) brightness(1.05);
+  filter: url(#km-liquid-distort);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+@media (max-width: 900px) {
+  /* Header: a matte frost pane with a lit top edge and a gold hairline */
+  .km-topbar {
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 62%),
+                linear-gradient(180deg, rgba(12,14,18,.62), rgba(12,14,18,.50));
+    -webkit-backdrop-filter: blur(26px) saturate(170%);
+    backdrop-filter: blur(26px) saturate(170%);
+    border-bottom: 1px solid rgba(255,255,255,.10);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 10px 28px rgba(0,0,0,.26);
+  }
+  .km-topbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255,157,0,.5) 50%, transparent);
+    opacity: .55;
+  }
+  .km-mnav::before {
+    background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)),
+                linear-gradient(180deg, rgba(12,14,18,.68), rgba(12,14,18,.56));
+    border: 1px solid rgba(255,255,255,.12);
+    border-top-color: rgba(255,255,255,.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(255,255,255,.04);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+  }
+  [data-theme="light"] .km-topbar {
+    background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.66));
+    border-bottom-color: rgba(255,255,255,.95);
+    box-shadow: inset 0 1px 0 #fff, 0 8px 24px rgba(96,84,52,.10);
+  }
+  [data-theme="light"] .km-mnav::before {
+    background: linear-gradient(180deg, rgba(255,255,255,.84), rgba(255,255,255,.66));
+    border-color: rgba(255,255,255,.95);
+    border-top-color: #fff;
+    box-shadow: inset 0 1px 0 #fff, 0 10px 26px rgba(96,84,52,.12);
+  }
+}
+
+/* Dialogs: the same clear pane, one step more substantial so data stays crisp */
+[role="dialog"] {
+  background: linear-gradient(150deg, rgba(255,255,255,.18), rgba(12,14,22,.42) 55%, rgba(255,255,255,.10));
+  border: 1px solid rgba(255,255,255,.32);
+  border-top-color: rgba(255,255,255,.62);
+  box-shadow:
+    0 34px 90px rgba(0,0,0,.48),
+    inset 0 1px 1px rgba(255,255,255,.60),
+    inset 0 -2px 6px rgba(255,255,255,.15);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  text-shadow: var(--lg-text-shadow);
+}
+[data-theme="light"] [role="dialog"] {
+  background: linear-gradient(150deg, rgba(255,255,255,.74), rgba(255,255,255,.50));
+  border-color: rgba(255,255,255,.92);
+  box-shadow:
+    0 30px 80px rgba(96,84,52,.22),
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -2px 6px rgba(255,255,255,.55);
+  text-shadow: none;
+}
+

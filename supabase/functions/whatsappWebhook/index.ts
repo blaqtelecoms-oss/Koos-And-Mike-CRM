@@ -1,4 +1,5 @@
 import { db } from "../_shared/supabase.ts";
+import { findVehicleImage } from "../_shared/vehicleImage.ts";
 
 // Inbound WhatsApp Cloud API webhook.
 //   GET  — Meta verification handshake (WHATSAPP_VERIFY_TOKEN)
@@ -64,6 +65,29 @@ async function sendReply(to: string, text: string) {
   return (data?.messages?.[0]?.id as string) ?? null;
 }
 
+// Sends the lead's car photo with the reply as its caption.
+async function sendImage(to: string, link: string, caption: string) {
+  const token = Deno.env.get("WHATSAPP_ACCESS_TOKEN");
+  const phoneId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID");
+  if (!token || !phoneId) return null;
+  const res = await fetch(`${GRAPH}/${phoneId}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messaging_product: "whatsapp",
+      to,
+      type: "image",
+      image: { link, caption },
+    }),
+  });
+  const data: any = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error("WhatsApp image reply failed:", data?.error?.message || res.status);
+    return null;
+  }
+  return (data?.messages?.[0]?.id as string) ?? null;
+}
+
 async function handleMessage(value: any) {
   const sb = db();
   const contacts = value?.contacts ?? [];
@@ -92,7 +116,7 @@ async function handleMessage(value: any) {
     const last9 = phone.slice(-9);
     const { data: existing } = await sb
       .from("leads")
-      .select("id, lead_name")
+      .select("id, lead_name, car_interested")
       .ilike("phone", `%${last9}%`)
       .limit(1);
     let lead = existing?.[0] ?? null;
@@ -108,7 +132,7 @@ async function handleMessage(value: any) {
           assigned_consultant: "Unassigned",
           notes: "Created automatically from an inbound WhatsApp message.",
         })
-        .select("id, lead_name")
+        .select("id, lead_name, car_interested")
         .single();
       lead = created ?? null;
     }
@@ -117,23 +141,36 @@ async function handleMessage(value: any) {
     await sb.from("whatsapp_messages").update({ lead_id: lead.id }).eq("wa_message_id", message.id);
 
     const reply = autoReply(text, lead.lead_name || contactName);
-    const waId = await sendReply(phone, reply);
+    // Show the car the lead enquired about, with the reply as the caption.
+    const car = String(lead.car_interested ?? "").trim();
+    const image = car ? await findVehicleImage(sb, car) : "";
+    const caption = image ? `Here's a picture of the ${car} you enquired about.\n\n${reply}` : reply;
+    let body = reply;
+    let waId = image ? await sendImage(phone, image, caption) : null;
+    if (waId) body = caption;
+    if (!waId) waId = await sendReply(phone, reply);
     await sb.from("whatsapp_messages").insert({
       lead_id: lead.id,
       phone,
       direction: "out",
-      body: reply,
+      body,
       status: waId ? "sent" : "failed",
       wa_message_id: waId,
       error: waId ? null : "Auto-reply could not be sent",
     });
   }
 
-  // Delivery receipts for messages we sent.
+  // Delivery receipts for messages we sent. Meta accepts a message and can still
+  // fail it afterwards (e.g. it could not download the template image), so the
+  // reason it reports is kept — otherwise the inbox can only say "failed".
   for (const status of value?.statuses ?? []) {
+    const failure = Array.isArray(status.errors) ? status.errors[0] : null;
+    const reason = failure
+      ? [failure.message || failure.title, failure.error_data?.details].filter(Boolean).join(" — ")
+      : "";
     await sb
       .from("whatsapp_messages")
-      .update({ status: status.status })
+      .update(reason ? { status: status.status, error: reason } : { status: status.status })
       .eq("wa_message_id", status.id);
   }
 }

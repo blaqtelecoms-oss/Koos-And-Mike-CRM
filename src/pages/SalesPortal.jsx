@@ -161,27 +161,27 @@ export default function SalesPortal() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="km-h1">Sales Portal</h1>
           <p className="km-sub">Manage consultants and track the pipeline</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 w-full sm:flex-row sm:items-center sm:w-auto">
           {/* View toggle */}
-          <div className="flex rounded-lg overflow-hidden border" style={{ borderColor: "var(--glass-border)" }}>
+          <div className="flex w-full sm:w-auto sm:flex-none rounded-lg overflow-hidden border" style={{ borderColor: "var(--glass-border)" }}>
             <button onClick={() => setView("team")}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm font-semibold transition-all"
+              className="flex flex-1 sm:flex-none items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold transition-all"
               style={{ background: view === "team" ? GOLD : "transparent", color: view === "team" ? "#000" : "var(--mut)" }}>
               <List className="w-4 h-4" /> Team
             </button>
             <button onClick={() => setView("kanban")}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm font-semibold transition-all"
+              className="flex flex-1 sm:flex-none items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold transition-all"
               style={{ background: view === "kanban" ? GOLD : "transparent", color: view === "kanban" ? "#000" : "var(--mut)" }}>
               <Columns className="w-4 h-4" /> Kanban
             </button>
           </div>
           {view === "team" && !isAdding && !isEditing && (
-            <Button onClick={handleAddNew} style={{ background: GOLD, color: "#000" }} className="gap-2">
+            <Button onClick={handleAddNew} style={{ background: GOLD, color: "#000" }} className="gap-2 w-full sm:w-auto justify-center">
               <Plus className="w-4 h-4" />
               Add Consultant
             </Button>
@@ -243,7 +243,7 @@ export default function SalesPortal() {
             <CardTitle className="text-lg">Team Members</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-2 max-h-96 overflow-y-auto">
+            <div className="space-y-2 max-h-[55vh] overflow-y-auto sm:max-h-96">
               {consultants.length === 0 ? (
                 <p className="text-gray-400 text-sm">No consultants yet</p>
               ) : (
@@ -342,7 +342,7 @@ export default function SalesPortal() {
                       </select>
                     </div>
 
-                    <div className="flex gap-4">
+                    <div className="flex flex-wrap gap-x-4 gap-y-2">
                       <label className="flex items-center gap-2 text-gray-900 text-sm cursor-pointer">
                         <input
                           type="checkbox"
@@ -372,12 +372,12 @@ export default function SalesPortal() {
                       </label>
                     </div>
 
-                    <div className="flex gap-2 pt-4">
-                      <Button onClick={handleSave} style={{ background: GOLD, color: "#000" }}>
+                    <div className="grid grid-cols-1 gap-2 pt-4 sm:flex sm:gap-2">
+                      <Button onClick={handleSave} style={{ background: GOLD, color: "#000" }} className="w-full sm:w-auto">
                         <Check className="w-4 h-4 mr-2" />
                         Save
                       </Button>
-                      <Button onClick={handleCancel} variant="outline">
+                      <Button onClick={handleCancel} variant="outline" className="w-full sm:w-auto">
                         <X className="w-4 h-4 mr-2" />
                         Cancel
                       </Button>
@@ -424,7 +424,7 @@ export default function SalesPortal() {
                           </div>
                         )}
 
-                        <div className="flex gap-2 pt-4 flex-wrap">
+                        <div className="grid grid-cols-2 gap-2 pt-4 sm:flex sm:flex-wrap">
                           <Button onClick={handleEdit} style={{ background: GOLD, color: "#000" }} className="flex-1 gap-2">
                             <Edit2 className="w-4 h-4" />
                             Edit
@@ -445,7 +445,7 @@ export default function SalesPortal() {
                       </>
                     ) : (
                       <>
-                        <div className="space-y-3 max-h-96 overflow-y-auto">
+                        <div className="space-y-3 max-h-[55vh] overflow-y-auto sm:max-h-96">
                           <p className="text-gray-600 text-sm font-medium">Unassigned Leads ({leads.filter(l => !l.assigned_consultant).length})</p>
                           {leads.filter(l => !l.assigned_consultant).length === 0 ? (
                             <p className="text-gray-400 text-sm">No unassigned leads</p>

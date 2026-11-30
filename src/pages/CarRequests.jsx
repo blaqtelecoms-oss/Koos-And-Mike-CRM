@@ -42,7 +42,7 @@ export default function CarRequests() {
         </div>
       </div>
 
-      <div className="km-stats-grid" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
+      <div className="km-stats-grid">
         <StatCard label="Total" icon={<Car style={{ width: 18, height: 18, strokeWidth: 1.6 }} />} value={counts.total} footer="All requests" />
         <StatCard label="New" icon={<Car style={{ width: 18, height: 18, strokeWidth: 1.6 }} />} value={counts.new} footer="Fresh requests" />
         <StatCard label="Searching" icon={<Car style={{ width: 18, height: 18, strokeWidth: 1.6 }} />} value={counts.searching} footer="In progress" />

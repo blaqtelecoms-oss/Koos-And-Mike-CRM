@@ -3,8 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "./utils";
 import {
   LayoutGrid, Users, Car, CheckSquare, Share2,
-  Menu, X, LogOut, RefreshCcw, Search, BarChart3,
-  ShieldCheck, Megaphone, Bell, Plus, Trash2, MessageCircle, Plug
+  LogOut, RefreshCcw, Search, BarChart3,
+  ShieldCheck, Megaphone, Bell, MessageCircle, Plug
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { api } from "@/api/supabaseClient";
@@ -12,6 +12,7 @@ import { isAdminUser } from "@/lib/admin";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import Avatar from "@/components/premium/Avatar";
 import ThemeToggle from "@/components/ThemeToggle";
+import MobileNav from "@/components/MobileNav";
 
 const TOP_LEVEL_PAGES = ["Dashboard", "Leads", "WhatsApp", "Vehicles", "Tasks", "SocialPosts", "TradeIns", "CarRequests", "Adverts"];
 
@@ -63,7 +64,7 @@ export default function Layout({ children, currentPageName }) {
       {/* ===== Sidebar ===== */}
       <aside className="km-sidebar">
         {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 700, fontSize: 15, letterSpacing: "-0.2px", color: "#fff", padding: "0 6px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 700, fontSize: 15, letterSpacing: "-0.2px", color: "var(--sidebar-ink)", padding: 0 }}>
           <img
             src={`${PUBLIC_ASSETS}/km-logo-round.png`}
             alt="Koos & Mike Cars"
@@ -144,7 +145,7 @@ export default function Layout({ children, currentPageName }) {
                 <b>{user.full_name || "User"}</b>
                 <small>{user.email}</small>
               </div>
-              <button onClick={handleLogout} style={{ background: "none", border: 0, cursor: "pointer", color: "#b8b095", padding: 4 }} title="Sign out">
+              <button onClick={handleLogout} style={{ background: "none", border: 0, cursor: "pointer", color: "var(--sidebar-mut)", padding: 4 }} title="Sign out">
                 <LogOut style={{ width: 18, height: 18 }} />
               </button>
             </div>
@@ -157,24 +158,46 @@ export default function Layout({ children, currentPageName }) {
       <main className="km-content" key={location.pathname} data-page-content>
         {/* Top bar */}
         <div className="km-topbar">
-          <div className="km-pill km-pill-search">
-            <Search style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
-            <span>Search…</span>
+          <div className="km-topbar-brand">
+            <span className="km-topbar-logo">
+              <img src={`${PUBLIC_ASSETS}/km-logo-round.png`} alt="Koos & Mike Cars" />
+            </span>
+            <div>
+              <b>Koos &amp; Mike</b>
+              <small>Lead Management</small>
+            </div>
           </div>
-          <div className="km-pill" style={{ padding: "0 12px" }}>
-            <Bell style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
-            <span className="km-notification-dot" />
+          <div className="km-topbar-actions">
+            <div className="km-pill km-pill-search">
+              <Search style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
+              <span>Search…</span>
+            </div>
+            <div className="km-pill km-topbar-bell">
+              <Bell style={{ width: 17, height: 17, strokeWidth: 1.7 }} />
+              <span className="km-notification-dot" />
+            </div>
+            <div className="km-pill km-topbar-avatar">
+              <Avatar name={user?.full_name || user?.email || "?"} size={28} />
+              <span className="km-pill-name">{firstName}</span>
+              <i className="km-topbar-online" aria-hidden="true" />
+            </div>
+            <ThemeToggle />
           </div>
-          <div className="km-pill" style={{ padding: "0 12px" }}>
-            <Avatar name={user?.full_name || user?.email || "?"} size={28} />
-            <span>{firstName}</span>
-          </div>
-          <ThemeToggle />
         </div>
 
         {/* Page content */}
         {children}
       </main>
+
+      {/* ===== Mobile navigation (bottom bar + more sheet) ===== */}
+      <MobileNav
+        navigation={navigation}
+        clientNav={clientNav}
+        adminNav={adminNav}
+        user={user}
+        newLeadsCount={newLeadsCount}
+        onLogout={handleLogout}
+      />
     </div>
   );
 }
