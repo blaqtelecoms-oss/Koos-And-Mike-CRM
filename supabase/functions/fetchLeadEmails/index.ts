@@ -84,10 +84,15 @@ async function connectIMAP(password, sinceDate = null, loadSeen = null) {
   // Select INBOX
   await sendCommand("A2 SELECT INBOX", "A2");
 
-  // Search
+  // Search by UID, never by sequence number. A sequence number is only the
+  // message's position in the mailbox, so every expunge shifts every message
+  // after it: a brand-new email lands on a number that was already recorded as
+  // seen, gets skipped, and never reaches the CRM — which is exactly how
+  // enquiries showed up in the mailbox but not on the leads page. A UID stays
+  // with its message for the life of the mailbox.
   const searchQuery = sinceDate
-    ? `A3 SEARCH SINCE ${sinceDate}`
-    : "A3 SEARCH UNSEEN";
+    ? `A3 UID SEARCH SINCE ${sinceDate}`
+    : "A3 UID SEARCH UNSEEN";
   const searchResult = await sendCommand(searchQuery, "A3");
   const match = searchResult.response.match(/\* SEARCH([\d\s]*)/);
   const messageIds = match && match[1].trim() ? match[1].trim().split(/\s+/) : [];
@@ -106,15 +111,17 @@ async function connectIMAP(password, sinceDate = null, loadSeen = null) {
     // Batch FETCH (BODY.PEEK[] avoids auto-marking as SEEN)
     const fetchTag = `A${tagSeq++}`;
     const fetchResult = await sendCommand(
-      `${fetchTag} FETCH ${batch.join(",")} (BODY.PEEK[])`,
+      `${fetchTag} UID FETCH ${batch.join(",")} (BODY.PEEK[])`,
       fetchTag
     );
 
     // Parse the multi-email response using literal length markers.
     // Dovecot (and most IMAP servers) echo the section back as "BODY[]" even
-    // though we asked for "BODY.PEEK[]", so both forms must be accepted.
+    // though we asked for "BODY.PEEK[]", so both forms must be accepted. A UID
+    // FETCH response carries the message's stable UID ahead of the section, and
+    // that UID — not the position — is the id the importer records.
     const response = fetchResult.response;
-    const fetchRegex = /\* (\d+) FETCH \(BODY(?:\.PEEK)?\[\] \{(\d+)\+?\}\r\n/g;
+    const fetchRegex = /\* \d+ FETCH \(UID (\d+) BODY(?:\.PEEK)?\[\] \{(\d+)\+?\}\r\n/g;
     let m;
     while ((m = fetchRegex.exec(response)) !== null) {
       const id = m[1];
@@ -135,7 +142,7 @@ async function connectIMAP(password, sinceDate = null, loadSeen = null) {
   for (let i = 0; i < ids.length; i += batchSize) {
     const batch = ids.slice(i, i + batchSize);
     const tag = `A${tagSeq++}`;
-    await sendCommand(`${tag} STORE ${batch.join(",")} +FLAGS (\\Seen)`, tag);
+    await sendCommand(`${tag} UID STORE ${batch.join(",")} +FLAGS (\\Seen)`, tag);
   }
 
   socket.destroy();
@@ -439,32 +446,54 @@ Return ONLY valid JSON.`)) || {};
         continue;
       }
 
-      // A lead is only a duplicate when that same enquiry already reached the
-      // CRM: the same listing again, or the same customer captured by another
-      // channel (website form, WhatsApp, manual entry) in the last 24 hours.
-      // Two platform enquiries for different cars are two leads, and an old
-      // record — or an old test entry — must never block a new one. Treating
-      // any known phone number as a duplicate is what dropped real enquiries.
+      // The same email must never become two leads. The Date header belongs to
+      // the message itself, so a lead already carrying it means this exact
+      // email has been imported before.
+      if (emailDate) {
+        const { data: sameEmail } = await client
+          .from('leads')
+          .select('id')
+          .eq('email_received_date', emailDate)
+          .limit(1);
+        if ((sameEmail || []).length > 0) {
+          results.push({
+            id: email.id,
+            status: "skipped",
+            reason: "This email was already imported",
+          });
+          continue;
+        }
+      }
+
+      // A lead is only a duplicate when the same enquiry already reached the
+      // CRM: the same listing again (AutoTrader notifies twice for one
+      // enquiry), or — when the email carries no listing reference — the same
+      // customer asking about the same vehicle within 24 hours. A different car
+      // is a new lead, and a customer who is already in the CRM must never
+      // swallow a new enquiry: skipping on the phone number alone is what kept
+      // real enquiries off the leads page.
       if (parsed.phone) {
         const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
         const { data: recent } = await client
           .from('leads')
-          .select('id, notes')
+          .select('id, notes, car_interested')
           .eq('phone', parsed.phone)
           .gte('created_date', since)
           .limit(20);
+        const normalizeVehicle = (value) =>
+          String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
         const duplicate = (recent || []).find((row) => {
-          const notes = row.notes || '';
-          if (parsed.lead_ref && notes.includes(`Ref: ${parsed.lead_ref}`)) return true;
-          // No EmailID means the customer was already captured elsewhere
-          // (form, WhatsApp, manual) — this email is that same enquiry.
-          return !notes.includes('EmailID:');
+          if (parsed.lead_ref && (row.notes || '').includes(`Ref: ${parsed.lead_ref}`)) return true;
+          if (parsed.lead_ref || !parsed.car_interested) return false;
+          const wanted = normalizeVehicle(parsed.car_interested);
+          const found = normalizeVehicle(row.car_interested);
+          return !!wanted && !!found && (wanted.includes(found) || found.includes(wanted));
         });
         if (duplicate) {
           results.push({
             id: email.id,
             status: "skipped",
-            reason: "Enquiry already captured for " + parsed.phone,
+            reason: "Same enquiry already captured for " + parsed.phone,
           });
           continue;
         }

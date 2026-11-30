@@ -1,0 +1,14 @@
+-- The importer now identifies mail by IMAP UID instead of sequence number.
+--
+-- lead_import_seen was keyed on a message's position in the INBOX. Every
+-- expunge shifts those positions, so a newly arrived enquiry could inherit an
+-- id that was already recorded as seen and be skipped for good: it reached the
+-- mailbox but never the leads page. UIDs stay with their message, so the
+-- importer records those from now on.
+--
+-- The rows written before this change hold positions, not UIDs, so they are
+-- dropped rather than left behind to suppress the wrong message. The next pass
+-- re-reads the last week and skips every enquiry already in the CRM — each
+-- imported lead carries its email's Date header in leads.email_received_date —
+-- so nothing is duplicated or lost.
+truncate table public.lead_import_seen;
