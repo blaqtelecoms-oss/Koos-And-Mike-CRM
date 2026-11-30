@@ -140,24 +140,38 @@ async function handleMessage(value: any) {
     if (!lead) continue;
     await sb.from("whatsapp_messages").update({ lead_id: lead.id }).eq("wa_message_id", message.id);
 
+    // Reply straight away. The vehicle photo lookup reads the dealership's live
+    // inventory and can take ten seconds, so waiting for it made every reply feel
+    // slow; the photo now follows as its own message.
     const reply = autoReply(text, lead.lead_name || contactName);
-    // Show the car the lead enquired about, with the reply as the caption.
-    const car = String(lead.car_interested ?? "").trim();
-    const image = car ? await findVehicleImage(sb, car) : "";
-    const caption = image ? `Here's a picture of the ${car} you enquired about.\n\n${reply}` : reply;
-    let body = reply;
-    let waId = image ? await sendImage(phone, image, caption) : null;
-    if (waId) body = caption;
-    if (!waId) waId = await sendReply(phone, reply);
+    const waId = await sendReply(phone, reply);
     await sb.from("whatsapp_messages").insert({
       lead_id: lead.id,
       phone,
       direction: "out",
-      body,
+      body: reply,
       status: waId ? "sent" : "failed",
       wa_message_id: waId,
       error: waId ? null : "Auto-reply could not be sent",
     });
+    if (!waId) continue;
+
+    // Show the car the lead enquired about.
+    const car = String(lead.car_interested ?? "").trim();
+    const image = car ? await findVehicleImage(sb, car) : "";
+    if (!image) continue;
+    const caption = `Here's a picture of the ${car} you enquired about.`;
+    const imageId = await sendImage(phone, image, caption);
+    if (imageId) {
+      await sb.from("whatsapp_messages").insert({
+        lead_id: lead.id,
+        phone,
+        direction: "out",
+        body: caption,
+        status: "sent",
+        wa_message_id: imageId,
+      });
+    }
   }
 
   // Delivery receipts for messages we sent. Meta accepts a message and can still
