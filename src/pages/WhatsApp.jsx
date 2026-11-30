@@ -42,6 +42,9 @@ export default function WhatsApp() {
   const { data: messages = [] } = useQuery({
     queryKey: ["whatsapp-messages"],
     queryFn: () => api.entities.WhatsAppMessage.list("-created_at", 500),
+    // Realtime pushes new messages instantly; the poll keeps the inbox fresh
+    // if the socket drops (mobile browsers do this aggressively).
+    refetchInterval: 15000,
   });
 
   useEffect(() => {
