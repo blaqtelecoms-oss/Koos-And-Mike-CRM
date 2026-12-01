@@ -20,6 +20,7 @@ import SocialAnalyticsCard from "@/components/premium/SocialAnalyticsCard";
 
 import { isAdminUser } from "@/lib/admin";
 import { useSearch, matchesQuery } from "@/lib/SearchContext";
+import SearchResults from "@/components/search/SearchResults";
 
 export default function Dashboard() {
   const { query } = useSearch();
@@ -92,11 +93,13 @@ export default function Dashboard() {
     return months;
   })();
 
-  // Vehicle spotlight: most referenced vehicle, narrowed by the search term
+  // Vehicle spotlight: most referenced vehicle
+  const spotlightVehicle = vehicles.find(v => v.images?.length > 0) || vehicles[0] || null;
+
+  // Vehicles matching the search term, shown with the matching leads
   const matchedVehicles = searching
     ? vehicles.filter(v => matchesQuery(query, v.title, v.make, v.model, v.year, v.status, v.vin))
-    : vehicles;
-  const spotlightVehicle = matchedVehicles.find(v => v.images?.length > 0) || matchedVehicles[0] || null;
+    : [];
 
   if (loading) {
     return (
@@ -104,6 +107,11 @@ export default function Dashboard() {
         <div className="w-8 h-8 border-2 border-amber-500/30 border-t-amber-400 rounded-full animate-spin" />
       </div>
     );
+  }
+
+  // While searching, the page shows the matches instead of the dashboard cards.
+  if (searching) {
+    return <SearchResults query={query} leads={matchedLeads} vehicles={matchedVehicles} />;
   }
 
   return (
@@ -160,8 +168,8 @@ export default function Dashboard() {
                 <ArrowUpRight style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
               </Link>
             </div>
-            {matchedLeads.length === 0 ? (
-              <div className="km-empty">{searching ? `No leads match “${query.trim()}”` : "No leads yet"}</div>
+            {recentLeads.length === 0 ? (
+              <div className="km-empty">No leads yet</div>
             ) : (
               <div className="km-table-wrap">
                 <table className="km-table km-table-cards">
@@ -169,7 +177,7 @@ export default function Dashboard() {
                     <tr><th>Lead</th><th>Interest</th><th>Status</th><th></th></tr>
                   </thead>
                   <tbody>
-                    {matchedLeads.map(lead => (
+                    {recentLeads.map(lead => (
                       <tr key={lead.id}>
                         <td>
                           <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 500, color: "var(--ink)" }}>
@@ -208,12 +216,8 @@ export default function Dashboard() {
                   <Car style={{ width: 48, height: 48, strokeWidth: 1 }} />
                 </div>
               )}
-              <h3 style={{ fontWeight: 400, fontSize: 22, margin: "12px 0 0", letterSpacing: "-0.5px", color: "var(--ink)" }}>
-                {spotlightVehicle?.title || (searching ? `No vehicles match “${query.trim()}”` : "No vehicles")}
-              </h3>
-              <p style={{ margin: "4px 0 0", color: "var(--mut)", fontSize: 12 }}>
-                {spotlightVehicle ? "Most requested by leads" : searching ? "Try another word" : "Add vehicles to your stand"}
-              </p>
+              <h3 style={{ fontWeight: 400, fontSize: 22, margin: "12px 0 0", letterSpacing: "-0.5px", color: "var(--ink)" }}>{spotlightVehicle?.title || "No vehicles"}</h3>
+              <p style={{ margin: "4px 0 0", color: "var(--mut)", fontSize: 12 }}>{spotlightVehicle ? "Most requested by leads" : "Add vehicles to your stand"}</p>
             </div>
 
             {/* Quick tiles */}
