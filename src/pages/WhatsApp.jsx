@@ -168,7 +168,7 @@ export default function WhatsApp() {
   };
 
   return (
-    <div>
+    <div className="wa-page">
       <div className="km-hero">
         <div>
           <h1 className="km-h1">WhatsApp</h1>
