@@ -4,7 +4,7 @@ import { createPageUrl } from "./utils";
 import {
   LayoutGrid, Users, Car, CheckSquare, Share2,
   LogOut, RefreshCcw, Search, BarChart3,
-  ShieldCheck, Megaphone, Bell, MessageCircle, Plug
+  ShieldCheck, Megaphone, MessageCircle, Plug
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { api } from "@/api/supabaseClient";
@@ -13,6 +13,7 @@ import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import Avatar from "@/components/premium/Avatar";
 import ThemeToggle from "@/components/ThemeToggle";
 import MobileNav from "@/components/MobileNav";
+import NotificationCenter from "@/components/notifications/NotificationCenter";
 
 const TOP_LEVEL_PAGES = ["Dashboard", "Leads", "WhatsApp", "Vehicles", "Tasks", "SocialPosts", "TradeIns", "CarRequests", "Adverts"];
 
@@ -173,10 +174,7 @@ export default function Layout({ children, currentPageName }) {
               <Search style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
               <span>Search…</span>
             </div>
-            <div className="km-pill km-topbar-bell">
-              <Bell style={{ width: 17, height: 17, strokeWidth: 1.7 }} />
-              <span className="km-notification-dot" />
-            </div>
+            <NotificationCenter />
             <div className="km-pill km-topbar-avatar">
               <Avatar name={user?.full_name || user?.email || "?"} size={28} />
               <span className="km-pill-name">{firstName}</span>

@@ -285,6 +285,104 @@ body:has(.km-app) {
   border: 2px solid var(--bg);
 }
 
+/* ===== Notifications ===== */
+.km-notif { position: relative; display: flex; }
+.km-notif .km-pill { cursor: pointer; font: inherit; color: var(--ink); }
+.km-notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg);
+}
+.km-notif-scrim { position: fixed; inset: 0; z-index: 70; }
+.km-notif-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 80;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  border-radius: 18px;
+  /* Sits inside the frosted header, so it needs its own opaque pane to stay readable */
+  background: rgba(18, 20, 24, .94);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .38);
+}
+[data-theme="light"] .km-notif-panel { background: rgba(253, 248, 236, .97); }
+.km-notif-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 8px; }
+.km-notif-head b { font-size: 13px; letter-spacing: -.2px; color: var(--ink); }
+.km-notif-head button { display: flex; padding: 4px; background: none; border: 0; color: var(--mut); cursor: pointer; }
+.km-notif-scroll { max-height: min(60vh, 420px); overflow-y: auto; }
+.km-notif-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 8px 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.km-notif-label span { font-size: 9px; font-weight: 500; letter-spacing: .3px; text-transform: none; color: var(--mut); }
+.km-notif-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.km-notif-item:hover { background: rgba(255, 255, 255, .06); }
+[data-theme="light"] .km-notif-item:hover { background: rgba(23, 19, 10, .05); }
+.km-notif-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: rgba(255, 157, 0, .14);
+  color: var(--gold);
+}
+.km-notif-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.km-notif-body b { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-notif-body span { font-size: 11px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-notif-action {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 185, 129, .35);
+  background: rgba(16, 185, 129, .16);
+  color: #0b7a3e;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+[data-theme="dark"] .km-notif-action { color: #6ee7b7; }
+.km-notif-snooze { flex-shrink: 0; padding: 4px; background: none; border: 0; color: var(--mut); font-size: 10.5px; cursor: pointer; }
+.km-notif-new { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; flex-shrink: 0; }
+.km-notif-empty { padding: 2px 8px 8px; font-size: 11.5px; color: var(--mut); }
+
 /* ===== Scrollbars (subtle, theme-aware) ===== */
 * {
   scrollbar-width: thin;
@@ -2564,4 +2662,18 @@ button, a, [role="button"] {
   background: var(--wa-accent-tint);
   border-color: var(--wa-accent-line);
   color: var(--ink);
+}
+
+/* ===== Notifications — mobile panel =====
+   The bell lives in the sticky header, so the panel opens full width beneath it. */
+@media (max-width: 900px) {
+  .km-notif-panel {
+    position: fixed;
+    top: calc(58px + env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+  .km-notif-scroll { max-height: min(52vh, 380px); }
 }
