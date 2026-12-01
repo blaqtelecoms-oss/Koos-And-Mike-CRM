@@ -156,7 +156,8 @@ export default function Layout({ children, currentPageName }) {
 
       {/* ===== Main content ===== */}
       <main className={`km-content ${currentPageName === "WhatsApp" ? "km-content-wa" : ""}`} key={location.pathname} data-page-content>
-        {/* Top bar */}
+        {/* Top bar — hidden on the WhatsApp page so the chat owns the whole screen */}
+        {currentPageName !== "WhatsApp" && (
         <div className="km-topbar">
           <div className="km-topbar-brand">
             <span className="km-topbar-logo">
@@ -184,6 +185,7 @@ export default function Layout({ children, currentPageName }) {
             <ThemeToggle />
           </div>
         </div>
+        )}
 
         {/* Page content */}
         {children}
