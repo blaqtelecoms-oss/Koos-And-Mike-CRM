@@ -1642,15 +1642,22 @@ button, a, [role="button"] {
 .km-content-wa .wa-messages { max-height: none; }
 
 @media (max-width: 900px) {
-  /* Lock the page to the screen so the chat fills it, leaving room for the bottom bar */
+  /* Lock the page to the screen so the chat fills it. The wallpaper runs right to
+     the bottom edge and the floating bottom bar rides over it — no black gutter. */
   body:has(.km-app .wa-page-inbox) { overflow: hidden; height: 100dvh; }
   .km-content-wa:has(.wa-page-inbox) {
     display: flex;
     flex-direction: column;
     height: 100dvh;
     overflow: hidden;
-    padding: 0 0 calc(96px + env(safe-area-inset-bottom));
+    padding: 0;
   }
+  /* Room for the floating bar lives inside the scroll areas, not below them */
+  .km-content-wa .wa-page-inbox .wa-list-scroll {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+  .wa-page .wa-inbox { border-radius: 0; }
+  .wa-page .wa-thread.wa-open { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 }
 
 /* ===== Liquid glass =====
