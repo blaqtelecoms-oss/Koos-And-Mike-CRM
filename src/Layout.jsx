@@ -168,12 +168,10 @@ export default function Layout({ children, currentPageName }) {
             </div>
           </div>
           <div className="km-topbar-actions">
-            {currentPageName !== "WhatsApp" && (
-              <div className="km-pill km-pill-search">
-                <Search style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
-                <span>Search…</span>
-              </div>
-            )}
+            <div className="km-pill km-pill-search">
+              <Search style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
+              <span>Search…</span>
+            </div>
             <div className="km-pill km-topbar-bell">
               <Bell style={{ width: 17, height: 17, strokeWidth: 1.7 }} />
               <span className="km-notification-dot" />
