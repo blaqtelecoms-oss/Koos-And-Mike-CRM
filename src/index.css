@@ -2532,6 +2532,16 @@ button, a, [role="button"] {
   border-color: var(--wa-accent-line);
   box-shadow: 0 0 0 3px var(--wa-accent-tint), inset 0 1px 2px rgba(0,0,0,.22);
 }
+/* The search fields already sit in their own glass pill — the field itself stays
+   clear so no second dark well shows inside it */
+.wa-page .wa-search input,
+.wa-page .wa-chat-search input {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .wa-page .wa-input:focus {
   border-color: var(--wa-accent-line);
   box-shadow: 0 0 0 3px var(--wa-accent-tint), inset 0 1px 2px rgba(0,0,0,.25);
