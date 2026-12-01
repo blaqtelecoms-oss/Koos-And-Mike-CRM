@@ -2405,28 +2405,64 @@ button, a, [role="button"] {
   background: linear-gradient(90deg, var(--wa-accent-tint), transparent 72%);
 }
 
-/* Thread backdrop: the jungle wallpaper, held back by a scrim so the bubbles
-   and text keep their contrast in both themes */
-.wa-page .wa-thread {
+/* The wallpaper runs behind the whole chat pane — conversation rail and thread —
+   held back by a scrim so bubbles and text keep their contrast */
+.wa-page .wa-inbox {
   background-color: #101010;
   background-image:
-    linear-gradient(rgba(14, 14, 14, .72), rgba(14, 14, 14, .76)),
+    linear-gradient(rgba(14, 14, 14, .70), rgba(14, 14, 14, .76)),
     url("/whatsapp-wallpaper.png");
   background-size: auto, cover;
   background-position: center;
   background-repeat: no-repeat;
 }
-[data-theme="light"] .wa-page .wa-thread {
+[data-theme="light"] .wa-page .wa-inbox {
   background-color: #fdf8ec;
   background-image:
     linear-gradient(rgba(253, 248, 236, .30), rgba(253, 248, 236, .40)),
     url("/whatsapp-wallpaper.png");
 }
+.wa-page .wa-thread { background: transparent; }
+
+/* Conversation rail: frosted glass so the wallpaper reads softly behind it */
+.wa-page .wa-list {
+  background: linear-gradient(180deg, rgba(10, 10, 10, .52), rgba(10, 10, 10, .38));
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border-right-color: rgba(255, 255, 255, .1);
+}
+[data-theme="light"] .wa-page .wa-list {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .38));
+  border-right-color: rgba(23, 19, 10, .08);
+}
+
+/* Header, quick replies and composer frost over the wallpaper too */
+.wa-page .wa-thread-head {
+  background: rgba(10, 10, 10, .42);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border-bottom-color: rgba(255, 255, 255, .08);
+}
+.wa-page .wa-quick {
+  background: rgba(10, 10, 10, .35);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+.wa-page .wa-composer {
+  background: linear-gradient(180deg, rgba(10, 10, 10, .35), rgba(10, 10, 10, .62));
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+[data-theme="light"] .wa-page .wa-thread-head { background: rgba(255, 255, 255, .55); }
+[data-theme="light"] .wa-page .wa-quick { background: rgba(255, 255, 255, .4); }
+[data-theme="light"] .wa-page .wa-composer {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, .68));
+}
 @media (max-width: 900px) {
   .wa-page .wa-thread.wa-open {
     background-color: #101010;
     background-image:
-      linear-gradient(rgba(14, 14, 14, .72), rgba(14, 14, 14, .76)),
+      linear-gradient(rgba(14, 14, 14, .70), rgba(14, 14, 14, .76)),
       url("/whatsapp-wallpaper.png");
     background-size: auto, cover;
     background-position: center;
