@@ -1657,7 +1657,10 @@ button, a, [role="button"] {
     padding-bottom: calc(100px + env(safe-area-inset-bottom));
   }
   .wa-page .wa-inbox { border-radius: 0; }
-  .wa-page .wa-thread.wa-open { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  /* Inside a conversation the bottom bar steps aside so the chat owns the screen;
+     it returns as soon as you are back on the chats list */
+  body:has(.wa-page .wa-thread.wa-open) .km-mnav { display: none; }
+  .wa-page .wa-thread.wa-open { padding-bottom: 0; }
 }
 
 /* ===== Liquid glass =====
