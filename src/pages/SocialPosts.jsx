@@ -9,6 +9,7 @@ import PostComposer from "@/components/social/PostComposer";
 import PostCard from "@/components/social/PostCard";
 import { INTEGRATION_DOT, PLATFORMS, PLATFORM_META } from "@/components/social/meta";
 import { useToast } from "@/components/ui/use-toast";
+import { useSearch, matchesQuery } from "@/lib/SearchContext";
 import {
   BarChart3, Check, Eye, Heart, Loader2, Plug, RefreshCcw, Send, Share2, Users, X,
 } from "lucide-react";
@@ -28,6 +29,7 @@ const fmt = (value) => {
 };
 
 export default function SocialPosts() {
+  const { query } = useSearch();
   const [posts, setPosts] = useState([]);
   const [integrations, setIntegrations] = useState({});
   const [user, setUser] = useState(null);
@@ -65,10 +67,11 @@ export default function SocialPosts() {
     const since = range === "all" ? null : moment().subtract(Number(range) - 1, "days").startOf("day");
     return myPosts.filter((post) => {
       if (platformFilter !== "all" && post.platform !== platformFilter) return false;
+      if (!matchesQuery(query, post.title, post.body, post.vehicle_featured, post.posted_by, post.platform, post.audience_note)) return false;
       if (!since) return true;
       return moment(post.post_date || post.created_date).isSameOrAfter(since);
     });
-  }, [myPosts, platformFilter, range]);
+  }, [myPosts, platformFilter, range, query]);
 
   const published = visible.filter((post) => post.status === "published");
   const totalReach = published.reduce((total, post) => total + (Number(post.insights?.reach) || 0), 0);
@@ -229,7 +232,10 @@ export default function SocialPosts() {
               <div className="w-8 h-8 border-2 border-amber-500/30 border-t-amber-400 rounded-full animate-spin" />
             </div>
           ) : visible.length === 0 ? (
-            <EmptyState icon={<Share2 style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} message="No posts in this view yet — compose one above." />
+            <EmptyState
+              icon={<Share2 style={{ width: 20, height: 20, strokeWidth: 1.6 }} />}
+              message={query.trim() ? `No posts match “${query.trim()}”.` : "No posts in this view yet — compose one above."}
+            />
           ) : (
             visible.map((post) => (
               <PostCard

@@ -13,11 +13,13 @@ import GlassCard from "@/components/premium/GlassCard";
 import StatCard from "@/components/premium/StatCard";
 import StatusPill from "@/components/premium/StatusPill";
 import EmptyState from "@/components/premium/EmptyState";
+import { useSearch, matchesQuery } from "@/lib/SearchContext";
 
 const TASK_TYPES = ["Inventory Check", "Lead Check", "Social Media Post", "Quality Control", "Other"];
 const PLATFORMS = ["Facebook Page", "Facebook Groups", "Instagram", "TikTok", "WhatsApp Status", "N/A"];
 
 export default function Tasks() {
+  const { query } = useSearch();
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -41,6 +43,7 @@ export default function Tasks() {
   const completedCount = tasks.filter(t => t.completed).length;
   const isToday = selectedDate === moment().format("YYYY-MM-DD");
   const taskProgress = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
+  const visibleTasks = tasks.filter(t => matchesQuery(query, t.description, t.task_type, t.platform, t.notes));
 
   const suggestedTasks = [
     { type: "Inventory Check", description: "Check stand vehicles for new arrivals and price changes", platform: "N/A" },
@@ -101,8 +104,13 @@ export default function Tasks() {
       <div className="km-main-grid km-tasks-grid">
         {/* Tasks list */}
         <div>
-          {tasks.length === 0 ? (
-            <EmptyState icon={<CheckCircle2 style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} message="No tasks for this day. Add tasks manually or use quick add." actionLabel="Add Task" onAction={() => { resetForm(); setShowForm(true); }} />
+          {visibleTasks.length === 0 ? (
+            <EmptyState
+              icon={<CheckCircle2 style={{ width: 20, height: 20, strokeWidth: 1.6 }} />}
+              message={tasks.length === 0 ? "No tasks for this day. Add tasks manually or use quick add." : `No tasks match “${query.trim()}”.`}
+              actionLabel={tasks.length === 0 ? "Add Task" : undefined}
+              onAction={tasks.length === 0 ? () => { resetForm(); setShowForm(true); } : undefined}
+            />
           ) : (
             <GlassCard>
               <div className="km-card-header">Today's Tasks</div>
@@ -110,7 +118,7 @@ export default function Tasks() {
                 <table className="km-table">
                   <thead><tr><th>Task</th><th>Category</th><th>Platform</th><th>Status</th><th></th></tr></thead>
                   <tbody>
-                    {tasks.map(task => (
+                    {visibleTasks.map(task => (
                       <tr key={task.id} style={task.completed ? { opacity: 0.5 } : {}}>
                         <td>
                           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

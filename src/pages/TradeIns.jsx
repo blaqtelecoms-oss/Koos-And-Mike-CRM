@@ -11,6 +11,7 @@ import StatusPill from "@/components/premium/StatusPill";
 import Avatar from "@/components/premium/Avatar";
 import StatCard from "@/components/premium/StatCard";
 import EmptyState from "@/components/premium/EmptyState";
+import { useSearch, matchesQuery } from "@/lib/SearchContext";
 
 const statusColors = {
   "Pending Review": "#e0a800",
@@ -21,12 +22,17 @@ const statusColors = {
 
 export default function TradeIns() {
   const qc = useQueryClient();
+  const { query } = useSearch();
   const [expanded, setExpanded] = useState(null);
 
   const { data: tradeIns = [], isLoading } = useQuery({
     queryKey: ["tradeins"],
     queryFn: () => api.entities.TradeIn.list("-created_date"),
   });
+
+  const visibleTradeIns = tradeIns.filter((t) =>
+    matchesQuery(query, t.owner_name, t.phone, t.email, t.make, t.model, t.color, t.condition, t.description, t.status)
+  );
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => api.entities.TradeIn.update(id, data),
@@ -56,11 +62,14 @@ export default function TradeIns() {
 
       {isLoading ? (
         <div style={{ textAlign: "center", padding: 40, color: "var(--mut)" }}>Loading…</div>
-      ) : tradeIns.length === 0 ? (
-        <EmptyState icon={<RefreshCcw style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} message="No trade-in submissions yet." />
+      ) : visibleTradeIns.length === 0 ? (
+        <EmptyState
+          icon={<RefreshCcw style={{ width: 20, height: 20, strokeWidth: 1.6 }} />}
+          message={tradeIns.length === 0 ? "No trade-in submissions yet." : `No trade-ins match “${query.trim()}”.`}
+        />
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {tradeIns.map(t => (
+          {visibleTradeIns.map(t => (
             <GlassCard key={t.id} tight>
               <div
                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer", gap: 12, flexWrap: "wrap" }}

@@ -11,15 +11,21 @@ import StatusPill from "@/components/premium/StatusPill";
 import Avatar from "@/components/premium/Avatar";
 import StatCard from "@/components/premium/StatCard";
 import EmptyState from "@/components/premium/EmptyState";
+import { useSearch, matchesQuery } from "@/lib/SearchContext";
 
 export default function CarRequests() {
   const qc = useQueryClient();
+  const { query } = useSearch();
   const [expanded, setExpanded] = useState(null);
 
   const { data: requests = [], isLoading } = useQuery({
     queryKey: ["car-requests"],
     queryFn: () => api.entities.CarRequest.list("-created_date"),
   });
+
+  const visibleRequests = requests.filter((r) =>
+    matchesQuery(query, r.requester_name, r.phone, r.email, r.make, r.model, r.colour_preference, r.status, r.additional_requirements)
+  );
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => api.entities.CarRequest.update(id, data),
@@ -51,11 +57,14 @@ export default function CarRequests() {
 
       {isLoading ? (
         <div style={{ textAlign: "center", padding: 40, color: "var(--mut)" }}>Loading…</div>
-      ) : requests.length === 0 ? (
-        <EmptyState icon={<Car style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} message="No car requests yet." />
+      ) : visibleRequests.length === 0 ? (
+        <EmptyState
+          icon={<Car style={{ width: 20, height: 20, strokeWidth: 1.6 }} />}
+          message={requests.length === 0 ? "No car requests yet." : `No car requests match “${query.trim()}”.`}
+        />
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {requests.map(r => (
+          {visibleRequests.map(r => (
             <GlassCard key={r.id} tight>
               <div
                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer", gap: 12, flexWrap: "wrap" }}

@@ -1,4 +1,4 @@
-import { Search, X } from "lucide-react";
+import { Search } from "lucide-react";
 import { useSearch } from "@/lib/SearchContext";
 
 // Inline top-bar search: what you type filters the list on the page you are on.
@@ -15,11 +15,6 @@ export default function GlobalSearch() {
         placeholder="Search this page…"
         aria-label="Search this page"
       />
-      {query && (
-        <button type="button" onClick={() => setQuery("")} aria-label="Clear search">
-          <X style={{ width: 14, height: 14 }} />
-        </button>
-      )}
     </label>
   );
 }

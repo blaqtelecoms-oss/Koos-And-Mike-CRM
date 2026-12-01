@@ -9,3 +9,10 @@ export function SearchProvider({ children }) {
 }
 
 export const useSearch = () => useContext(SearchContext);
+
+// Live match for the top-bar term: true when any given field contains it.
+export const matchesQuery = (query, ...fields) => {
+  const term = (query || "").trim().toLowerCase();
+  if (!term) return true;
+  return fields.some((field) => String(field ?? "").toLowerCase().includes(term));
+};

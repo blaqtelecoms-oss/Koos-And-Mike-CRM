@@ -19,8 +19,10 @@ import QuickTile from "@/components/premium/QuickTile";
 import SocialAnalyticsCard from "@/components/premium/SocialAnalyticsCard";
 
 import { isAdminUser } from "@/lib/admin";
+import { useSearch, matchesQuery } from "@/lib/SearchContext";
 
 export default function Dashboard() {
+  const { query } = useSearch();
   const [leads, setLeads] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [tasks, setTasks] = useState([]);
@@ -59,6 +61,10 @@ export default function Dashboard() {
   const soldLeads = leads.filter(l => l.status === "Sold").length;
   const availableVehicles = vehicles.filter(v => v.status === "Available").length;
   const recentLeads = leads.slice(0, 6);
+  const searching = query.trim().length > 0;
+  const matchedLeads = searching
+    ? leads.filter(l => matchesQuery(query, l.lead_name, l.car_interested, l.status, l.assigned_consultant, l.phone, l.email))
+    : recentLeads;
 
   // Month-over-month trends
   const thisMonthLeads = leads.filter(l => moment(l.created_date).isSame(moment(), "month")).length;
@@ -151,8 +157,8 @@ export default function Dashboard() {
                 <ArrowUpRight style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
               </Link>
             </div>
-            {recentLeads.length === 0 ? (
-              <div className="km-empty">No leads yet</div>
+            {matchedLeads.length === 0 ? (
+              <div className="km-empty">{searching ? `No leads match “${query.trim()}”` : "No leads yet"}</div>
             ) : (
               <div className="km-table-wrap">
                 <table className="km-table km-table-cards">
@@ -160,7 +166,7 @@ export default function Dashboard() {
                     <tr><th>Lead</th><th>Interest</th><th>Status</th><th></th></tr>
                   </thead>
                   <tbody>
-                    {recentLeads.map(lead => (
+                    {matchedLeads.map(lead => (
                       <tr key={lead.id}>
                         <td>
                           <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 500, color: "var(--ink)" }}>
