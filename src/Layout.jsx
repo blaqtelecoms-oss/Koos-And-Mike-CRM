@@ -14,6 +14,7 @@ import Avatar from "@/components/premium/Avatar";
 import ThemeToggle from "@/components/ThemeToggle";
 import MobileNav from "@/components/MobileNav";
 import NotificationCenter from "@/components/notifications/NotificationCenter";
+import GlobalSearch from "@/components/search/GlobalSearch";
 
 const TOP_LEVEL_PAGES = ["Dashboard", "Leads", "WhatsApp", "Vehicles", "Tasks", "SocialPosts", "TradeIns", "CarRequests", "Adverts"];
 
@@ -170,10 +171,7 @@ export default function Layout({ children, currentPageName }) {
             </div>
           </div>
           <div className="km-topbar-actions">
-            <div className="km-pill km-pill-search">
-              <Search style={{ width: 16, height: 16, strokeWidth: 1.6 }} />
-              <span>Search…</span>
-            </div>
+            <GlobalSearch />
             <NotificationCenter />
             <div className="km-pill km-topbar-avatar">
               <Avatar name={user?.full_name || user?.email || "?"} size={28} />
