@@ -62,7 +62,7 @@ export default function Leads() {
     if (urlParams.get("action") === "new") setShowForm(true);
     const autoRefresh = setInterval(loadLeads, 5 * 60 * 1000);
     const el = document.documentElement;
-    const THRESHOLD = 80;
+    const THRESHOLD = 48;
     const onTouchStart = (e) => { if (window.scrollY === 0) pullStartY.current = e.touches[0].clientY; };
     const onTouchMove = (e) => {
       if (!pullStartY.current) return;

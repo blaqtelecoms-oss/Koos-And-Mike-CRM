@@ -1127,6 +1127,8 @@ button, a, [role="button"] {
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+  /* Drops the double-tap-zoom wait so taps fire immediately */
+  touch-action: manipulation;
 }
 
 .mb-bottom-bar { margin-bottom: calc(4rem + env(safe-area-inset-bottom)); }
@@ -1903,6 +1905,13 @@ button, a, [role="button"] {
   .lead-card,
   .km-mnav-item {
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  /* Instant press feedback — no wait for a transition before the control reacts */
+  .km-app button:active,
+  .km-mnav-item:active,
+  .km-mnav-more:active {
+    opacity: .72;
   }
   .lead-card:active { opacity: .72; transform: scale(.99); }
   .km-content,

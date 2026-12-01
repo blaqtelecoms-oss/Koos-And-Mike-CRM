@@ -112,7 +112,7 @@ export default function MyLeads() {
     init();
 
     // Pull-to-refresh
-    const THRESHOLD = 80;
+    const THRESHOLD = 48;
     const onTouchStart = (e) => {
       if (window.scrollY === 0) pullStartY.current = e.touches[0].clientY;
     };
