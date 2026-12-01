@@ -2459,21 +2459,35 @@ button, a, [role="button"] {
   backdrop-filter: blur(18px) saturate(150%);
   border-bottom-color: rgba(255, 255, 255, .08);
 }
-.wa-page .wa-quick {
-  background: rgba(10, 10, 10, .5);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+/* Quick replies and composer float straight on the wallpaper — no frost panel,
+   so the chat does not read as a boxed-in strip */
+.wa-page .wa-quick,
+[data-theme="light"] .wa-page .wa-quick {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-.wa-page .wa-composer {
-  background: linear-gradient(180deg, rgba(10, 10, 10, .48), rgba(10, 10, 10, .72));
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-}
-[data-theme="light"] .wa-page .wa-thread-head { background: rgba(255, 255, 255, .55); }
-[data-theme="light"] .wa-page .wa-quick { background: rgba(255, 255, 255, .4); }
+.wa-page .wa-composer,
 [data-theme="light"] .wa-page .wa-composer {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, .68));
+  background: transparent;
+  border-top-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
+/* Their controls keep their own glass so they stay readable on the bright art */
+.wa-page .wa-quick-chip {
+  background: rgba(10, 10, 10, .62);
+  border-color: rgba(255, 255, 255, .14);
+  color: rgba(255, 255, 255, .9);
+}
+.wa-page .wa-attach {
+  background: rgba(10, 10, 10, .55);
+  border-color: rgba(255, 255, 255, .14);
+  color: rgba(255, 255, 255, .88);
+}
+[data-theme="light"] .wa-page .wa-quick-chip { background: rgba(255, 255, 255, .8); color: #17130a; }
+[data-theme="light"] .wa-page .wa-attach { background: rgba(255, 255, 255, .78); color: #17130a; }
+[data-theme="light"] .wa-page .wa-thread-head { background: rgba(255, 255, 255, .55); }
 @media (max-width: 900px) {
   .wa-page .wa-thread.wa-open {
     background-color: #101010;
