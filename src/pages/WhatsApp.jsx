@@ -6,7 +6,7 @@ import EmptyState from "@/components/premium/EmptyState";
 import Avatar from "@/components/premium/Avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertTriangle, ChevronLeft, Inbox, MessageCircle, Search, Send, Users } from "lucide-react";
+import { AlertTriangle, ChevronLeft, Inbox, MessageCircle, Send, Users } from "lucide-react";
 import moment from "moment";
 
 const BATCH = 25;
@@ -26,7 +26,6 @@ export default function WhatsApp() {
   const [error, setError] = useState("");
   const [activePhone, setActivePhone] = useState("");
   const [threadOpen, setThreadOpen] = useState(false);
-  const [search, setSearch] = useState("");
   const [reply, setReply] = useState("");
   const [replying, setReplying] = useState(false);
   const messagesRef = useRef(null);
@@ -71,16 +70,6 @@ export default function WhatsApp() {
       })
       .sort((a, b) => new Date(b.last.created_at) - new Date(a.last.created_at));
   }, [messages, leads]);
-
-  const visibleConversations = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return conversations;
-    return conversations.filter((c) =>
-      (c.lead?.lead_name || "").toLowerCase().includes(q) ||
-      c.phone.includes(q) ||
-      (c.last.body || "").toLowerCase().includes(q)
-    );
-  }, [conversations, search]);
 
   const active = conversations.find((c) => c.phone === activePhone) || conversations[0] || null;
   const threadLength = active?.thread?.length || 0;
@@ -249,14 +238,8 @@ export default function WhatsApp() {
             <div className="wa-list-head">
               <div className="wa-list-title">Chats <span>{conversations.length}</span></div>
             </div>
-            <div className="wa-search">
-              <Search style={{ width: 14, height: 14 }} />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search conversations" />
-            </div>
             <div className="wa-list-scroll">
-              {visibleConversations.length === 0 ? (
-                <div className="wa-empty">No conversations match “{search}”.</div>
-              ) : visibleConversations.map((conversation) => (
+              {conversations.map((conversation) => (
                 <button
                   key={conversation.phone}
                   type="button"

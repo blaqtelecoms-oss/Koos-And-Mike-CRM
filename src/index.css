@@ -1389,9 +1389,6 @@ button, a, [role="button"] {
 .wa-list-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 8px; }
 .wa-list-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .wa-list-title span { padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 500; color: var(--gold); background: rgba(255,157,0,.12); border: 1px solid rgba(255,157,0,.25); }
-.wa-search { display: flex; align-items: center; gap: 7px; margin: 0 12px 10px; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--glass-border); color: var(--mut); }
-.wa-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font-size: 12.5px; outline: none; }
-.wa-search input::placeholder { color: var(--mut); }
 .wa-list-scroll { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
 .wa-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; background: transparent; border: 0; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; }
 .wa-row:hover { background: rgba(255,255,255,.04); }
@@ -1431,7 +1428,6 @@ button, a, [role="button"] {
 .wa-send:hover { transform: translateY(-1px); }
 .wa-send:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; transform: none; }
 
-[data-theme="light"] .wa-search { background: rgba(23,19,10,.04); }
 [data-theme="light"] .wa-row:hover { background: rgba(23,19,10,.04); }
 [data-theme="light"] .wa-row.active { background: rgba(240,164,0,.12); }
 [data-theme="light"] .wa-thread-head { background: rgba(255,255,255,.65); }
