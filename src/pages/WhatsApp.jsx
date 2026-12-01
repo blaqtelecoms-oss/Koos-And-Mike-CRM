@@ -6,7 +6,8 @@ import EmptyState from "@/components/premium/EmptyState";
 import Avatar from "@/components/premium/Avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertTriangle, ChevronLeft, Inbox, MessageCircle, Search, Send, Users } from "lucide-react";
+import { AlertTriangle, ChevronLeft, Inbox, MessageCircle, MoreVertical, Phone, Search, Send, SquarePen, Video, Users } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import ChatComposer from "@/components/whatsapp/ChatComposer";
 import MessageMedia from "@/components/whatsapp/MessageMedia";
 import moment from "moment";
@@ -15,6 +16,12 @@ const BATCH = 25;
 const digits = (value) => (value || "").replace(/\D/g, "");
 const QUICK_REPLIES = ["Thanks for your enquiry!", "Are you still interested?", "When can we call you?"];
 const MEDIA_LABELS = { image: "Photo", video: "Video", audio: "Voice note", document: "Document" };
+const FILTERS = [
+  { id: "all", label: "All" },
+  { id: "unread", label: "Unread" },
+  { id: "favourites", label: "Favourites" },
+  { id: "groups", label: "Groups" },
+];
 const TICKS = { sent: "✓", delivered: "✓✓", read: "✓✓", failed: "!" };
 
 // One-line summary of a message for the conversation list.
@@ -38,6 +45,9 @@ export default function WhatsApp() {
   const [activePhone, setActivePhone] = useState("");
   const [threadOpen, setThreadOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [chatSearch, setChatSearch] = useState("");
+  const [chatSearchOpen, setChatSearchOpen] = useState(false);
   const [reply, setReply] = useState("");
   const [replying, setReplying] = useState(false);
   const messagesRef = useRef(null);
@@ -78,23 +88,45 @@ export default function WhatsApp() {
       .map(([phone, items]) => {
         const thread = [...items].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
         const lead = leads.find((l) => digits(l.phone).slice(-9) === phone.slice(-9));
-        return { phone, thread, lead, last: thread[thread.length - 1] };
+        // Messages the lead sent after our last reply are still waiting on us.
+        let unread = 0;
+        for (let i = thread.length - 1; i >= 0 && thread[i].direction !== "out"; i -= 1) unread += 1;
+        return { phone, thread, lead, last: thread[thread.length - 1], unread };
       })
       .sort((a, b) => new Date(b.last.created_at) - new Date(a.last.created_at));
   }, [messages, leads]);
 
   const visibleConversations = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return conversations;
-    return conversations.filter((c) =>
+    let list = conversations;
+    if (filter === "unread") list = list.filter((c) => c.unread > 0);
+    if (filter === "favourites" || filter === "groups") list = [];
+    if (!q) return list;
+    return list.filter((c) =>
       (c.lead?.lead_name || "").toLowerCase().includes(q) ||
       c.phone.includes(q) ||
       (c.last.body || "").toLowerCase().includes(q)
     );
-  }, [conversations, search]);
+  }, [conversations, search, filter]);
+
+  const listNote = filter === "favourites"
+    ? "No favourites yet — starred chats appear here."
+    : filter === "groups"
+      ? "No groups yet — this inbox holds one-to-one chats."
+      : filter === "unread"
+        ? "No unread conversations — every lead has a reply."
+        : search
+          ? `No conversations match “${search}”.`
+          : "No conversations yet.";
 
   const active = conversations.find((c) => c.phone === activePhone) || conversations[0] || null;
   const threadLength = active?.thread?.length || 0;
+
+  const threadItems = useMemo(() => {
+    const q = chatSearch.trim().toLowerCase();
+    if (!active?.thread || !q) return active?.thread || [];
+    return active.thread.filter((item) => (item.body || "").toLowerCase().includes(q));
+  }, [active, chatSearch]);
 
   useEffect(() => {
     if (messagesRef.current) messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
@@ -291,19 +323,46 @@ export default function WhatsApp() {
           <div className="wa-list">
             <div className="wa-list-head">
               <div className="wa-list-title">Chats <span>{conversations.length}</span></div>
-              {fullChat && (
-                <span className="wa-tab-chip" onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>
-                  <Users style={{ width: 13, height: 13 }} /> Send to leads
-                </span>
-              )}
+              <div className="wa-list-actions">
+                <button type="button" className="wa-icon-btn" title="New message" aria-label="New message" onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>
+                  <SquarePen style={{ width: 17, height: 17 }} />
+                </button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button type="button" className="wa-icon-btn" title="More" aria-label="More options">
+                      <MoreVertical style={{ width: 17, height: 17 }} />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-52">
+                    <DropdownMenuItem onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>
+                      <Users style={{ width: 14, height: 14 }} /> Send to leads
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => qc.invalidateQueries(["whatsapp-messages"])}>
+                      Refresh inbox
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
             <div className="wa-search">
               <Search style={{ width: 14, height: 14 }} />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search conversations" />
             </div>
+            <div className="wa-filters">
+              {FILTERS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`wa-filter ${filter === item.id ? "active" : ""}`}
+                  onClick={() => setFilter(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
             <div className="wa-list-scroll">
               {visibleConversations.length === 0 ? (
-                <div className="wa-empty">No conversations match “{search}”.</div>
+                <div className="wa-empty">{listNote}</div>
               ) : visibleConversations.map((conversation) => (
                 <button
                   key={conversation.phone}
@@ -315,9 +374,14 @@ export default function WhatsApp() {
                   <div className="wa-row-body">
                     <div className="wa-row-top">
                       <span className="wa-row-name">{conversation.lead?.lead_name || `+${conversation.phone}`}</span>
-                      <span className="wa-row-time">{moment(conversation.last.created_at).format("HH:mm")}</span>
+                      <span className="wa-row-time">
+                        {moment(conversation.last.created_at).calendar(null, { sameDay: "HH:mm", lastDay: "[Yesterday]", lastWeek: "dddd", sameElse: "DD/MM/YYYY" })}
+                      </span>
                     </div>
-                    <div className="wa-row-msg">{previewOf(conversation.last)}</div>
+                    <div className="wa-row-bottom">
+                      <span className="wa-row-msg">{previewOf(conversation.last)}</span>
+                      {conversation.unread > 0 && <span className="wa-row-badge">{conversation.unread}</span>}
+                    </div>
                   </div>
                 </button>
               ))}
@@ -335,12 +399,49 @@ export default function WhatsApp() {
                   <b>{active.lead?.lead_name || `+${active.phone}`}</b>
                   <span>+{active.phone}</span>
                 </div>
+                <div className="wa-thread-actions">
+                  <a className="wa-icon-btn" href={`https://wa.me/${active.phone}`} target="_blank" rel="noreferrer" title="Open in WhatsApp" aria-label="Open in WhatsApp">
+                    <Video style={{ width: 17, height: 17 }} />
+                  </a>
+                  <a className="wa-icon-btn" href={`tel:+${active.phone}`} title="Call lead" aria-label="Call lead">
+                    <Phone style={{ width: 17, height: 17 }} />
+                  </a>
+                  <button type="button" className={`wa-icon-btn ${chatSearchOpen ? "active" : ""}`} title="Search in conversation" aria-label="Search in conversation" onClick={() => { setChatSearchOpen((open) => !open); setChatSearch(""); }}>
+                    <Search style={{ width: 17, height: 17 }} />
+                  </button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button type="button" className="wa-icon-btn" title="More" aria-label="More options">
+                        <MoreVertical style={{ width: 17, height: 17 }} />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      <DropdownMenuItem onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>
+                        <Users style={{ width: 14, height: 14 }} /> Send to leads
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <a href={`https://wa.me/${active.phone}`} target="_blank" rel="noreferrer">Open in WhatsApp</a>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </div>
 
+              {chatSearchOpen && (
+                <div className="wa-chat-search">
+                  <Search style={{ width: 14, height: 14 }} />
+                  <input autoFocus value={chatSearch} onChange={(e) => setChatSearch(e.target.value)} placeholder="Search in conversation" />
+                  <button type="button" onClick={() => { setChatSearchOpen(false); setChatSearch(""); }} aria-label="Close search">×</button>
+                </div>
+              )}
+
               <div className="wa-messages" ref={messagesRef}>
-                {active.thread.map((item, index) => {
+                {threadItems.length === 0 && chatSearch && (
+                  <div className="wa-empty">No messages match “{chatSearch}”.</div>
+                )}
+                {threadItems.map((item, index) => {
                   const day = moment(item.created_at).format("DD MMM YYYY");
-                  const prevDay = index > 0 ? moment(active.thread[index - 1].created_at).format("DD MMM YYYY") : null;
+                  const prevDay = index > 0 ? moment(threadItems[index - 1].created_at).format("DD MMM YYYY") : null;
                   return (
                     <Fragment key={item.id}>
                       {day !== prevDay && (

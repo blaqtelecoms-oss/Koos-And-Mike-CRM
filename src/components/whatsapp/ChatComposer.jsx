@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Mic, Paperclip, Send, Trash2 } from "lucide-react";
+import { Mic, Plus, Send, Smile, Trash2 } from "lucide-react";
+
+const EMOJIS = ["👍", "🙏", "😊", "😁", "😂", "👌", "🚗", "✅", "🔥", "❤️", "💰", "📞"];
 
 // Browsers record opus in ogg (Chrome, Firefox) or mp4 (Safari); WhatsApp only
 // plays ogg/opus, so it is preferred when the browser can produce it.
@@ -23,6 +25,13 @@ export default function ChatComposer({ value, onChange, onSendText, onSendMedia,
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState("");
+  const [emojiOpen, setEmojiOpen] = useState(false);
+
+  const addEmoji = (emoji) => {
+    onChange(`${value}${emoji}`);
+    setEmojiOpen(false);
+    inputRef.current?.focus();
+  };
 
   useEffect(() => {
     if (!recording) return;
@@ -96,8 +105,20 @@ export default function ChatComposer({ value, onChange, onSendText, onSendMedia,
         ) : (
           <>
             <button type="button" className="wa-attach" onClick={() => fileRef.current?.click()} aria-label="Attach a photo, video or document">
-              <Paperclip style={{ width: 19, height: 19 }} />
+              <Plus style={{ width: 20, height: 20 }} />
             </button>
+            <div className="wa-emoji-wrap">
+              <button type="button" className="wa-attach" onClick={() => setEmojiOpen((open) => !open)} aria-label="Insert an emoji">
+                <Smile style={{ width: 19, height: 19 }} />
+              </button>
+              {emojiOpen && (
+                <div className="wa-emoji-pop">
+                  {EMOJIS.map((emoji) => (
+                    <button key={emoji} type="button" onClick={() => addEmoji(emoji)}>{emoji}</button>
+                  ))}
+                </div>
+              )}
+            </div>
             <input
               ref={fileRef}
               type="file"
