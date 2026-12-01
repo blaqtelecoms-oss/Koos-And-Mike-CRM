@@ -8,11 +8,13 @@ import { Plus, Trash2, Eye, EyeOff, Upload, X, Video, Megaphone } from "lucide-r
 import GlassCard from "@/components/premium/GlassCard";
 import StatusPill from "@/components/premium/StatusPill";
 import EmptyState from "@/components/premium/EmptyState";
+import { useSearch, matchesQuery } from "@/lib/SearchContext";
 
 const GOLD = "#ff9d00";
 
 export default function Adverts() {
   const qc = useQueryClient();
+  const { query } = useSearch();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(defaultForm());
   const [uploading, setUploading] = useState("");
@@ -21,6 +23,10 @@ export default function Adverts() {
     queryKey: ["adverts"],
     queryFn: () => api.entities.Advert.list("-created_date", 100),
   });
+
+  const visibleAdverts = adverts.filter((ad) =>
+    matchesQuery(query, ad.title, ad.description, ad.is_published ? "published" : "draft")
+  );
 
   const createMut = useMutation({
     mutationFn: (data) => api.entities.Advert.create(data),
@@ -126,11 +132,16 @@ export default function Adverts() {
         </GlassCard>
       )}
 
-      {adverts.length === 0 ? (
-        <EmptyState icon={<Megaphone style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} message="No adverts yet. Create your first one." actionLabel="New Advert" onAction={() => setShowForm(true)} />
+      {visibleAdverts.length === 0 ? (
+        <EmptyState
+          icon={<Megaphone style={{ width: 20, height: 20, strokeWidth: 1.6 }} />}
+          message={adverts.length === 0 ? "No adverts yet. Create your first one." : `No adverts match “${query.trim()}”.`}
+          actionLabel={adverts.length === 0 ? "New Advert" : undefined}
+          onAction={adverts.length === 0 ? () => setShowForm(true) : undefined}
+        />
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {adverts.map(ad => (
+          {visibleAdverts.map(ad => (
             <GlassCard key={ad.id} tight>
               <div style={{ display: "flex", gap: 14 }}>
                 {ad.images?.[0] && <img src={ad.images[0]} className="w-32 h-24 object-cover rounded-lg flex-shrink-0" />}

@@ -92,8 +92,11 @@ export default function Dashboard() {
     return months;
   })();
 
-  // Vehicle spotlight: most referenced vehicle
-  const spotlightVehicle = vehicles.find(v => v.images?.length > 0) || vehicles[0] || null;
+  // Vehicle spotlight: most referenced vehicle, narrowed by the search term
+  const matchedVehicles = searching
+    ? vehicles.filter(v => matchesQuery(query, v.title, v.make, v.model, v.year, v.status, v.vin))
+    : vehicles;
+  const spotlightVehicle = matchedVehicles.find(v => v.images?.length > 0) || matchedVehicles[0] || null;
 
   if (loading) {
     return (
@@ -205,8 +208,12 @@ export default function Dashboard() {
                   <Car style={{ width: 48, height: 48, strokeWidth: 1 }} />
                 </div>
               )}
-              <h3 style={{ fontWeight: 400, fontSize: 22, margin: "12px 0 0", letterSpacing: "-0.5px", color: "var(--ink)" }}>{spotlightVehicle?.title || "No vehicles"}</h3>
-              <p style={{ margin: "4px 0 0", color: "var(--mut)", fontSize: 12 }}>{spotlightVehicle ? "Most requested by leads" : "Add vehicles to your stand"}</p>
+              <h3 style={{ fontWeight: 400, fontSize: 22, margin: "12px 0 0", letterSpacing: "-0.5px", color: "var(--ink)" }}>
+                {spotlightVehicle?.title || (searching ? `No vehicles match “${query.trim()}”` : "No vehicles")}
+              </h3>
+              <p style={{ margin: "4px 0 0", color: "var(--mut)", fontSize: 12 }}>
+                {spotlightVehicle ? "Most requested by leads" : searching ? "Try another word" : "Add vehicles to your stand"}
+              </p>
             </div>
 
             {/* Quick tiles */}
