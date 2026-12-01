@@ -88,6 +88,40 @@ async function sendImage(to: string, link: string, caption: string) {
   return (data?.messages?.[0]?.id as string) ?? null;
 }
 
+// Inbound voice notes, photos and documents: Meta only exposes the file behind an
+// authenticated URL, so a copy is kept in the public bucket for the inbox.
+async function storeInboundMedia(sb: ReturnType<typeof db>, message: any) {
+  const kind = ["image", "audio", "video", "document", "sticker"].find((type) => message[type]);
+  if (!kind) return null;
+  const token = Deno.env.get("WHATSAPP_ACCESS_TOKEN");
+  const mediaId = message[kind]?.id;
+  if (!token || !mediaId) return null;
+  try {
+    const metaRes = await fetch(`${GRAPH}/${mediaId}`, { headers: { Authorization: `Bearer ${token}` } });
+    const meta: any = await metaRes.json().catch(() => ({}));
+    if (!metaRes.ok || !meta.url) return null;
+    const fileRes = await fetch(meta.url, { headers: { Authorization: `Bearer ${token}` } });
+    if (!fileRes.ok) return null;
+    const mime = message[kind]?.mime_type || meta.mime_type || "application/octet-stream";
+    const ext = (mime.split("/")[1] || "bin").split(";")[0].replace("mpeg", "mp3");
+    const path = `inbound/${message.id}.${ext}`;
+    const { error } = await sb.storage
+      .from("whatsapp-media")
+      .upload(path, new Uint8Array(await fileRes.arrayBuffer()), { contentType: mime, upsert: true });
+    if (error) return null;
+    const { data } = sb.storage.from("whatsapp-media").getPublicUrl(path);
+    return {
+      media_url: data.publicUrl,
+      media_type: kind === "sticker" ? "image" : kind,
+      media_mime: mime,
+      media_name: message[kind]?.filename ?? null,
+    };
+  } catch (error) {
+    console.error("WhatsApp media download failed:", error);
+    return null;
+  }
+}
+
 async function handleMessage(value: any) {
   const sb = db();
   const contacts = value?.contacts ?? [];
@@ -103,11 +137,20 @@ async function handleMessage(value: any) {
       message.interactive?.list_reply?.title ??
       "";
 
+    const media = await storeInboundMedia(sb, message);
+
     // Meta retries webhooks — the unique wa_message_id makes this idempotent.
     const { data: inserted } = await sb
       .from("whatsapp_messages")
       .upsert(
-        { phone, direction: "in", body: text || `[${message.type}]`, status: "received", wa_message_id: message.id },
+        {
+          phone,
+          direction: "in",
+          body: text || (media ? "" : `[${message.type}]`),
+          ...(media ?? {}),
+          status: "received",
+          wa_message_id: message.id,
+        },
         { onConflict: "wa_message_id", ignoreDuplicates: true },
       )
       .select("id");

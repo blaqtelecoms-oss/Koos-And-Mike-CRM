@@ -7,15 +7,26 @@ import Avatar from "@/components/premium/Avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertTriangle, ChevronLeft, Inbox, MessageCircle, Search, Send, Users } from "lucide-react";
+import ChatComposer from "@/components/whatsapp/ChatComposer";
+import MessageMedia from "@/components/whatsapp/MessageMedia";
 import moment from "moment";
 
 const BATCH = 25;
 const digits = (value) => (value || "").replace(/\D/g, "");
 const QUICK_REPLIES = ["Thanks for your enquiry!", "Are you still interested?", "When can we call you?"];
+const MEDIA_LABELS = { image: "Photo", video: "Video", audio: "Voice note", document: "Document" };
+const TICKS = { sent: "✓", delivered: "✓✓", read: "✓✓", failed: "!" };
+
+// One-line summary of a message for the conversation list.
+const previewOf = (item) => {
+  if (!item) return "";
+  const text = item.body || (item.media_type === "document" ? item.media_name || "Document" : MEDIA_LABELS[item.media_type] || "");
+  return item.direction === "out" ? `You: ${text}` : text;
+};
 
 export default function WhatsApp() {
   const qc = useQueryClient();
-  const [tab, setTab] = useState("broadcast");
+  const [tab, setTab] = useState("inbox");
   const [audience, setAudience] = useState("new");
   const [message, setMessage] = useState(
     "Hi there, this is Koos & Mike Cars. We received your enquiry — are you still looking for a vehicle? Reply here and a consultant will assist you.",
@@ -167,6 +178,31 @@ export default function WhatsApp() {
     }
   };
 
+  // Photos, voice notes, videos and documents: upload, then send as a media message.
+  const sendMedia = async ({ file, kind }) => {
+    if (!file || !active) return;
+    setError("");
+    setReplying(true);
+    try {
+      const { file_url } = await api.integrations.Core.UploadFile({ file, bucket: "whatsapp-media" });
+      await api.functions.invoke("whatsappSend", {
+        to: active.phone,
+        lead_id: active.lead?.id ?? null,
+        text: reply.trim() || null,
+        media_url: file_url,
+        media_type: kind,
+        media_mime: file.type,
+        media_name: file.name,
+      });
+      setReply("");
+      qc.invalidateQueries(["whatsapp-messages"]);
+    } catch (err) {
+      setError(err.message || "Could not send the file");
+    } finally {
+      setReplying(false);
+    }
+  };
+
   // The chat takes over the whole page, so the page heading and tabs step aside
   const fullChat = tab === "inbox" && conversations.length > 0;
 
@@ -281,9 +317,7 @@ export default function WhatsApp() {
                       <span className="wa-row-name">{conversation.lead?.lead_name || `+${conversation.phone}`}</span>
                       <span className="wa-row-time">{moment(conversation.last.created_at).format("HH:mm")}</span>
                     </div>
-                    <div className="wa-row-msg">
-                      {conversation.last.direction === "out" ? "You: " : ""}{conversation.last.body}
-                    </div>
+                    <div className="wa-row-msg">{previewOf(conversation.last)}</div>
                   </div>
                 </button>
               ))}
@@ -315,10 +349,13 @@ export default function WhatsApp() {
                         </div>
                       )}
                       <div className={`wa-bubble ${item.direction === "out" ? "out" : "in"}`}>
-                        {item.body}
+                        <MessageMedia item={item} />
+                        {item.body && <div className="wa-text">{item.body}</div>}
                         <span className="wa-time">
                           {moment(item.created_at).format("HH:mm")}
-                          {item.direction === "out" && item.status ? ` · ${item.status}` : ""}
+                          {item.direction === "out" && TICKS[item.status] && (
+                            <span className={`wa-tick ${item.status}`}>{TICKS[item.status]}</span>
+                          )}
                         </span>
                         {item.status === "failed" && item.error && (
                           <span className="wa-fail">{item.error}</span>
@@ -334,23 +371,14 @@ export default function WhatsApp() {
                   <button key={text} type="button" className="wa-quick-chip" onClick={() => { setReply(text); inputRef.current?.focus(); }}>{text}</button>
                 ))}
               </div>
-              <div className="wa-composer" onClick={(e) => { if (!e.target.closest("button")) inputRef.current?.focus(); }}>
-                <textarea
-                  ref={inputRef}
-                  className="wa-input"
-                  value={reply}
-                  onChange={(e) => setReply(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendReply(); } }}
-                  onFocus={() => { const box = messagesRef.current; if (box) box.scrollTop = box.scrollHeight; }}
-                  rows={1}
-                  enterKeyHint="send"
-                  autoComplete="off"
-                  placeholder="Message"
-                />
-                <button type="button" className="wa-send" onClick={sendReply} disabled={replying || !reply.trim()} aria-label="Send message">
-                  <Send style={{ width: 18, height: 18 }} />
-                </button>
-              </div>
+              <ChatComposer
+                value={reply}
+                onChange={setReply}
+                onSendText={sendReply}
+                onSendMedia={sendMedia}
+                busy={replying}
+                inputRef={inputRef}
+              />
             </div>
           )}
         </div>

@@ -43,6 +43,21 @@ async function postMessage(payload: Record<string, unknown>) {
 const sendText = (to: string, text: string) =>
   postMessage({ to, type: "text", text: { preview_url: false, body: text } });
 
+// Voice notes, photos, videos and documents: Meta fetches the file from the URL.
+const sendMedia = (to: string, media: { url: string; type: string; name?: string | null; caption?: string | null }) => {
+  const caption = media.caption ? { caption: media.caption } : {};
+  if (media.type === "audio") return postMessage({ to, type: "audio", audio: { link: media.url } });
+  if (media.type === "video") return postMessage({ to, type: "video", video: { link: media.url, ...caption } });
+  if (media.type === "document") {
+    return postMessage({
+      to,
+      type: "document",
+      document: { link: media.url, filename: media.name || "document", ...caption },
+    });
+  }
+  return postMessage({ to, type: "image", image: { link: media.url, ...caption } });
+};
+
 const sendTemplate = (to: string, text: string, name: string, lang: string) =>
   postMessage({
     to,
@@ -79,7 +94,16 @@ serve(async (req) => {
 
   const body = await req.json().catch(() => ({}));
   const text = String(body.text ?? "").trim();
-  if (!text) return json({ error: "Message text is required" }, 400);
+  const media = body.media_url
+    ? {
+        url: String(body.media_url),
+        type: String(body.media_type || "image"),
+        name: body.media_name ? String(body.media_name) : null,
+        mime: body.media_mime ? String(body.media_mime) : null,
+        caption: text || null,
+      }
+    : null;
+  if (!text && !media) return json({ error: "Message text is required" }, 400);
 
   const sb = db();
   const recipients: Recipient[] = [];
@@ -109,6 +133,25 @@ serve(async (req) => {
     }
     try {
       const open = await hasOpenWindow(sb, phone);
+      if (media) {
+        // Media is only delivered inside the 24-hour customer service window.
+        if (!open) throw new Error("Voice notes and files can only be sent within 24 hours of the lead's last message");
+        const waId = await sendMedia(phone, media);
+        await sb.from("whatsapp_messages").insert({
+          lead_id: recipient.lead_id,
+          phone,
+          direction: "out",
+          body: media.caption,
+          media_url: media.url,
+          media_type: media.type,
+          media_mime: media.mime,
+          media_name: media.name,
+          status: "sent",
+          wa_message_id: waId,
+        });
+        results.push({ phone, lead_id: recipient.lead_id, ok: true, mode: media.type });
+        continue;
+      }
       const useTemplate = body.mode === "template" || (body.mode !== "text" && !open);
       const waId = useTemplate
         ? await sendTemplate(phone, text, templateName, templateLang)
@@ -129,7 +172,11 @@ serve(async (req) => {
         lead_id: recipient.lead_id,
         phone,
         direction: "out",
-        body: text,
+        body: media ? media.caption : text,
+        media_url: media?.url ?? null,
+        media_type: media?.type ?? null,
+        media_mime: media?.mime ?? null,
+        media_name: media?.name ?? null,
         status: "failed",
         error: message,
       });
