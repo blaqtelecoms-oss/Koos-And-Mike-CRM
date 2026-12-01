@@ -155,7 +155,7 @@ export default function Layout({ children, currentPageName }) {
       </aside>
 
       {/* ===== Main content ===== */}
-      <main className="km-content" key={location.pathname} data-page-content>
+      <main className={`km-content ${currentPageName === "WhatsApp" ? "km-content-wa" : ""}`} key={location.pathname} data-page-content>
         {/* Top bar */}
         <div className="km-topbar">
           <div className="km-topbar-brand">

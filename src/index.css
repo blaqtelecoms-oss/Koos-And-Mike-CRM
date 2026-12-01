@@ -1457,6 +1457,15 @@ button, a, [role="button"] {
   .wa-composer { padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
 }
 
+/* WhatsApp page: the chat panel fills the screen like WhatsApp Web */
+@media (min-width: 901px) {
+  .km-content-wa:has(.wa-inbox) { display: flex; flex-direction: column; overflow: hidden; }
+  .km-content-wa:has(.wa-inbox) > div:last-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .km-content-wa .wa-inbox { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .km-content-wa .wa-list-scroll,
+  .km-content-wa .wa-messages { max-height: none; }
+}
+
 /* ===== Liquid glass =====
    A frosted pane over a blurred, lit backdrop: highly translucent surfaces,
    heavy blur, a thin lit top edge and a faint prismatic rim. Shared by
