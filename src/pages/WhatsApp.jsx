@@ -22,7 +22,7 @@ const FILTERS = [
   { id: "favourites", label: "Favourites" },
   { id: "groups", label: "Groups" },
 ];
-const TICKS = { sent: "✓", delivered: "✓✓", read: "✓✓", failed: "!" };
+const TICKS = { pending: "◷", sent: "✓", delivered: "✓✓", read: "✓✓", failed: "!" };
 
 // One-line summary of a message for the conversation list.
 const previewOf = (item) => {
@@ -198,12 +198,22 @@ export default function WhatsApp() {
     const text = reply.trim();
     if (!text || !active) return;
     setError("");
+    const phone = active.phone;
+    const leadId = active.lead?.id ?? null;
+    // Show the bubble the instant Send is tapped, then swap it for the saved message
+    const tempId = `pending-${Date.now()}`;
+    const draft = { id: tempId, phone, direction: "out", body: text, status: "pending", created_at: new Date().toISOString() };
+    setReply("");
+    qc.setQueryData(["whatsapp-messages"], (prev = []) => [draft, ...(prev || [])]);
     setReplying(true);
     try {
-      await api.functions.invoke("whatsappSend", { to: active.phone, lead_id: active.lead?.id ?? null, text });
-      setReply("");
-      qc.invalidateQueries(["whatsapp-messages"]);
+      await api.functions.invoke("whatsappSend", { to: phone, lead_id: leadId, text });
+      // Keep the bubble up until the saved message is back, so it never blinks out
+      await qc.invalidateQueries(["whatsapp-messages"]);
+      qc.setQueryData(["whatsapp-messages"], (prev = []) => (prev || []).filter((item) => item.id !== tempId));
     } catch (err) {
+      qc.setQueryData(["whatsapp-messages"], (prev = []) => (prev || []).filter((item) => item.id !== tempId));
+      setReply(text);
       setError(err.message || "Could not send the reply");
     } finally {
       setReplying(false);
