@@ -1457,13 +1457,47 @@ button, a, [role="button"] {
   .wa-composer { padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
 }
 
-/* WhatsApp page: the chat panel fills the screen like WhatsApp Web */
-@media (min-width: 901px) {
-  .km-content-wa:has(.wa-inbox) { display: flex; flex-direction: column; overflow: hidden; }
-  .km-content-wa:has(.wa-inbox) > div:last-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .km-content-wa .wa-inbox { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
-  .km-content-wa .wa-list-scroll,
-  .km-content-wa .wa-messages { max-height: none; }
+/* WhatsApp page: the chat fills the whole page like WhatsApp itself */
+.wa-tab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255,255,255,.04);
+  color: var(--mut);
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wa-tab-chip:hover { color: var(--gold); border-color: rgba(255,157,0,.4); }
+[data-theme="light"] .wa-tab-chip { background: rgba(23,19,10,.03); }
+
+.km-content-wa:has(.wa-page-inbox) { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.km-content-wa:has(.wa-page-inbox) .wa-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.km-content-wa .wa-page-inbox .wa-inbox {
+  flex: 1;
+  min-height: 0;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.km-content-wa .wa-list-scroll,
+.km-content-wa .wa-messages { max-height: none; }
+
+@media (max-width: 900px) {
+  /* Lock the page to the screen so the chat fills it, leaving room for the bottom bar */
+  body:has(.km-app .wa-page-inbox) { overflow: hidden; height: 100dvh; }
+  .km-content-wa:has(.wa-page-inbox) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 0 0 calc(96px + env(safe-area-inset-bottom));
+  }
 }
 
 /* ===== Liquid glass =====
