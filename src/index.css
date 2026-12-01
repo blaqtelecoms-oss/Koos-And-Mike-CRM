@@ -396,6 +396,15 @@ body:has(.km-app) {
   font: inherit;
   font-size: 12.5px;
 }
+/* Keep the search field borderless inside the pill (overrides the global field glass style) */
+.km-app .km-pill-search input,
+[data-theme="light"] .km-app .km-pill-search input {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .km-pill-search input::placeholder { color: var(--mut); }
 .km-pill-search input::-webkit-search-cancel-button { display: none; }
 .km-pill-search button {
