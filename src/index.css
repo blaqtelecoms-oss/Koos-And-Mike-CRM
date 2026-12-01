@@ -2405,17 +2405,38 @@ button, a, [role="button"] {
   background: linear-gradient(90deg, var(--wa-accent-tint), transparent 72%);
 }
 
-/* Thread backdrop: the amber mesh becomes a faint emerald wash */
+/* Thread backdrop: the jungle wallpaper, held back by a scrim so the bubbles
+   and text keep their contrast in both themes */
 .wa-page .wa-thread {
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgba(63,127,107,.07), transparent 55%),
-    radial-gradient(90% 80% at 100% 100%, rgba(63,127,107,.05), transparent 62%);
+  background-color: #101010;
+  background-image:
+    linear-gradient(rgba(14, 14, 14, .72), rgba(14, 14, 14, .76)),
+    url("/whatsapp-wallpaper.png");
+  background-size: auto, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+[data-theme="light"] .wa-page .wa-thread {
+  background-color: #fdf8ec;
+  background-image:
+    linear-gradient(rgba(253, 248, 236, .30), rgba(253, 248, 236, .40)),
+    url("/whatsapp-wallpaper.png");
 }
 @media (max-width: 900px) {
   .wa-page .wa-thread.wa-open {
-    background:
-      radial-gradient(120% 90% at 0% 0%, rgba(63,127,107,.07), transparent 55%),
-      var(--bg);
+    background-color: #101010;
+    background-image:
+      linear-gradient(rgba(14, 14, 14, .72), rgba(14, 14, 14, .76)),
+      url("/whatsapp-wallpaper.png");
+    background-size: auto, cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  [data-theme="light"] .wa-page .wa-thread.wa-open {
+    background-color: #fdf8ec;
+    background-image:
+      linear-gradient(rgba(253, 248, 236, .30), rgba(253, 248, 236, .40)),
+      url("/whatsapp-wallpaper.png");
   }
 }
 
