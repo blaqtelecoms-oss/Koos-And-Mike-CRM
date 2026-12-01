@@ -2328,121 +2328,122 @@ button, a, [role="button"] {
   .wa-emoji-pop { left: 0; }
 }
 
-/* ===== WhatsApp: a quieter gold =====
-   The chat page keeps the app's gold accent, dialled down to a soft champagne:
-   no saturated amber fills or glow, just tinted glass, hairlines and quiet ink.
-   Everything is scoped to .wa-page so the rest of the app keeps its full gold. */
+/* ===== WhatsApp: a calm emerald accent =====
+   The chat page steps away from the app's loud amber to a deep, quiet emerald —
+   the colour people already read as messaging — which sits naturally on the
+   charcoal canvas and lets the gold brand marks elsewhere stay the loudest
+   thing on screen. Scoped to .wa-page so no other page changes. */
 .wa-page {
-  --wa-gold: #cbb289;
-  --wa-gold-deep: #a98d61;
-  --wa-gold-tint: rgba(203, 178, 137, .12);
-  --wa-gold-line: rgba(203, 178, 137, .30);
-  --wa-gold-glow: rgba(203, 178, 137, .14);
-  --wa-champagne: linear-gradient(135deg, #e6d7ba, #cdb489 70%, #bda077);
-  --wa-on-gold: #241b0b;
+  --wa-accent: #3f7f6b;
+  --wa-accent-deep: #2b5b4c;
+  --wa-accent-tint: rgba(63, 127, 107, .16);
+  --wa-accent-line: rgba(63, 127, 107, .42);
+  --wa-accent-glow: rgba(63, 127, 107, .20);
+  --wa-bubble: linear-gradient(135deg, #35745f, #275345);
+  --wa-on-accent: #eef6f1;
 }
 [data-theme="light"] .wa-page {
-  --wa-gold: #a98a58;
-  --wa-gold-deep: #8c703f;
-  --wa-gold-tint: rgba(169, 138, 88, .11);
-  --wa-gold-line: rgba(169, 138, 88, .32);
-  --wa-gold-glow: rgba(169, 138, 88, .12);
+  --wa-accent: #2f6b58;
+  --wa-accent-deep: #245344;
+  --wa-accent-tint: rgba(47, 107, 88, .12);
+  --wa-accent-line: rgba(47, 107, 88, .34);
+  --wa-accent-glow: rgba(47, 107, 88, .16);
+  --wa-bubble: linear-gradient(135deg, #35755f, #245344);
 }
 
-/* Avatars: champagne discs instead of bright amber coins */
+/* Avatars: deep emerald discs instead of bright amber coins */
 .wa-page .km-avatar {
-  background: var(--wa-champagne);
-  color: var(--wa-on-gold);
+  background: var(--wa-bubble);
+  color: var(--wa-on-accent);
   box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.28);
 }
 
-/* Outbound bubbles: calm champagne glass, no amber block and no glow */
+/* Outbound bubbles: calm emerald glass, no amber block and no glow */
 .wa-page .wa-bubble.out {
-  background: var(--wa-champagne);
-  color: var(--wa-on-gold);
-  box-shadow: 0 8px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.4);
+  background: var(--wa-bubble);
+  color: var(--wa-on-accent);
+  box-shadow: 0 8px 18px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.16);
 }
-.wa-page .wa-bubble.out .wa-time { color: rgba(36, 27, 11, .6); }
-.wa-page .wa-bubble.out .wa-fail { color: #7a2b23; }
+.wa-page .wa-bubble.out .wa-time { color: rgba(238, 246, 241, .62); }
+.wa-page .wa-bubble.out .wa-fail { color: #ffd7cf; }
 
-/* Composer: the send / mic droplet becomes a soft champagne pearl */
+/* Composer: the send / mic droplet becomes a quiet emerald pearl */
 .wa-page .wa-send {
-  background: radial-gradient(circle at 32% 22%, #f0e4cd, var(--wa-gold) 60%, var(--wa-gold-deep));
-  color: var(--wa-on-gold);
-  box-shadow: 0 6px 14px var(--wa-gold-glow), inset 0 1px 1px rgba(255,255,255,.5);
+  background: radial-gradient(circle at 32% 22%, #5d9c86, var(--wa-accent) 58%, var(--wa-accent-deep));
+  color: var(--wa-on-accent);
+  box-shadow: 0 6px 14px var(--wa-accent-glow), inset 0 1px 1px rgba(255,255,255,.28);
 }
 .wa-page .wa-send:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px var(--wa-gold-glow), inset 0 1px 1px rgba(255,255,255,.55);
+  box-shadow: 0 8px 18px var(--wa-accent-glow), inset 0 1px 1px rgba(255,255,255,.32);
 }
 
-/* Filters, counts and badges: tinted glass with a hairline, not solid gold */
+/* Filters and counts: tinted glass with a hairline, not a solid block */
 .wa-page .wa-filter.active {
-  background: var(--wa-gold-tint);
-  border-color: var(--wa-gold-line);
+  background: var(--wa-accent-tint);
+  border-color: var(--wa-accent-line);
   color: var(--ink);
   font-weight: 600;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
 }
 .wa-page .wa-row-badge {
-  background: var(--wa-gold-tint);
-  border: 1px solid var(--wa-gold-line);
-  color: var(--ink);
+  background: var(--wa-bubble);
+  color: var(--wa-on-accent);
 }
 .wa-page .wa-list-title span {
-  color: var(--wa-gold);
-  background: var(--wa-gold-tint);
-  border-color: var(--wa-gold-line);
+  color: var(--wa-accent);
+  background: var(--wa-accent-tint);
+  border-color: var(--wa-accent-line);
 }
 
 /* Selected conversation: a soft tint and a hairline rail */
 .wa-page .wa-row.active {
-  background: linear-gradient(90deg, var(--wa-gold-tint), transparent 72%);
-  box-shadow: inset 2px 0 0 var(--wa-gold-line);
+  background: linear-gradient(90deg, var(--wa-accent-tint), transparent 72%);
+  box-shadow: inset 2px 0 0 var(--wa-accent-line);
 }
 [data-theme="light"] .wa-page .wa-row.active {
-  background: linear-gradient(90deg, var(--wa-gold-tint), transparent 72%);
+  background: linear-gradient(90deg, var(--wa-accent-tint), transparent 72%);
 }
 
-/* Thread backdrop: the amber mesh fades almost to nothing */
+/* Thread backdrop: the amber mesh becomes a faint emerald wash */
 .wa-page .wa-thread {
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(203,178,137,.05), transparent 55%),
-    radial-gradient(90% 80% at 100% 100%, rgba(203,178,137,.035), transparent 62%);
+    radial-gradient(120% 90% at 0% 0%, rgba(63,127,107,.07), transparent 55%),
+    radial-gradient(90% 80% at 100% 100%, rgba(63,127,107,.05), transparent 62%);
 }
 @media (max-width: 900px) {
   .wa-page .wa-thread.wa-open {
     background:
-      radial-gradient(120% 90% at 0% 0%, rgba(203,178,137,.05), transparent 55%),
+      radial-gradient(120% 90% at 0% 0%, rgba(63,127,107,.07), transparent 55%),
       var(--bg);
   }
 }
 
-/* Hover and focus accents: a quiet champagne instead of amber */
+/* Hover and focus accents: the same quiet emerald */
 .wa-page .wa-quick-chip:hover,
 .wa-page .wa-tab-chip:hover,
 .wa-page .wa-attach:hover,
 .wa-page .wa-icon-btn:hover,
 .wa-page .wa-icon-btn.active {
-  color: var(--wa-gold);
-  border-color: var(--wa-gold-line);
-  background: var(--wa-gold-tint);
+  color: var(--wa-accent);
+  border-color: var(--wa-accent-line);
+  background: var(--wa-accent-tint);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
 }
-.wa-page .wa-chat-search button:hover { color: var(--wa-gold); }
+.wa-page .wa-chat-search button:hover { color: var(--wa-accent); }
 .wa-page .wa-search:focus-within,
 .wa-page .wa-chat-search:focus-within {
-  border-color: var(--wa-gold-line);
-  box-shadow: 0 0 0 3px var(--wa-gold-tint), inset 0 1px 2px rgba(0,0,0,.22);
+  border-color: var(--wa-accent-line);
+  box-shadow: 0 0 0 3px var(--wa-accent-tint), inset 0 1px 2px rgba(0,0,0,.22);
 }
 .wa-page .wa-input:focus {
-  border-color: var(--wa-gold-line);
-  box-shadow: 0 0 0 3px var(--wa-gold-tint), inset 0 1px 2px rgba(0,0,0,.25);
+  border-color: var(--wa-accent-line);
+  box-shadow: 0 0 0 3px var(--wa-accent-tint), inset 0 1px 2px rgba(0,0,0,.25);
 }
 
-/* Page chips (Send to leads / Conversations) follow the same quiet gold */
+/* Page chips (Send to leads / Conversations) follow the same accent */
 .wa-page .km-chip.active {
-  background: var(--wa-gold-tint);
-  border-color: var(--wa-gold-line);
+  background: var(--wa-accent-tint);
+  border-color: var(--wa-accent-line);
   color: var(--ink);
 }
