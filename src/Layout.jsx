@@ -15,6 +15,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import MobileNav from "@/components/MobileNav";
 import NotificationCenter from "@/components/notifications/NotificationCenter";
 import GlobalSearch from "@/components/search/GlobalSearch";
+import { SearchProvider } from "@/lib/SearchContext";
 
 const TOP_LEVEL_PAGES = ["Dashboard", "Leads", "WhatsApp", "Vehicles", "Tasks", "SocialPosts", "TradeIns", "CarRequests", "Adverts"];
 
@@ -62,6 +63,7 @@ export default function Layout({ children, currentPageName }) {
     : (user?.email?.charAt(0) || "?").toUpperCase();
 
   return (
+    <SearchProvider>
     <div className="km-app">
       {/* ===== Sidebar ===== */}
       <aside className="km-sidebar">
@@ -197,5 +199,6 @@ export default function Layout({ children, currentPageName }) {
         onLogout={handleLogout}
       />
     </div>
+    </SearchProvider>
   );
 }

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { api } from "@/api/supabaseClient";
+import { useSearch } from "@/lib/SearchContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +23,7 @@ export default function Vehicles() {
   const [showForm, setShowForm] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState(null);
   const [search, setSearch] = useState("");
+  const { query } = useSearch();
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterStand, setFilterStand] = useState("all");
   const [uploading, setUploading] = useState(false);
@@ -55,10 +57,12 @@ export default function Vehicles() {
   const handleDelete = async (id) => { if (confirm("Are you sure you want to delete this vehicle?")) { await api.entities.Vehicle.delete(id); loadVehicles(); } };
 
   const filteredVehicles = vehicles.filter(v => {
-    const ms = v.title?.toLowerCase().includes(search.toLowerCase()) || v.make?.toLowerCase().includes(search.toLowerCase()) || v.model?.toLowerCase().includes(search.toLowerCase());
+    const haystack = [v.title, v.make, v.model].filter(Boolean).join(" ").toLowerCase();
+    const ms = haystack.includes(search.toLowerCase());
+    const mg = !query.trim() || haystack.includes(query.trim().toLowerCase());
     const mst = filterStatus === "all" || v.status === filterStatus;
     const msp = filterStand === "all" || v.stand === filterStand;
-    return ms && mst && msp;
+    return ms && mg && mst && msp;
   });
 
   const formatPrice = (price) => price ? `R ${price.toLocaleString()}` : "Price on Request";

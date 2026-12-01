@@ -383,46 +383,29 @@ body:has(.km-app) {
 .km-notif-new { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; flex-shrink: 0; }
 .km-notif-empty { padding: 2px 8px 8px; font-size: 11.5px; color: var(--mut); }
 
-/* ===== Top-bar search ===== */
-.km-search { position: relative; display: flex; }
-.km-search .km-pill { cursor: pointer; font: inherit; }
-.km-search-panel {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 80;
-  width: 380px;
-  max-width: calc(100vw - 24px);
-  padding: 8px;
-  border-radius: 18px;
-  background: rgba(18, 20, 24, .96);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 26px 60px rgba(0, 0, 0, .38);
-}
-[data-theme="light"] .km-search-panel { background: rgba(253, 248, 236, .98); }
-.km-search-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 10px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .06);
-  border: 1px solid rgba(255, 255, 255, .08);
-}
-[data-theme="light"] .km-search-field { background: rgba(23, 19, 10, .05); border-color: rgba(23, 19, 10, .08); }
-.km-search-field input {
+/* ===== Top-bar search — inline field ===== */
+.km-pill-search { cursor: text; }
+.km-pill-search input {
   flex: 1;
   min-width: 0;
+  width: 100%;
   background: none;
   border: 0;
   outline: none;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
 }
-.km-search-field input::placeholder { color: var(--mut); }
-.km-search-results { max-height: min(60vh, 420px); overflow-y: auto; padding-top: 4px; }
-.km-search-empty { padding: 12px 8px; font-size: 11.5px; color: var(--mut); }
+.km-pill-search input::placeholder { color: var(--mut); }
+.km-pill-search input::-webkit-search-cancel-button { display: none; }
+.km-pill-search button {
+  display: flex;
+  padding: 2px;
+  background: none;
+  border: 0;
+  color: var(--mut);
+  cursor: pointer;
+}
 
 /* ===== Scrollbars (subtle, theme-aware) ===== */
 * {
@@ -2719,16 +2702,23 @@ button, a, [role="button"] {
   .km-notif-scroll { max-height: min(52vh, 380px); }
 }
 
-/* ===== Top-bar search — mobile panel =====
-   The trigger shrinks to its icon, so the panel opens full width under the header. */
+/* ===== Top-bar search — mobile =====
+   Collapsed to its icon; tapping it lifts the same field into a bar under the header. */
 @media (max-width: 900px) {
-  .km-search-panel {
+  .km-pill-search { min-width: 38px; }
+  .km-pill-search input { width: 0; }
+  .km-pill-search:focus-within {
     position: fixed;
     top: calc(58px + env(safe-area-inset-top));
     left: 12px;
     right: 12px;
     width: auto;
-    max-width: none;
+    min-width: 0;
+    padding: 0 12px;
+    z-index: 80;
+    background: rgba(18, 20, 24, .96);
+    border-color: var(--glass-border);
   }
-  .km-search-results { max-height: min(52vh, 380px); }
+  [data-theme="light"] .km-pill-search:focus-within { background: rgba(253, 248, 236, .98); }
+  .km-pill-search:focus-within input { width: auto; flex: 1; }
 }

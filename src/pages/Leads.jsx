@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { api } from "@/api/supabaseClient";
+import { useSearch } from "@/lib/SearchContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -38,6 +39,7 @@ export default function Leads() {
   const [showForm, setShowForm] = useState(false);
   const [editingLead, setEditingLead] = useState(null);
   const [search, setSearch] = useState("");
+  const { query } = useSearch();
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterConsultant, setFilterConsultant] = useState("all");
   const [page, setPage] = useState(1);
@@ -131,17 +133,19 @@ export default function Leads() {
   };
 
   const filteredLeads = leads.filter(lead => {
-    const matchesSearch = lead.lead_name?.toLowerCase().includes(search.toLowerCase()) || lead.phone?.includes(search) || lead.car_interested?.toLowerCase().includes(search.toLowerCase());
+    const haystack = [lead.lead_name, lead.phone, lead.car_interested].filter(Boolean).join(" ").toLowerCase();
+    const matchesSearch = haystack.includes(search.toLowerCase());
+    const matchesGlobal = !query.trim() || haystack.includes(query.trim().toLowerCase());
     const matchesStatus = filterStatus === "all" || lead.status === filterStatus;
     const matchesDealer = filterConsultant === "all" || lead.assigned_consultant === filterConsultant;
-    return matchesSearch && matchesStatus && matchesDealer;
+    return matchesSearch && matchesGlobal && matchesStatus && matchesDealer;
   });
 
   const totalPages = Math.max(1, Math.ceil(filteredLeads.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const pagedLeads = filteredLeads.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  useEffect(() => { setPage(1); }, [search, filterStatus, filterConsultant, pageSize]);
+  useEffect(() => { setPage(1); }, [search, query, filterStatus, filterConsultant, pageSize]);
 
   const getEmailReceivedDate = (lead) => lead.email_received_date || null;
 
