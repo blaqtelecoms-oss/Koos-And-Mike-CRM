@@ -1,14 +1,12 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { api } from "@/api/supabaseClient";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Plus, Search, Phone, Mail, Car, Edit, ClipboardList, Clock, RefreshCw, MoreHorizontal, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Search, Car, Clock, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import moment from "moment";
 import LeadFollowUpDialog from "@/components/leads/LeadFollowUpDialog";
 import LeadDetailSheet from "@/components/leads/LeadDetailSheet";
@@ -290,13 +288,25 @@ export default function Leads() {
           <div className="km-table-wrap leads-table-desktop">
             <table className="km-table km-table-cards">
               <thead>
-                <tr><th>Lead</th><th>Interest</th><th>Status</th><th></th></tr>
+                <tr><th>Lead</th><th>Interest</th><th>Status</th></tr>
               </thead>
               <tbody>
                 {pagedLeads.map(lead => {
                   const platform = getPlatformFromNotes(lead.notes);
                   return (
-                    <tr key={lead.id}>
+                    <tr
+                      key={lead.id}
+                      className="lead-row"
+                      tabIndex={0}
+                      onClick={() => setDetailLead(lead)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setDetailLead(lead);
+                        }
+                      }}
+                      aria-label={`Open details for ${lead.lead_name || "lead"}`}
+                    >
                       <td>
                         <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 500, color: "var(--ink)" }}>
                           <Avatar name={lead.lead_name || "?"} />
@@ -312,7 +322,7 @@ export default function Leads() {
                             {lead.car_interested && (() => {
                               const matched = findMatchingVehicle(lead.car_interested);
                               return matched?.images?.length > 0 ? (
-                                <button onClick={() => setVehicleDialogLead(lead)} style={{ color: "var(--gold-deep)", cursor: "pointer", background: "none", border: 0, padding: 0, textAlign: "left", textDecoration: "underline" }}>{lead.car_interested}</button>
+                                <button onClick={(e) => { e.stopPropagation(); setVehicleDialogLead(lead); }} style={{ color: "var(--gold-deep)", cursor: "pointer", background: "none", border: 0, padding: 0, textAlign: "left", textDecoration: "underline" }}>{lead.car_interested}</button>
                               ) : <span>{lead.car_interested}</span>;
                             })() || "—"}
                           </div>
@@ -320,27 +330,6 @@ export default function Leads() {
                         </div>
                       </td>
                       <td><StatusPill status={lead.status} /></td>
-                      <td style={{ textAlign: "right" }}>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button className="km-icon-btn" style={{ cursor: "pointer" }} aria-label={`Options for ${lead.lead_name}`}>
-                              <MoreHorizontal style={{ width: 16, height: 16 }} />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-60">
-                            <DropdownMenuLabel style={{ fontSize: 11, color: "var(--mut)", fontWeight: 400 }}>Lead details</DropdownMenuLabel>
-                            <div style={{ display: "grid", gap: 5, padding: "0 8px 8px", fontSize: 11.5, color: "var(--mut)" }}>
-                              <div>Source: <span style={{ color: "var(--ink)" }}>{lead.source || "—"}</span></div>
-                              <div>Consultant: <span style={{ color: "var(--ink)" }}>{lead.assigned_consultant || "Unassigned"}</span></div>
-                              <div>Added: <span style={{ color: "var(--ink)" }}>{moment(lead.created_date).format("DD MMM YYYY, HH:mm")}</span></div>
-                            </div>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={() => handleEdit(lead)} style={{ cursor: "pointer" }}><Edit style={{ width: 14, height: 14, marginRight: 8 }} /> Edit lead</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setFollowUpLead(lead)} style={{ cursor: "pointer" }}><ClipboardList style={{ width: 14, height: 14, marginRight: 8 }} /> Follow-up</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setCallingLead(lead)} style={{ cursor: "pointer" }}><Phone style={{ width: 14, height: 14, marginRight: 8 }} /> Log call</DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
                     </tr>
                   );
                 })}

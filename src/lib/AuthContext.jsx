@@ -57,6 +57,15 @@ export const AuthProvider = ({ children }) => {
       setAuthError({ type: 'invalid_credentials', message: error.message });
       throw error;
     }
+    // Load the profile before returning, otherwise the route guard sees
+    // "signed out" for a moment and bounces the user back to the sign-in page.
+    try {
+      const profile = await api.auth.profileToUser(data.user);
+      setUser(profile);
+      setIsAuthenticated(true);
+    } catch (profileError) {
+      console.error('Failed to load user profile:', profileError);
+    }
     return data;
   };
 
