@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 import { api } from "@/api/supabaseClient";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Car, ChevronRight } from "lucide-react";
+import { Search, Car, ChevronRight, Plus } from "lucide-react";
 import GlassCard from "@/components/premium/GlassCard";
-import StatusPill from "@/components/premium/StatusPill";
 import EmptyState from "@/components/premium/EmptyState";
 import VehicleImage from "@/components/VehicleImage";
+import VehicleFormDialog from "@/components/vehicles/VehicleFormDialog";
 import { STANDS, STATUSES, formatVehiclePrice } from "@/lib/vehicleOptions";
 
 export default function Inventory() {
@@ -16,11 +16,15 @@ export default function Inventory() {
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterStand, setFilterStand] = useState("all");
+  const [showForm, setShowForm] = useState(false);
+
+  const loadVehicles = async () => {
+    const data = await api.entities.Vehicle.list("-created_date", 500);
+    setVehicles(data);
+  };
 
   useEffect(() => {
-    api.entities.Vehicle.list("-created_date", 500)
-      .then((data) => setVehicles(data))
-      .finally(() => setLoading(false));
+    loadVehicles().finally(() => setLoading(false));
   }, []);
 
   const filteredVehicles = vehicles.filter(v => {
@@ -39,6 +43,9 @@ export default function Inventory() {
           <h1 className="km-h1">Inventory</h1>
           <div className="km-sub">{vehicles.length} vehicles · {vehicles.filter(v => v.status === "Available").length} available</div>
         </div>
+        <button className="km-btn-primary" onClick={() => setShowForm(true)}>
+          <Plus style={{ width: 16, height: 16 }} /> Add Vehicle
+        </button>
       </div>
 
       {/* Filters */}
@@ -72,7 +79,23 @@ export default function Inventory() {
                 {vehicle.images?.length > 0
                   ? <VehicleImage src={vehicle.images[0]} alt={vehicle.title} className="w-full h-full object-cover group-hover:opacity-80 transition-opacity" />
                   : <div className="w-full h-full flex items-center justify-center"><Car style={{ width: 48, height: 48, color: "var(--mut)", opacity: 0.3 }} /></div>}
-                <div style={{ position: "absolute", top: 8, right: 8 }}><StatusPill status={vehicle.status} /></div>
+                <div style={{ position: "absolute", top: 8, left: 8 }}>
+                  <span style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    fontSize: 11,
+                    fontWeight: 600,
+                    letterSpacing: ".3px",
+                    padding: "4px 10px",
+                    borderRadius: 999,
+                    color: "var(--gold-light)",
+                    background: "rgba(15,15,15,.55)",
+                    border: "1px solid rgba(255,157,0,.35)",
+                    backdropFilter: "blur(6px)",
+                    WebkitBackdropFilter: "blur(6px)",
+                    textShadow: "0 1px 2px rgba(0,0,0,.35)",
+                  }}>{vehicle.status}</span>
+                </div>
               </div>
               <div style={{ paddingTop: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
@@ -100,6 +123,12 @@ export default function Inventory() {
       {filteredVehicles.length === 0 && (
         <EmptyState icon={<Car style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} message="No vehicles found. Try adjusting your search or filters." />
       )}
+
+      <VehicleFormDialog
+        open={showForm}
+        onOpenChange={setShowForm}
+        onSaved={loadVehicles}
+      />
     </div>
   );
 }
