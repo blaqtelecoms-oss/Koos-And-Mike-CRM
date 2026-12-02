@@ -18,6 +18,7 @@ import ClientPrivacy from './pages/ClientPrivacy';
 import ClientTerms from './pages/ClientTerms';
 import StaffLanding from './pages/StaffLanding';
 import MyLeads from './pages/MyLeads';
+import LeadDetail from './pages/LeadDetail';
 import AdminPerformance from './pages/AdminPerformance';
 import SalesPortal from './pages/SalesPortal';
 import CallCentrePortal from './pages/CallCentrePortal';
@@ -129,6 +130,7 @@ const AuthenticatedApp = () => {
       <Route path="/ClientTerms" element={<ClientTerms />} />
 
       <Route path="/Inventory/:id" element={<LayoutWrapper currentPageName="InventoryVehicle"><InventoryVehicle /></LayoutWrapper>} />
+      <Route path="/Leads/:id" element={<LayoutWrapper currentPageName="Leads"><LeadDetail /></LayoutWrapper>} />
       <Route path="/Adverts" element={<LayoutWrapper currentPageName="Adverts"><Adverts /></LayoutWrapper>} />
       <Route path="/staff" element={<StaffLanding />} />
       <Route path="/MyLeads" element={<MyLeads />} />

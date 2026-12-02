@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { api } from "@/api/supabaseClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,21 +9,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Plus, Search, Car, Clock, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import moment from "moment";
-import LeadFollowUpDialog from "@/components/leads/LeadFollowUpDialog";
-import LeadDetailSheet from "@/components/leads/LeadDetailSheet";
-import CallDialog from "@/components/leads/CallDialog";
-import WhatsAppDialog from "@/components/leads/WhatsAppDialog";
 import NewLeadNotifier from "@/components/leads/NewLeadNotifier";
 import PushNotificationSetup from "@/components/leads/PushNotificationSetup";
 import VehicleImage from "@/components/VehicleImage";
 import GlassCard from "@/components/premium/GlassCard";
 import StatusPill from "@/components/premium/StatusPill";
 import Avatar from "@/components/premium/Avatar";
+import { getPlatformFromNotes } from "@/lib/leadPlatform";
 
 const STATUSES = ["New", "Contacted", "Test Drive", "Approved", "Sold", "No Answer", "Lost"];
 const SOURCES = ["Website", "Facebook", "Instagram", "TikTok", "WhatsApp", "Email", "Other"];
 
 export default function Leads() {
+  const navigate = useNavigate();
   const [leads, setLeads] = useState([]);
   const [consultants, setConsultants] = useState([]);
   const [vehicles, setVehicles] = useState([]);
@@ -40,10 +39,6 @@ export default function Leads() {
   const [filterConsultant, setFilterConsultant] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(100);
-  const [followUpLead, setFollowUpLead] = useState(null);
-  const [callingLead, setCallingLead] = useState(null);
-  const [whatsappLead, setWhatsappLead] = useState(null);
-  const [detailLead, setDetailLead] = useState(null);
   const [form, setForm] = useState({
     lead_name: "", phone: "", email: "", car_interested: "",
     assigned_consultant: "Unassigned", status: "New", source: "Website",
@@ -58,6 +53,10 @@ export default function Leads() {
       .then(data => setVehicles(data || [])).catch(() => {});
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("action") === "new") setShowForm(true);
+    const editId = urlParams.get("edit");
+    if (editId) {
+      api.entities.Lead.get(editId).then(handleEdit).catch(() => {});
+    }
     const autoRefresh = setInterval(loadLeads, 5 * 60 * 1000);
     const el = document.documentElement;
     const THRESHOLD = 80;
@@ -142,21 +141,6 @@ export default function Leads() {
   useEffect(() => { setPage(1); }, [search, filterStatus, filterConsultant, pageSize]);
 
   const getEmailReceivedDate = (lead) => lead.email_received_date || null;
-
-  const getPlatformFromNotes = (notes) => {
-    if (!notes) return null;
-    const fromMatch = notes.match(/From: .+?<([^>]+)>/);
-    const fromEmail = fromMatch ? fromMatch[1].toLowerCase() : "";
-    const subjectMatch = notes.match(/Subject: (.+)/);
-    const subject = subjectMatch ? subjectMatch[1].toLowerCase() : "";
-    if (fromEmail.includes("autotrader")) return { name: "AutoTrader", color: "#e8261a" };
-    if (fromEmail.includes("cars.co.za")) return { name: "Cars.co.za", color: "#005bbb" };
-    if (fromEmail.includes("carfind")) return { name: "Carfind.co.za", color: "#f97316" };
-    if (fromEmail.includes("changecars") || subject.includes("changecars")) return { name: "ChangeCars", color: "#16a34a" };
-    if (fromEmail.includes("gumtree")) return { name: "Gumtree", color: "#00a650" };
-    if (fromEmail.includes("facebook")) return { name: "Facebook", color: "#1877f2" };
-    return null;
-  };
 
   const findMatchingVehicle = (carInterested) => {
     if (!carInterested || !vehicles.length) return null;
@@ -253,7 +237,7 @@ export default function Leads() {
                   key={lead.id}
                   type="button"
                   className="lead-card"
-                  onClick={() => setDetailLead(lead)}
+                  onClick={() => navigate(`/Leads/${lead.id}`)}
                   aria-label={`Open details for ${lead.lead_name || "lead"}`}
                 >
                   <div className="lead-card-top">
@@ -298,11 +282,11 @@ export default function Leads() {
                       key={lead.id}
                       className="lead-row"
                       tabIndex={0}
-                      onClick={() => setDetailLead(lead)}
+                      onClick={() => navigate(`/Leads/${lead.id}`)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
-                          setDetailLead(lead);
+                          navigate(`/Leads/${lead.id}`);
                         }
                       }}
                       aria-label={`Open details for ${lead.lead_name || "lead"}`}
@@ -384,25 +368,7 @@ export default function Leads() {
         )}
       </GlassCard>
 
-      {detailLead && (
-        <LeadDetailSheet
-          key={detailLead.id}
-          lead={detailLead}
-          platform={getPlatformFromNotes(detailLead.notes)}
-          open={!!detailLead}
-          onClose={() => setDetailLead(null)}
-          onEdit={(lead) => { setDetailLead(null); handleEdit(lead); }}
-          onFollowUp={(lead) => { setDetailLead(null); setFollowUpLead(lead); }}
-          onLogCall={(lead) => { setDetailLead(null); setCallingLead(lead); }}
-          onWhatsApp={(lead) => { setDetailLead(null); setWhatsappLead(lead); }}
-        />
-      )}
-
       <NewLeadNotifier onNewLead={loadLeads} />
-      {whatsappLead && <WhatsAppDialog lead={whatsappLead} open={!!whatsappLead} onClose={() => setWhatsappLead(null)} onSaved={loadLeads} />}
-      {callingLead && <CallDialog lead={callingLead} open={!!callingLead} onClose={() => setCallingLead(null)} onSaved={loadLeads} onOptimisticUpdate={(leadId, newStatus) => setLeads(prev => prev.map(l => l.id === leadId ? { ...l, status: newStatus } : l))} />}
-      {followUpLead && <LeadFollowUpDialog lead={followUpLead} open={!!followUpLead} onClose={() => setFollowUpLead(null)} />}
-
       {/* Vehicle image dialog */}
       <Dialog open={!!vehicleDialogLead} onOpenChange={() => setVehicleDialogLead(null)}>
         <DialogContent className="max-w-xl">

@@ -1029,7 +1029,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .ap-leads-table td:nth-child(7) { grid-area: called; justify-self: end; }
 
   /* Dialogs sit inset from the screen edge instead of edge-to-edge */
-  [role="dialog"]:not(.km-mnav-sheet):not(.lead-sheet) {
+  [role="dialog"]:not(.km-mnav-sheet) {
     width: calc(100vw - 32px) !important;
     max-width: none !important;
     max-height: 88vh;
@@ -1072,50 +1072,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .lead-card-dot { opacity: .5; }
   .lead-card-chev { margin-left: auto; width: 15px !important; height: 15px !important; opacity: .45; }
 
-  /* Lead detail bottom sheet */
-  [role="dialog"].lead-sheet {
-    left: 50% !important;
-    top: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    width: calc(100vw - 32px) !important;
-    max-width: 420px !important;
-    max-height: 86vh;
-    transform: translate(-50%, -50%) !important;
-    overflow-y: auto;
-    border-radius: 22px !important;
-    padding: 18px 18px 0 !important;
-    animation: kmPopIn .18s ease-out !important;
-  }
-  [role="dialog"].lead-sheet::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 28px;
-    right: 28px;
-    height: 2px;
-    border-radius: 0 0 999px 999px;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent);
-    opacity: .55;
-  }
-  .lead-sheet-actions {
-    position: sticky;
-    bottom: 0;
-    margin: 0 -18px;
-    padding: 10px 18px calc(16px + env(safe-area-inset-bottom));
-    background: var(--bg);
-    border-top: 1px solid var(--line);
-    border-radius: 0 0 22px 22px;
-  }
 }
 
-@keyframes kmPopIn {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
-
-/* ===== Lead detail sheet ===== */
-.lead-sheet { gap: 14px !important; }
+/* ===== Lead detail ===== */
 .lead-sheet-head { display: flex; align-items: center; gap: 12px; padding-right: 32px; }
 .lead-sheet-id { flex: 1; min-width: 0; }
 .lead-sheet-name { font-size: 16px; font-weight: 600; letter-spacing: -.2px; color: var(--ink); line-height: 1.2; }
