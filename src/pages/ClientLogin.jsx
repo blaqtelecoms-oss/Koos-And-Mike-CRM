@@ -1,14 +1,12 @@
-import { PUBLIC_ASSETS } from "@/lib/supabaseUrl";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/api/supabaseClient";
-import { Button } from "@/components/ui/button";
-import { Car, Star, MessageCircle } from "lucide-react";
-
-const GOLD = "var(--gold)";
+import { Car, Star, ShieldCheck, MessageCircle } from "lucide-react";
+import ClientLayout from "@/components/client/ClientLayout";
 
 export default function ClientLogin() {
   const navigate = useNavigate();
+
   useEffect(() => {
     // If already logged in, redirect to client portal
     api.auth.isAuthenticated().then((authed) => {
@@ -23,86 +21,49 @@ export default function ClientLogin() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "var(--app-canvas)" }}>
-      {/* Gold top bar */}
-      <div className="h-1 w-full" style={{ background: GOLD }} />
-
-      {/* Header */}
-      <header className="border-b backdrop-blur-sm" style={{ background: "rgba(255,255,255,0.85)", borderColor: "#C9A84C22" }}>
-        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img
-              src={`${PUBLIC_ASSETS}/km-logo-round.png`}
-              alt="Koos & Mike Cars"
-              className="w-11 h-11 object-contain"
-            />
-            <div>
-              <h1 className="font-bold text-lg leading-none" style={{ color: GOLD }}>Koos & Mike Cars</h1>
-              <p className="text-xs" style={{ color: "#C9A84C77" }}>Client Portal</p>
-            </div>
+    <ClientLayout>
+      <div style={{ maxWidth: 460, margin: "24px auto 0" }}>
+        <div className="kc-panel" style={{ textAlign: "center", padding: "30px 24px" }}>
+          <div className="kc-success-orb" style={{ marginBottom: 14 }}>
+            <Car style={{ width: 28, height: 28 }} />
           </div>
-          <a href="https://wa.me/27789657049" target="_blank" rel="noreferrer">
-            <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white gap-2">
-              <MessageCircle className="w-4 h-4" /> WhatsApp Us
-            </Button>
-          </a>
+
+          <div className="kc-eyebrow" style={{ justifyContent: "center" }}>
+            <Star /> Trusted by thousands of South Africans
+          </div>
+
+          <h1 style={{ margin: "10px 0 8px", fontSize: 28, fontWeight: 650, letterSpacing: "-.8px", color: "var(--ink)" }}>
+            Welcome to the<br /><span style={{ color: "var(--gold)" }}>Client Portal</span>
+          </h1>
+
+          <p style={{ margin: "0 0 22px", fontSize: 13, lineHeight: 1.65, color: "var(--mut)" }}>
+            Sign in or create a free account to browse our vehicles, register your interest,
+            submit a trade-in, or request a specific vehicle.
+          </p>
+
+          <button className="km-btn-primary" onClick={handleLogin} style={{ width: "100%", height: 46, justifyContent: "center", fontSize: 14 }}>
+            <ShieldCheck style={{ width: 16, height: 16 }} /> Sign in / Create account
+          </button>
+
+          <p style={{ margin: "14px 0 0", fontSize: 11, lineHeight: 1.6, color: "var(--mut)" }}>
+            By signing in you agree to our terms of service.<br />
+            This portal is for customers only.
+          </p>
         </div>
-      </header>
 
-      {/* Main content */}
-      <main className="flex-1 flex items-center justify-center px-4 py-16">
-        <div className="w-full max-w-md">
-          {/* Card */}
-          <div className="rounded-2xl border p-8 text-center" style={{ background: "#151515", borderColor: "#C9A84C33" }}>
-            {/* Icon */}
-            <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6" style={{ background: "#C9A84C15" }}>
-              <Car className="w-10 h-10" style={{ color: GOLD }} />
+        <div className="kc-tiles" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))", marginTop: 12 }}>
+          {[
+            { icon: Car, label: "Browse vehicles" },
+            { icon: MessageCircle, label: "Trade-in" },
+            { icon: Star, label: "Request a car" },
+          ].map(({ icon: Icon, label }) => (
+            <div key={label} className="kc-tile" style={{ flexDirection: "column", textAlign: "center", gap: 8 }}>
+              <span className="kc-tile-icon"><Icon /></span>
+              <b>{label}</b>
             </div>
-
-            <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium mb-4 border" style={{ background: "#C9A84C12", borderColor: "#C9A84C40", color: GOLD }}>
-              <Star className="w-3 h-3" /> Trusted by thousands of South Africans
-            </div>
-
-            <h2 className="text-gray-900 text-3xl font-extrabold mb-3">
-              Welcome to the<br /><span style={{ color: GOLD }}>Client Portal</span>
-            </h2>
-            <p className="text-gray-600 text-sm mb-8 leading-relaxed">
-              Sign in or create a free account to browse our inventory, register your interest, submit a trade-in, or request a specific vehicle.
-            </p>
-
-            <Button
-              onClick={handleLogin}
-              className="w-full py-6 text-lg font-bold rounded-xl text-black gap-2 mb-4"
-              style={{ background: GOLD }}
-            >
-              Sign In / Create Account
-            </Button>
-
-            <p className="text-gray-400 text-xs">
-              By signing in you agree to our terms of service.<br />
-              This portal is for customers only.
-            </p>
-          </div>
-
-          {/* Features */}
-          <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-            {[
-              { emoji: "🚗", label: "Browse Inventory" },
-              { emoji: "🔁", label: "Trade-In" },
-              { emoji: "🔍", label: "Request a Car" },
-            ].map(({ emoji, label }) => (
-              <div key={label} className="rounded-xl p-3 border" style={{ background: "#ffffff06", borderColor: "#C9A84C20" }}>
-                <div className="text-2xl mb-1">{emoji}</div>
-                <p className="text-xs font-medium" style={{ color: "#C9A84C99" }}>{label}</p>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
-      </main>
-
-      <footer className="border-t py-4 text-center text-xs" style={{ borderColor: "#C9A84C22", color: "#ffffff33" }}>
-        © 2026 Koos & Mike Cars · Quality Vehicles, Trusted Service.
-      </footer>
-    </div>
+      </div>
+    </ClientLayout>
   );
 }

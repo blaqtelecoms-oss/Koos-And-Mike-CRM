@@ -1,19 +1,21 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api } from "@/api/supabaseClient";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CheckCircle2, UserPlus, Loader2 } from "lucide-react";
 import ClientLayout from "@/components/client/ClientLayout";
 
+const EMPTY = {
+  lead_name: "", phone: "", email: "",
+  car_interested: "", source: "Website", notes: "",
+  contact_preference: "WhatsApp",
+};
+
 export default function ClientRegister() {
-  const [form, setForm] = useState({
-    lead_name: "", phone: "", email: "",
-    car_interested: "", source: "Website", notes: "",
-    contact_preference: "WhatsApp",
-  });
+  const [params] = useSearchParams();
+  const [form, setForm] = useState({ ...EMPTY, car_interested: params.get("car") || "" });
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -35,17 +37,17 @@ export default function ClientRegister() {
   if (submitted) {
     return (
       <ClientLayout>
-        <div className="max-w-xl mx-auto px-4 py-20 text-center">
-          <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle2 className="w-10 h-10 text-green-400" />
-          </div>
-          <h2 className="text-gray-900 text-3xl font-bold mb-3">You're Registered!</h2>
-          <p className="text-slate-300 mb-2">Thank you, <strong className="text-gray-900">{form.lead_name}</strong>.</p>
-          <p className="text-slate-400 mb-8">Deon will contact you within 5–10 minutes via {form.contact_preference}.</p>
-          <Button onClick={() => { setSubmitted(false); setForm({ lead_name: "", phone: "", email: "", car_interested: "", source: "Website", notes: "", contact_preference: "WhatsApp" }); }}
-            className="text-black font-bold" style={{ background: "var(--gold)" }}>
-            Submit Another
-          </Button>
+        <div className="kc-success">
+          <div className="kc-success-orb"><CheckCircle2 /></div>
+          <h2>You're registered</h2>
+          <p>Thank you, <b>{form.lead_name}</b>.</p>
+          <p>One of our consultants will contact you within 5–10 minutes via {form.contact_preference}.</p>
+          <button
+            className="km-btn-primary"
+            onClick={() => { setSubmitted(false); setForm(EMPTY); }}
+          >
+            Submit another
+          </button>
         </div>
       </ClientLayout>
     );
@@ -53,83 +55,72 @@ export default function ClientRegister() {
 
   return (
     <ClientLayout>
-      <div className="max-w-2xl mx-auto px-4 py-10">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: "#C9A84C20" }}>
-            <UserPlus className="w-6 h-6" style={{ color: "var(--gold)" }} />
-          </div>
+      <div className="kc-form-wrap">
+        <section className="kc-hero" style={{ marginTop: 0 }}>
           <div>
-            <h1 className="text-gray-900 text-3xl font-bold">Register My Interest</h1>
-            <p className="text-slate-400 text-sm">We'll match you with the perfect vehicle from our dealers</p>
+            <div className="kc-eyebrow"><UserPlus /> Register</div>
+            <h1>Register my interest</h1>
+            <p>Tell us what you are looking for and we will match you with the right vehicle.</p>
           </div>
-        </div>
+        </section>
 
-        <form onSubmit={handleSubmit} className="bg-white/70 border border-amber-200/60 rounded-2xl p-6 space-y-5">
-          <div className="grid sm:grid-cols-2 gap-4">
-            <FormField label="Full Name *">
-              <Input required value={form.lead_name} onChange={e => set("lead_name", e.target.value)}
-                placeholder="Your full name" className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-            </FormField>
-            <FormField label="Phone Number *">
-              <Input required value={form.phone} onChange={e => set("phone", e.target.value)}
-                placeholder="e.g. 082 000 0000" className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-            </FormField>
-            <FormField label="Email Address">
-              <Input type="email" value={form.email} onChange={e => set("email", e.target.value)}
-                placeholder="your@email.com" className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-            </FormField>
-            <FormField label="Preferred Contact Method">
-              <Select value={form.contact_preference} onValueChange={v => set("contact_preference", v)}>
-                <SelectTrigger className="bg-white/70 border-amber-200/60 text-gray-900">
-                  <SelectValue />
-                </SelectTrigger>
+        <div className="kc-panel">
+          <form onSubmit={handleSubmit} className="kc-form">
+            <div className="kc-grid-2">
+              <div className="kc-field">
+                <label>Full name *</label>
+                <Input required value={form.lead_name} onChange={e => set("lead_name", e.target.value)} placeholder="Your full name" />
+              </div>
+              <div className="kc-field">
+                <label>Phone number *</label>
+                <Input required value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="e.g. 082 000 0000" />
+              </div>
+              <div className="kc-field">
+                <label>Email address</label>
+                <Input type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="your@email.com" />
+              </div>
+              <div className="kc-field">
+                <label>Preferred contact method</label>
+                <Select value={form.contact_preference} onValueChange={v => set("contact_preference", v)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="WhatsApp">WhatsApp</SelectItem>
+                    <SelectItem value="Call">Phone Call</SelectItem>
+                    <SelectItem value="Email">Email</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="kc-field">
+              <label>Car you're interested in</label>
+              <Input value={form.car_interested} onChange={e => set("car_interested", e.target.value)} placeholder="e.g. 2020 Toyota Hilux, any SUV under R300k…" />
+            </div>
+
+            <div className="kc-field">
+              <label>How did you hear about us?</label>
+              <Select value={form.source} onValueChange={v => set("source", v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="WhatsApp">WhatsApp</SelectItem>
-                  <SelectItem value="Call">Phone Call</SelectItem>
-                  <SelectItem value="Email">Email</SelectItem>
+                  {["Website", "Facebook", "Instagram", "TikTok", "WhatsApp", "Email", "Other"].map(s => (
+                    <SelectItem key={s} value={s}>{s}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
-            </FormField>
-          </div>
+            </div>
 
-          <FormField label="Car You're Interested In">
-            <Input value={form.car_interested} onChange={e => set("car_interested", e.target.value)}
-              placeholder="e.g. 2020 Toyota Hilux, any SUV under R300k..." className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-          </FormField>
+            <div className="kc-field">
+              <label>Additional notes</label>
+              <Textarea value={form.notes} onChange={e => set("notes", e.target.value)} rows={3}
+                placeholder="Any specific requirements, budget, finance needed…" />
+            </div>
 
-          <FormField label="How did you hear about us?">
-            <Select value={form.source} onValueChange={v => set("source", v)}>
-              <SelectTrigger className="bg-white/70 border-amber-200/60 text-gray-900">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {["Website", "Facebook", "Instagram", "TikTok", "WhatsApp", "Email", "Other"].map(s => (
-                  <SelectItem key={s} value={s}>{s}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FormField>
-
-          <FormField label="Additional Notes">
-            <Textarea value={form.notes} onChange={e => set("notes", e.target.value)}
-              placeholder="Any specific requirements, budget, finance needed..." rows={3}
-              className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-          </FormField>
-
-          <Button type="submit" disabled={loading} className="w-full py-6 text-lg font-bold rounded-xl gap-2 text-black" style={{ background: "var(--gold)" }}>
-            {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Submitting...</> : <><UserPlus className="w-5 h-5" /> Register My Interest</>}
-          </Button>
-        </form>
+            <button type="submit" disabled={loading} className="km-btn-primary" style={{ height: 46, justifyContent: "center", fontSize: 14 }}>
+              {loading ? <><Loader2 style={{ width: 16, height: 16 }} className="animate-spin" /> Submitting…</> : <><UserPlus style={{ width: 16, height: 16 }} /> Register my interest</>}
+            </button>
+          </form>
+        </div>
       </div>
     </ClientLayout>
-  );
-}
-
-function FormField({ label, children }) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-slate-300 text-sm">{label}</Label>
-      {children}
-    </div>
   );
 }

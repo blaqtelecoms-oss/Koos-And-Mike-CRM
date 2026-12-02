@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { api } from "@/api/supabaseClient";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CheckCircle2, Car, Loader2 } from "lucide-react";
+import { CheckCircle2, Car, Loader2, Search } from "lucide-react";
 import ClientLayout from "@/components/client/ClientLayout";
 
+const EMPTY = {
+  requester_name: "", phone: "", email: "", contact_preference: "WhatsApp",
+  make: "", model: "", year_from: "", year_to: "", max_price: "",
+  colour_preference: "", finance_required: false, additional_requirements: "",
+};
+
 export default function ClientCarRequest() {
-  const [form, setForm] = useState({
-    requester_name: "", phone: "", email: "", contact_preference: "WhatsApp",
-    make: "", model: "", year_from: "", year_to: "", max_price: "",
-    colour_preference: "", finance_required: false, additional_requirements: "",
-  });
+  const [form, setForm] = useState(EMPTY);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -37,17 +37,14 @@ export default function ClientCarRequest() {
   if (submitted) {
     return (
       <ClientLayout>
-        <div className="max-w-xl mx-auto px-4 py-20 text-center">
-          <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6" style={{ background: "#C9A84C20" }}>
-            <CheckCircle2 className="w-10 h-10" style={{ color: "var(--gold)" }} />
-          </div>
-          <h2 className="text-gray-900 text-3xl font-bold mb-3">Request Submitted!</h2>
-          <p className="text-slate-300 mb-2">Thank you, <strong className="text-gray-900">{form.requester_name}</strong>.</p>
-          <p className="text-slate-400 mb-8">We'll search our dealer network and contact you via {form.contact_preference} as soon as we find a match.</p>
-          <Button onClick={() => { setSubmitted(false); setForm({ requester_name: "", phone: "", email: "", contact_preference: "WhatsApp", make: "", model: "", year_from: "", year_to: "", max_price: "", colour_preference: "", finance_required: false, additional_requirements: "" }); }}
-            className="text-black font-bold" style={{ background: "var(--gold)" }}>
-            Submit Another Request
-          </Button>
+        <div className="kc-success">
+          <div className="kc-success-orb"><CheckCircle2 /></div>
+          <h2>Request submitted</h2>
+          <p>Thank you, <b>{form.requester_name}</b>.</p>
+          <p>We'll search our dealer network and contact you via {form.contact_preference} as soon as we find a match.</p>
+          <button className="km-btn-primary" onClick={() => { setSubmitted(false); setForm(EMPTY); }}>
+            Submit another request
+          </button>
         </div>
       </ClientLayout>
     );
@@ -55,110 +52,95 @@ export default function ClientCarRequest() {
 
   return (
     <ClientLayout>
-      <div className="max-w-2xl mx-auto px-4 py-10">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: "#C9A84C20" }}>
-            <Car className="w-6 h-6" style={{ color: "var(--gold)" }} />
-          </div>
+      <div className="kc-form-wrap">
+        <section className="kc-hero" style={{ marginTop: 0 }}>
           <div>
-            <h1 className="text-gray-900 text-3xl font-bold">Request a Car</h1>
-            <p className="text-slate-400 text-sm">Can't find what you're looking for? We'll find it for you!</p>
+            <div className="kc-eyebrow"><Search /> Sourcing</div>
+            <h1>Request a car</h1>
+            <p>Can't find what you're looking for? Tell us and we'll track it down.</p>
           </div>
+        </section>
+
+        <div className="kc-panel">
+          <form onSubmit={handleSubmit} className="kc-form">
+            <div className="kc-form-section">
+              <h3>Your contact details</h3>
+              <div className="kc-grid-2">
+                <div className="kc-field">
+                  <label>Full name *</label>
+                  <Input required value={form.requester_name} onChange={e => set("requester_name", e.target.value)} placeholder="Your full name" />
+                </div>
+                <div className="kc-field">
+                  <label>Phone number *</label>
+                  <Input required value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="082 000 0000" />
+                </div>
+                <div className="kc-field">
+                  <label>Email address</label>
+                  <Input type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="your@email.com" />
+                </div>
+                <div className="kc-field">
+                  <label>Preferred contact method</label>
+                  <Select value={form.contact_preference} onValueChange={v => set("contact_preference", v)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="WhatsApp">WhatsApp</SelectItem>
+                      <SelectItem value="Call">Phone Call</SelectItem>
+                      <SelectItem value="Email">Email</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            <div className="kc-form-section">
+              <h3>What are you looking for?</h3>
+              <div className="kc-grid-2">
+                <div className="kc-field">
+                  <label>Preferred make</label>
+                  <Input value={form.make} onChange={e => set("make", e.target.value)} placeholder="e.g. Toyota, VW, Ford…" />
+                </div>
+                <div className="kc-field">
+                  <label>Preferred model</label>
+                  <Input value={form.model} onChange={e => set("model", e.target.value)} placeholder="e.g. Hilux, Polo…" />
+                </div>
+                <div className="kc-field">
+                  <label>Year from</label>
+                  <Input type="number" value={form.year_from} onChange={e => set("year_from", e.target.value)} placeholder="e.g. 2018" min="1990" max="2026" />
+                </div>
+                <div className="kc-field">
+                  <label>Year to</label>
+                  <Input type="number" value={form.year_to} onChange={e => set("year_to", e.target.value)} placeholder="e.g. 2023" min="1990" max="2026" />
+                </div>
+                <div className="kc-field">
+                  <label>Maximum budget (R)</label>
+                  <Input type="number" value={form.max_price} onChange={e => set("max_price", e.target.value)} placeholder="e.g. 350000" />
+                </div>
+                <div className="kc-field">
+                  <label>Colour preference</label>
+                  <Input value={form.colour_preference} onChange={e => set("colour_preference", e.target.value)} placeholder="e.g. White, any colour…" />
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <Checkbox id="finance" checked={form.finance_required} onCheckedChange={v => set("finance_required", v)} />
+              <label htmlFor="finance" style={{ fontSize: 12.5, color: "var(--ink)", cursor: "pointer" }}>
+                I will need vehicle finance
+              </label>
+            </div>
+
+            <div className="kc-field">
+              <label>Additional requirements</label>
+              <Textarea value={form.additional_requirements} onChange={e => set("additional_requirements", e.target.value)}
+                placeholder="Automatic/manual, diesel/petrol, tow bar, any other requirements…" rows={3} />
+            </div>
+
+            <button type="submit" disabled={loading} className="km-btn-primary" style={{ height: 46, justifyContent: "center", fontSize: 14 }}>
+              {loading ? <><Loader2 style={{ width: 16, height: 16 }} className="animate-spin" /> Submitting…</> : <><Car style={{ width: 16, height: 16 }} /> Submit my request</>}
+            </button>
+          </form>
         </div>
-
-        <form onSubmit={handleSubmit} className="bg-white/70 border border-amber-200/60 rounded-2xl p-6 space-y-6">
-          {/* Contact Info */}
-          <div>
-            <h3 className="text-gray-900 font-semibold mb-4 border-b border-amber-200/60 pb-2">Your Contact Details</h3>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <FormField label="Full Name *">
-                <Input required value={form.requester_name} onChange={e => set("requester_name", e.target.value)}
-                  placeholder="Your full name" className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-              </FormField>
-              <FormField label="Phone Number *">
-                <Input required value={form.phone} onChange={e => set("phone", e.target.value)}
-                  placeholder="082 000 0000" className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-              </FormField>
-              <FormField label="Email Address">
-                <Input type="email" value={form.email} onChange={e => set("email", e.target.value)}
-                  placeholder="your@email.com" className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-              </FormField>
-              <FormField label="Preferred Contact Method">
-                <Select value={form.contact_preference} onValueChange={v => set("contact_preference", v)}>
-                  <SelectTrigger className="bg-white/70 border-amber-200/60 text-gray-900"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="WhatsApp">WhatsApp</SelectItem>
-                    <SelectItem value="Call">Phone Call</SelectItem>
-                    <SelectItem value="Email">Email</SelectItem>
-                  </SelectContent>
-                </Select>
-              </FormField>
-            </div>
-          </div>
-
-          {/* Vehicle Requirements */}
-          <div>
-            <h3 className="text-gray-900 font-semibold mb-4 border-b border-amber-200/60 pb-2">What Are You Looking For?</h3>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <FormField label="Preferred Make">
-                <Input value={form.make} onChange={e => set("make", e.target.value)}
-                  placeholder="e.g. Toyota, VW, Ford..." className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-              </FormField>
-              <FormField label="Preferred Model">
-                <Input value={form.model} onChange={e => set("model", e.target.value)}
-                  placeholder="e.g. Hilux, Polo..." className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-              </FormField>
-              <FormField label="Year From">
-                <Input type="number" value={form.year_from} onChange={e => set("year_from", e.target.value)}
-                  placeholder="e.g. 2018" min="1990" max="2026" className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-              </FormField>
-              <FormField label="Year To">
-                <Input type="number" value={form.year_to} onChange={e => set("year_to", e.target.value)}
-                  placeholder="e.g. 2023" min="1990" max="2026" className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-              </FormField>
-              <FormField label="Maximum Budget (R)">
-                <Input type="number" value={form.max_price} onChange={e => set("max_price", e.target.value)}
-                  placeholder="e.g. 350000" className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-              </FormField>
-              <FormField label="Colour Preference">
-                <Input value={form.colour_preference} onChange={e => set("colour_preference", e.target.value)}
-                  placeholder="e.g. White, any colour..." className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-              </FormField>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 py-2">
-            <Checkbox
-              id="finance"
-              checked={form.finance_required}
-              onCheckedChange={v => set("finance_required", v)}
-              className="border-amber-300/60"
-            />
-            <label htmlFor="finance" className="text-slate-300 text-sm cursor-pointer">
-              I will need finance / vehicle financing
-            </label>
-          </div>
-
-          <FormField label="Additional Requirements">
-            <Textarea value={form.additional_requirements} onChange={e => set("additional_requirements", e.target.value)}
-              placeholder="Automatic/manual, diesel/petrol, tow bar, any other requirements..." rows={3}
-              className="bg-white/70 border-amber-200/60 text-gray-900 placeholder:text-slate-400" />
-          </FormField>
-
-          <Button type="submit" disabled={loading} className="w-full py-6 text-lg font-bold rounded-xl gap-2 text-black" style={{ background: "var(--gold)" }}>
-            {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Submitting...</> : <><Car className="w-5 h-5" /> Submit My Request</>}
-          </Button>
-        </form>
       </div>
     </ClientLayout>
-  );
-}
-
-function FormField({ label, children }) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-slate-300 text-sm">{label}</Label>
-      {children}
-    </div>
   );
 }

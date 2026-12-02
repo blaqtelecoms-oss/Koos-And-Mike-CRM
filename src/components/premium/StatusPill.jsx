@@ -8,6 +8,8 @@ const STATUS_COLORS = {
   "Lost":         "#ef4444",
   "Available":    "#22c55e",
   "Reserved":     "#ff9d00",
+  "In Prep":      "#ff9d00",
+  "Removed":      "#6b7280",
   "Pending Review": "#ff9d00",
   "Reviewed":     "#ff9d00",
   "Accepted":     "#22c55e",
