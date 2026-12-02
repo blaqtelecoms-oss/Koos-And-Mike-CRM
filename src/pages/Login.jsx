@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { api } from "@/api/supabaseClient";
 import { formatVehiclePrice } from "@/lib/vehicleOptions";
+import { PUBLIC_ASSETS } from "@/lib/supabaseUrl";
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Car, Eye, EyeOff, KeyRound,
   Lock, ShieldCheck,
@@ -77,7 +78,11 @@ export default function Login() {
         <div className="km-signin-scrim" aria-hidden="true" />
 
         <header className="km-signin-brand">
-          <span className="km-signin-logo">K&amp;M</span>
+          <img
+            className="km-signin-logo"
+            src={`${PUBLIC_ASSETS}/km-logo-round.png`}
+            alt="Koos & Mike Cars"
+          />
           <span className="km-signin-brandtext">
             <b>Koos &amp; Mike Cars</b>
             <small>Dealer management</small>

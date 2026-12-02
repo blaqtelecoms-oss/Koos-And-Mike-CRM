@@ -194,6 +194,25 @@ body:has(.km-app) {
 }
 .km-nav-scroll::-webkit-scrollbar { display: none; }
 
+/* Desktop: show a slim gold scrollbar so the menu is clearly scrollable */
+@media (min-width: 901px) {
+  .km-sidebar .km-nav-scroll {
+    padding-right: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(240, 164, 0, 0.55) transparent;
+  }
+  .km-sidebar .km-nav-scroll::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+  }
+  .km-sidebar .km-nav-scroll::-webkit-scrollbar-track { background: transparent; }
+  .km-sidebar .km-nav-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(240, 164, 0, 0.5);
+  }
+  .km-sidebar .km-nav-scroll::-webkit-scrollbar-thumb:hover { background: rgba(240, 164, 0, 0.8); }
+}
+
 .km-nav-group-label {
   font: 600 10px 'Inter';
   letter-spacing: 1.8px;

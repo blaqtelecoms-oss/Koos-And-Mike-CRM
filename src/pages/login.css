@@ -58,15 +58,8 @@
   width: 46px;
   height: 46px;
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  color: #1a1300;
-  background: linear-gradient(140deg, var(--gold-light), var(--gold-deep));
-  box-shadow: 0 10px 26px rgba(240, 164, 0, 0.35);
+  object-fit: contain;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
 }
 
 .km-signin-brandtext b {
