@@ -57,6 +57,14 @@
   text-overflow: ellipsis;
 }
 
+/* Page content gets the same breath under the breadcrumb bar as the admin pages */
+@media (min-width: 901px) {
+  .km-client .km-topbar { margin-bottom: 24px; }
+}
+@media (max-width: 900px) {
+  .km-client .km-topbar { margin-bottom: 16px; }
+}
+
 /* ===== Eyebrow ===== */
 .kc-eyebrow {
   display: inline-flex;
@@ -122,7 +130,7 @@
   --stage-gold: #ffb84d;
   position: relative;
   overflow: hidden;
-  margin: 4px 0 24px;
+  margin: 4px 0 28px;
   border-radius: 22px;
   color: var(--stage-ink);
   background:
@@ -478,14 +486,14 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   overflow: hidden;
-  margin-bottom: 6px;
+  margin-bottom: 0;
 }
 
 .kc-tile {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
+  gap: 13px;
+  padding: 18px 16px;
   border: 0;
   border-left: 1px solid var(--kc-line);
   border-radius: 0;
@@ -545,7 +553,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 36px 0 15px;
+  margin: 30px 0 16px;
 }
 
 .kc-sec-head h2 {
@@ -986,7 +994,7 @@
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 .kc-reviews { display: grid; gap: 8px; }
