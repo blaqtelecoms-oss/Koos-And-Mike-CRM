@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ExternalLink } from "lucide-react";
 import { PUBLIC_ASSETS } from "@/lib/supabaseUrl";
-import { CLIENT_NAV } from "@/components/client/ClientNav";
+import { CLIENT_NAV, isClientNavActive } from "@/components/client/clientNav";
 
 // Phone navigation — the same structure as the admin portal: two tabs either
 // side of a raised button that opens the full page sheet.
@@ -21,14 +21,14 @@ export default function ClientMobileNav() {
     .filter(Boolean);
   const left = primary.slice(0, 2);
   const right = primary.slice(2);
-  const isActive = (item) => item.path === pathname || (item.path !== "/ClientPortal" && pathname.startsWith(`${item.path}/`));
+  const isActive = (item) => isClientNavActive(item.path, pathname);
 
   const tab = (item) => {
     const Icon = item.icon;
     return (
       <Link key={item.label} to={item.path} className={`km-mnav-item ${isActive(item) ? "active" : ""}`}>
         <span className="km-mnav-icon"><Icon /></span>
-        <span>{item.label}</span>
+        <span>{item.short || item.label}</span>
       </Link>
     );
   };

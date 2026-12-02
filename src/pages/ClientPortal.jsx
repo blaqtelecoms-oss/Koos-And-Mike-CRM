@@ -6,6 +6,8 @@ import {
 import { api } from "@/api/supabaseClient";
 import ClientLayout from "@/components/client/ClientLayout";
 import ClientVehicleCard from "@/components/client/ClientVehicleCard";
+import VehicleImage from "@/components/VehicleImage";
+import { formatVehiclePrice } from "@/lib/vehicleOptions";
 
 const TEAM = [
   { name: "Koos", phone: "069 007 4746", wa: "27690074746" },
@@ -41,28 +43,58 @@ export default function ClientPortal() {
     queryFn: () => api.entities.Vehicle.filter({ status: "Available" }, "-created_date", 12),
   });
 
-  const featured = vehicles.slice(0, 6);
+  const heroCar = vehicles.length > 1 ? vehicles[0] : null;
+  const featured = heroCar ? vehicles.slice(1, 7) : vehicles.slice(0, 6);
+  const heroTitle = heroCar
+    ? heroCar.title || [heroCar.year, heroCar.make, heroCar.model].filter(Boolean).join(" ")
+    : "";
 
   return (
     <ClientLayout>
-      {/* Hero */}
-      <section className="kc-hero">
-        <div>
+      {/* Hero — editorial copy beside the newest arrival */}
+      <section className="kc-hero kc-hero-split">
+        <div className="kc-hero-copy">
           <div className="kc-eyebrow"><Sparkles /> Welcome to the K&amp;M app</div>
           <h1>Find your next car,<br /><em>right here.</em></h1>
           <p>
             Browse live stock, register your interest, trade in your car or ask us to source one —
             everything happens inside the app.
           </p>
+          <div className="kc-hero-actions" style={{ marginTop: 22 }}>
+            <Link to="/ClientInventory" className="km-btn-primary">
+              <Car style={{ width: 16, height: 16 }} /> Browse inventory
+            </Link>
+            <a className="km-btn-secondary" href="https://wa.me/27695498731" target="_blank" rel="noreferrer">
+              <MessageCircle style={{ width: 16, height: 16 }} /> Chat to us
+            </a>
+          </div>
+          <div className="kc-hero-meta">
+            <span><Star /> <b>4.98</b> from 325 reviews</span>
+            <span><ShieldCheck /> Finance arranged in-house</span>
+          </div>
         </div>
-        <div className="kc-hero-actions">
-          <Link to="/ClientInventory" className="km-btn-primary">
-            <Car style={{ width: 16, height: 16 }} /> Browse inventory
+
+        {heroCar ? (
+          <Link to={`/ClientInventory/${heroCar.id}`} className="kc-hero-feature">
+            <div className="kc-hero-feature-media">
+              <VehicleImage src={heroCar.images?.[0]} alt={heroTitle} />
+              <span className="kc-hero-feature-tag">Featured stock</span>
+            </div>
+            <div className="kc-hero-feature-body">
+              <div style={{ minWidth: 0 }}>
+                <b>{heroTitle}</b>
+                <small>
+                  {[heroCar.mileage ? `${Number(heroCar.mileage).toLocaleString()} km` : null, heroCar.transmission, heroCar.stand]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+              </div>
+              {heroCar.price ? (
+                <span className="kc-hero-feature-price">{formatVehiclePrice(heroCar.price)}</span>
+              ) : null}
+            </div>
           </Link>
-          <a className="km-btn-secondary" href="https://wa.me/27695498731" target="_blank" rel="noreferrer">
-            <MessageCircle style={{ width: 16, height: 16 }} /> Chat to us
-          </a>
-        </div>
+        ) : null}
       </section>
 
       {/* Quick actions */}
@@ -85,7 +117,7 @@ export default function ClientPortal() {
           <Link to="/ClientInventory">View all <ArrowRight /></Link>
         </div>
 
-        {featured.length === 0 ? (
+        {vehicles.length === 0 ? (
           <div className="km-card km-empty">
             <div className="km-icon-btn"><Car style={{ width: 20, height: 20, strokeWidth: 1.6 }} /></div>
             New stock is being loaded — check back shortly.
