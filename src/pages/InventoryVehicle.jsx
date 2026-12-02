@@ -13,10 +13,11 @@ import StatusPill from "@/components/premium/StatusPill";
 import VehicleImage from "@/components/VehicleImage";
 import { STANDS, STATUSES, formatVehiclePrice } from "@/lib/vehicleOptions";
 
-const emptyForm = { title: "", make: "", model: "", year: "", mileage: "", price: "", stand: "Stand 1", description: "", status: "Available", uploaded_to_website: false, finance_available: true, images: [] };
+const emptyForm = { title: "", barcode: "", make: "", model: "", year: "", mileage: "", price: "", stand: "Stand 1", description: "", status: "Available", uploaded_to_website: false, finance_available: true, images: [] };
 
 const toForm = (vehicle) => ({
   title: vehicle.title || "",
+  barcode: vehicle.barcode || "",
   make: vehicle.make || "",
   model: vehicle.model || "",
   year: vehicle.year?.toString() || "",
@@ -77,7 +78,7 @@ export default function InventoryVehicle() {
     e.preventDefault();
     setSaving(true);
     try {
-      const payload = { ...form, year: form.year ? Number(form.year) : null, mileage: form.mileage ? Number(form.mileage) : null, price: form.price ? Number(form.price) : null };
+      const payload = { ...form, barcode: form.barcode.trim() || null, year: form.year ? Number(form.year) : null, mileage: form.mileage ? Number(form.mileage) : null, price: form.price ? Number(form.price) : null };
       const updated = await api.entities.Vehicle.update(id, payload);
       setVehicle(updated);
       setForm(toForm(updated));
@@ -177,6 +178,7 @@ export default function InventoryVehicle() {
           <GlassCard>
             <form onSubmit={handleSubmit} className="space-y-3">
               <div><Label>Title *</Label><Input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="2020 | Toyota | Hilux | 45000km" /></div>
+              <div><Label>Barcode</Label><Input value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} placeholder="Scan or type barcode" /></div>
               <div className="grid grid-cols-2 gap-3">
                 <div><Label>Make *</Label><Input required value={form.make} onChange={(e) => setForm({ ...form, make: e.target.value })} /></div>
                 <div><Label>Model *</Label><Input required value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} /></div>
@@ -197,6 +199,7 @@ export default function InventoryVehicle() {
           </GlassCard>
         ) : (
           <GlassCard>
+            <DetailRow label="Barcode" value={vehicle.barcode ? <span style={{ fontFamily: "monospace", letterSpacing: ".5px" }}>{vehicle.barcode}</span> : ""} />
             <DetailRow label="Make" value={vehicle.make} />
             <DetailRow label="Model" value={vehicle.model} />
             <DetailRow label="Year" value={vehicle.year} />
