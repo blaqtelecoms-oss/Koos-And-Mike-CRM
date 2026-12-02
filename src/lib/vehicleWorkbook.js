@@ -203,7 +203,7 @@ const buildCover = (workbook, summary, generatedLabel, logo) => {
   cover.mergeCells("B6:E6");
   const subtitle = cover.getCell("B6");
   subtitle.value = "VEHICLE STOCK REGISTER";
-  subtitle.font = { name: "Calibri", size: 11, bold: true, color: { argb: BRAND.gold } };
+  subtitle.font = { name: "Calibri", size: 11, bold: true, color: { argb: BRAND.goldDeep } };
   subtitle.alignment = { vertical: "middle" };
   cover.getRow(6).height = 20;
 
@@ -247,7 +247,7 @@ const buildCover = (workbook, summary, generatedLabel, logo) => {
         name: "Calibri",
         size: money ? 12 : 16,
         bold: true,
-        color: { argb: accent ? BRAND.gold : BRAND.ink },
+        color: { argb: accent ? BRAND.goldDeep : BRAND.ink },
       };
       valueCell.alignment = { vertical: "middle", horizontal: "right", indent: 1 };
       valueCell.fill = solid(BRAND.cream);
@@ -416,23 +416,31 @@ const buildRegister = (workbook, vehicles, summary, generatedLabel) => {
     ],
   });
 
-  // Totals band
+  // Totals band — gold band with dark ink so the label and figures stay
+  // readable in every viewer and in greyscale print.
   const totalsRow = lastRow + 1;
   for (let column = 1; column <= REGISTER_HEADERS.length; column++) {
     const cell = sheet.getCell(totalsRow, column);
-    cell.fill = solid(BRAND.charcoal);
-    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: BRAND.goldLight } };
-    cell.border = { top: medium(BRAND.gold) };
+    cell.fill = solid(BRAND.gold);
+    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: BRAND.ink } };
+    cell.border = { top: medium(BRAND.charcoal), bottom: medium(BRAND.charcoal) };
   }
   const totalsLabel = sheet.getCell(totalsRow, 1);
   totalsLabel.value = "TOTALS";
   totalsLabel.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
 
-  [[12, "L"], [13, "M"], [16, "P"], [19, "S"]].forEach(([column, letter]) => {
+  const sumColumn = (dataIndex) =>
+    dataRows.reduce((total, row) => total + (Number(row[dataIndex]) || 0), 0);
+
+  [[12, "L", 11], [13, "M", 12], [16, "P", 15], [19, "S", 18]].forEach(([column, letter, dataIndex]) => {
     const cell = sheet.getCell(totalsRow, column);
-    cell.value = { formula: `SUBTOTAL(109,${letter}${headerRow + 1}:${letter}${lastRow})` };
+    // Cached result so the figures show even in viewers that do not recalculate.
+    cell.value = {
+      formula: `SUBTOTAL(109,${letter}${headerRow + 1}:${letter}${lastRow})`,
+      result: sumColumn(dataIndex),
+    };
     cell.numFmt = MONEY_FORMAT;
-    cell.alignment = { vertical: "middle", horizontal: "right" };
+    cell.alignment = { vertical: "middle", horizontal: "right", indent: 1 };
   });
   sheet.getRow(totalsRow).height = 24;
 

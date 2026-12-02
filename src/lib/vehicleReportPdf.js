@@ -196,14 +196,16 @@ const drawRegister = (doc, vehicles, generatedLabel) => {
       "Colour", "Trans.", "Fuel", "Reg.", "Status", "Cost (R)", "Asking (R)",
     ]],
     body,
+    // Totals band — gold band with dark ink so the label and figures stay
+    // readable in every viewer and in greyscale print.
     foot: [[
       {
         content: "TOTALS",
         colSpan: 11,
-        styles: { halign: "left", fontStyle: "bold", textColor: hex(BRAND.goldLight), fillColor: hex(BRAND.charcoal) },
+        styles: { halign: "left", fontStyle: "bold", textColor: hex(BRAND.ink), fillColor: hex(BRAND.gold) },
       },
-      { content: money(costTotal), styles: { halign: "right", fontStyle: "bold", textColor: hex(BRAND.goldLight), fillColor: hex(BRAND.charcoal) } },
-      { content: money(askingTotal), styles: { halign: "right", fontStyle: "bold", textColor: hex(BRAND.goldLight), fillColor: hex(BRAND.charcoal) } },
+      { content: money(costTotal), styles: { halign: "right", fontStyle: "bold", textColor: hex(BRAND.ink), fillColor: hex(BRAND.gold) } },
+      { content: money(askingTotal), styles: { halign: "right", fontStyle: "bold", textColor: hex(BRAND.ink), fillColor: hex(BRAND.gold) } },
     ]],
     showFoot: "lastPage",
     theme: "plain",
