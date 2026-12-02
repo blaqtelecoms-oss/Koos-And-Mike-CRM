@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { api } from "@/api/supabaseClient";
 import { formatVehiclePrice } from "@/lib/vehicleOptions";
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Car, Eye, EyeOff, KeyRound,
-  Lock, ShieldCheck, Sparkles,
+  Lock, ShieldCheck,
 } from "lucide-react";
 import "./login.css";
 
@@ -24,6 +24,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [feature, setFeature] = useState(null);
+  const passwordRef = useRef(null);
 
   // Pull a current vehicle photo for the hero so the page always shows live stock.
   useEffect(() => {
@@ -84,7 +85,7 @@ export default function Login() {
         </header>
 
         <div className="km-signin-hero-copy">
-          <span className="km-signin-eyebrow"><Sparkles /> Admin portal</span>
+          <span className="km-signin-eyebrow">Admin portal</span>
           <h1>Run the showroom,<br /><em>beautifully.</em></h1>
           <p>
             Leads, stock, finance and your team in one calm workspace, built for the
@@ -124,16 +125,16 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="km-signin-form">
             <label htmlFor="admin-password">Password</label>
-            <div className="km-signin-field">
+            <div className="km-signin-field" onClick={() => passwordRef.current?.focus()}>
               <KeyRound className="km-signin-field-icon" />
               <input
+                ref={passwordRef}
                 id="admin-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 placeholder="Enter password"
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setError(""); }}
-                autoFocus
                 required
               />
               <button

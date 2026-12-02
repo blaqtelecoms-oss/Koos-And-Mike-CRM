@@ -1096,3 +1096,16 @@
   .kc-stage-actions .km-btn-primary,
   .kc-stage-actions .km-btn-secondary { padding: 0 8px; gap: 6px; font-size: 11.5px; }
 }
+
+/* Phone nav on the client portal: solid surface so page content never shows
+   through the bar (the raised button keeps its notch). */
+@media (max-width: 900px) {
+  .km-client .km-mnav::before {
+    background: #0b0b0b;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-theme="light"] .km-client .km-mnav::before {
+    background: #fff;
+  }
+}
