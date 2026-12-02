@@ -28,14 +28,7 @@ const STATUS_COLORS = {
 export default function StatusPill({ status }) {
   const c = STATUS_COLORS[status] || "#8a8a8a";
   return (
-    <span
-      className="km-status"
-      style={{
-        "--c": c,
-        background: `color-mix(in srgb, ${c} 18%, transparent)`,
-        color: c,
-      }}
-    >
+    <span className="km-status" style={{ color: c }}>
       {status}
     </span>
   );

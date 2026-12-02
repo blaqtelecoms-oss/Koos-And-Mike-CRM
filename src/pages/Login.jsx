@@ -1,12 +1,18 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { api } from "@/api/supabaseClient";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Lock, Mail, ArrowLeft } from "lucide-react";
+import { formatVehiclePrice } from "@/lib/vehicleOptions";
+import { PUBLIC_ASSETS } from "@/lib/supabaseUrl";
+import {
+  ArrowLeft, ArrowRight, BadgeCheck, Car, Eye, EyeOff, KeyRound,
+  Lock, ShieldCheck,
+} from "lucide-react";
+import "./login.css";
 
-const GOLD = "var(--gold)";
+// The admin portal uses a single shared password, so the account behind it is
+// fixed and staff never have to type an email address.
+const ADMIN_EMAIL = "blaqtelecoms@gmail.com";
 
 export default function Login() {
   const { login } = useAuth();
@@ -14,107 +20,153 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get("redirect");
 
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [feature, setFeature] = useState(null);
+  const passwordRef = useRef(null);
+
+  // Pull a current vehicle photo for the hero so the page always shows live stock.
+  useEffect(() => {
+    let active = true;
+    api.entities.Vehicle.list("-created_date", 12)
+      .then((rows) => {
+        const vehicle = (rows || []).find((row) => row.images?.[0]);
+        if (!active || !vehicle) return;
+        setFeature({
+          src: vehicle.images[0],
+          title: [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" "),
+          meta: [
+            vehicle.mileage ? `${Number(vehicle.mileage).toLocaleString()} km` : null,
+            vehicle.transmission,
+            vehicle.fuel,
+          ].filter(Boolean).join(" · "),
+          price: formatVehiclePrice(vehicle.price),
+        });
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!password) return;
     setLoading(true);
     try {
-      await login(email.trim(), password);
-      let destination = redirect;
-      if (!destination) {
-        try {
-          const user = await api.auth.me();
-          destination = user?.role === "admin" ? "/Dashboard" : "/MyLeads";
-        } catch {
-          destination = "/Dashboard";
-        }
-      }
-      navigate(destination, { replace: true });
-    } catch (err) {
-      setError(err?.message?.includes("Invalid login") ? "Incorrect email or password." : err?.message || "Sign in failed.");
+      await login(ADMIN_EMAIL, password);
+      navigate(redirect || "/Dashboard", { replace: true });
+    } catch {
+      setError("That password isn't right. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "var(--app-canvas)" }}>
-      <div className="h-1 w-full" style={{ background: GOLD }} />
+    <div className="km-signin">
+      <section className="km-signin-hero">
+        {feature?.src && (
+          <img
+            className="km-signin-photo"
+            src={feature.src}
+            alt={feature.title}
+            onError={() => setFeature(null)}
+          />
+        )}
+        <div className="km-signin-scrim" aria-hidden="true" />
 
-      <header className="border-b backdrop-blur-sm" style={{ background: "rgba(255,255,255,0.85)", borderColor: "#C9A84C22" }}>
-        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: "#C9A84C20" }}>
-              <span className="font-bold" style={{ color: GOLD }}>K&amp;M</span>
-            </div>
-            <div>
-              <h1 className="font-bold text-lg leading-none" style={{ color: GOLD }}>Koos &amp; Mike Cars</h1>
-              <p className="text-xs" style={{ color: "#C9A84C77" }}>Staff &amp; Client Sign In</p>
-            </div>
-          </div>
-          <Link to="/" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Back
-          </Link>
+        <header className="km-signin-brand">
+          <img
+            className="km-signin-logo"
+            src={`${PUBLIC_ASSETS}/km-logo-round.png`}
+            alt="Koos & Mike Cars"
+          />
+          <span className="km-signin-brandtext">
+            <b>Koos &amp; Mike Cars</b>
+            <small>Dealer management</small>
+          </span>
+        </header>
+
+        <div className="km-signin-hero-copy">
+          <span className="km-signin-eyebrow">Admin portal</span>
+          <h1>Run the showroom,<br /><em>beautifully.</em></h1>
+          <p>
+            Leads, stock, finance and your team in one calm workspace, built for the
+            Koos &amp; Mike floor.
+          </p>
+          <ul className="km-signin-points">
+            <li><BadgeCheck /> Live stock, updated daily</li>
+            <li><ShieldCheck /> Finance arranged in-house</li>
+            <li><Car /> Every enquiry in one place</li>
+          </ul>
         </div>
-      </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-16">
-        <div className="w-full max-w-sm rounded-2xl border p-8" style={{ background: "rgba(255,255,255,0.9)", borderColor: "#C9A84C33", boxShadow: "0 10px 30px rgba(150,125,30,0.12)" }}>
-          <h2 className="text-xl font-bold text-gray-900 mb-1">Sign in</h2>
-          <p className="text-sm text-gray-500 mb-6">Use your email address and password.</p>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="text-xs font-semibold text-gray-500 block mb-1.5">Email</label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); setError(""); }}
-                  className="pl-9 bg-white border-amber-200/70 text-gray-900"
-                  required
-                  autoFocus
-                />
+        <footer className="km-signin-hero-foot">
+          {feature ? (
+            <div className="km-signin-feature">
+              <span className="km-signin-feature-tag">Featured stock</span>
+              <div className="km-signin-feature-copy">
+                <b>{feature.title}</b>
+                {feature.meta && <small>{feature.meta}</small>}
               </div>
+              <span className="km-signin-feature-price">{feature.price}</span>
+            </div>
+          ) : <span />}
+          <span className="km-signin-loc">Vanderbijlpark · koosandmike.co.za</span>
+        </footer>
+      </section>
+
+      <section className="km-signin-panel">
+        <div className="km-signin-panel-top">
+          <Link to="/" className="km-signin-back"><ArrowLeft /> Back to site</Link>
+        </div>
+
+        <div className="km-signin-card">
+          <span className="km-signin-badge"><Lock /> Secure staff access</span>
+          <h2>Welcome back</h2>
+          <p className="km-signin-sub">Enter your admin password to open the dashboard.</p>
+
+          <form onSubmit={handleSubmit} className="km-signin-form">
+            <label htmlFor="admin-password">Password</label>
+            <div className="km-signin-field" onClick={() => passwordRef.current?.focus()}>
+              <KeyRound className="km-signin-field-icon" />
+              <input
+                ref={passwordRef}
+                id="admin-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Enter password"
+                value={password}
+                onChange={(e) => { setPassword(e.target.value); setError(""); }}
+                required
+              />
+              <button
+                type="button"
+                className="km-signin-eye"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff /> : <Eye />}
+              </button>
             </div>
 
-            <div>
-              <label className="text-xs font-semibold text-gray-500 block mb-1.5">Password</label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); setError(""); }}
-                  className="pl-9 bg-white border-amber-200/70 text-gray-900"
-                  required
-                />
-              </div>
-            </div>
+            {error && <p className="km-signin-error">{error}</p>}
 
-            {error && <p className="text-red-500 text-sm font-medium">{error}</p>}
-
-            <Button
-              type="submit"
-              disabled={loading || !email || !password}
-              className="w-full font-semibold"
-              style={{ background: GOLD, color: "#000" }}
-            >
-              {loading ? "Signing in..." : "Sign In"}
-            </Button>
+            <button type="submit" className="km-signin-submit" disabled={loading || !password}>
+              {loading ? "Signing in…" : <>Sign in <ArrowRight /></>}
+            </button>
           </form>
+
+          <p className="km-signin-note">
+            Authorised Koos &amp; Mike staff only. Lost the password? Ask the dealer
+            principal to reset it.
+          </p>
         </div>
-      </main>
+
+        <p className="km-signin-foot">© 2026 Koos &amp; Mike Cars · Staff &amp; admin portal</p>
+      </section>
     </div>
   );
 }
