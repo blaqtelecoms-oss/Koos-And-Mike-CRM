@@ -9,6 +9,7 @@ import ClientPortal from './pages/ClientPortal';
 import ClientLogin from './pages/ClientLogin';
 import Login from './pages/Login';
 import ClientInventory from './pages/ClientInventory';
+import InventoryVehicle from './pages/InventoryVehicle';
 import ClientRegister from './pages/ClientRegister';
 import ClientTradeIn from './pages/ClientTradeIn';
 import ClientCarRequest from './pages/ClientCarRequest';
@@ -121,6 +122,7 @@ const AuthenticatedApp = () => {
       <Route path="/ClientPrivacy" element={<ClientPrivacy />} />
       <Route path="/ClientTerms" element={<ClientTerms />} />
 
+      <Route path="/Inventory/:id" element={<LayoutWrapper currentPageName="InventoryVehicle"><InventoryVehicle /></LayoutWrapper>} />
       <Route path="/Adverts" element={<LayoutWrapper currentPageName="Adverts"><Adverts /></LayoutWrapper>} />
       <Route path="/staff" element={<StaffLanding />} />
       <Route path="/MyLeads" element={<MyLeads />} />

@@ -7,14 +7,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Search, Car, Edit, Trash2, Upload, ExternalLink, Filter } from "lucide-react";
+import { Plus, Search, Car, Edit, Trash2, Upload, ExternalLink } from "lucide-react";
 import GlassCard from "@/components/premium/GlassCard";
 import StatusPill from "@/components/premium/StatusPill";
 import EmptyState from "@/components/premium/EmptyState";
 import VehicleImage from "@/components/VehicleImage";
-
-const STANDS = ["Stand 1", "Stand 2", "Stand 3", "Detailing Workshop", "Dekra"];
-const STATUSES = ["Available", "Reserved", "Sold"];
+import { STANDS, STATUSES, formatVehiclePrice } from "@/lib/vehicleOptions";
 
 export default function Vehicles() {
   const [vehicles, setVehicles] = useState([]);
@@ -60,8 +58,6 @@ export default function Vehicles() {
     const msp = filterStand === "all" || v.stand === filterStand;
     return ms && mst && msp;
   });
-
-  const formatPrice = (price) => price ? `R ${price.toLocaleString()}` : "Price on Request";
 
   if (loading) return <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 400 }}><div className="w-8 h-8 border-2 border-amber-500/30 border-t-amber-400 rounded-full animate-spin" /></div>;
 
@@ -112,7 +108,7 @@ export default function Vehicles() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ fontWeight: 600, color: "var(--ink)", fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={vehicle.title}>{vehicle.title}</div>
-                  <div style={{ fontSize: 16, fontWeight: 700, color: "var(--gold-deep)", whiteSpace: "nowrap" }}>{formatPrice(vehicle.price)}</div>
+                  <div style={{ fontSize: 16, fontWeight: 700, color: "var(--gold-deep)", whiteSpace: "nowrap" }}>{formatVehiclePrice(vehicle.price)}</div>
                 </div>
                 <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
                   <button onClick={() => handleEdit(vehicle)} style={{ background: "none", border: 0, cursor: "pointer", color: "var(--mut)", padding: 4 }}><Edit style={{ width: 16, height: 16 }} /></button>

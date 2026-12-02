@@ -50,6 +50,7 @@
 import Dashboard from './pages/Dashboard';
 import Leads from './pages/Leads';
 import Vehicles from './pages/Vehicles';
+import Inventory from './pages/Inventory';
 import Tasks from './pages/Tasks';
 import SocialPosts from './pages/SocialPosts';
 import Integrations from './pages/Integrations';
@@ -63,6 +64,7 @@ export const PAGES = {
     "Dashboard": Dashboard,
     "Leads": Leads,
     "Vehicles": Vehicles,
+    "Inventory": Inventory,
     "Tasks": Tasks,
     "SocialPosts": SocialPosts,
     "Integrations": Integrations,
