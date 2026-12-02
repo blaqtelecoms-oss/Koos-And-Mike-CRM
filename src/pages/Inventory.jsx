@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { api } from "@/api/supabaseClient";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Car, ChevronRight, Plus, Download, Upload, AlertTriangle } from "lucide-react";
+import { Search, Car, ChevronRight, ChevronDown, Plus, Download, Upload, AlertTriangle, FileSpreadsheet, FileText } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/components/ui/use-toast";
 import GlassCard from "@/components/premium/GlassCard";
 import EmptyState from "@/components/premium/EmptyState";
 import VehicleImage from "@/components/VehicleImage";
@@ -14,8 +16,10 @@ import StockSummary from "@/components/vehicles/StockSummary";
 import { STANDS, STATUSES, formatVehiclePrice } from "@/lib/vehicleOptions";
 import { stockSummary } from "@/lib/vehicleStock";
 import { downloadVehicleWorkbook } from "@/lib/vehicleWorkbook";
+import { downloadVehicleReportPdf } from "@/lib/vehicleReportPdf";
 
 export default function Inventory() {
+  const { toast } = useToast();
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -24,6 +28,20 @@ export default function Inventory() {
   const [showForm, setShowForm] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [onlyIssues, setOnlyIssues] = useState(false);
+  const [exporting, setExporting] = useState(null);
+
+  const runExport = async (format) => {
+    setExporting(format);
+    try {
+      if (format === "pdf") await downloadVehicleReportPdf(vehicles);
+      else await downloadVehicleWorkbook(vehicles);
+      toast({ title: format === "pdf" ? "PDF report downloaded" : "Excel register downloaded" });
+    } catch (err) {
+      toast({ title: "Export failed", description: err?.message || "Could not build the export file.", variant: "destructive" });
+    } finally {
+      setExporting(null);
+    }
+  };
 
   const loadVehicles = async () => {
     const data = await api.entities.Vehicle.listAll("-created_date");
@@ -54,9 +72,31 @@ export default function Inventory() {
           <div className="km-sub">{vehicles.length} vehicles · {vehicles.filter(v => v.status === "Available").length} available</div>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="km-btn-secondary" onClick={() => downloadVehicleWorkbook(vehicles)}>
-            <Download style={{ width: 16, height: 16 }} /> Export
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="km-btn-secondary" disabled={!!exporting}>
+                <Download style={{ width: 16, height: 16 }} /> {exporting ? "Exporting…" : "Export"}
+                <ChevronDown style={{ width: 14, height: 14 }} />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72">
+              <DropdownMenuLabel style={{ fontSize: 11, color: "var(--mut)", fontWeight: 400 }}>Download inventory</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={() => runExport("excel")} style={{ cursor: "pointer", alignItems: "flex-start", gap: 10 }}>
+                <FileSpreadsheet style={{ width: 16, height: 16, marginTop: 2, flexShrink: 0 }} />
+                <div>
+                  <div style={{ fontWeight: 600 }}>Excel register (.xlsx)</div>
+                  <div style={{ fontSize: 11, color: "var(--mut)" }}>Full stock register with every vehicle and column</div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => runExport("pdf")} style={{ cursor: "pointer", alignItems: "flex-start", gap: 10 }}>
+                <FileText style={{ width: 16, height: 16, marginTop: 2, flexShrink: 0 }} />
+                <div>
+                  <div style={{ fontWeight: 600 }}>PDF report (.pdf)</div>
+                  <div style={{ fontSize: 11, color: "var(--mut)" }}>Branded summary and full vehicle register</div>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <button className="km-btn-secondary" onClick={() => setShowImport(true)}>
             <Upload style={{ width: 16, height: 16 }} /> Import
           </button>

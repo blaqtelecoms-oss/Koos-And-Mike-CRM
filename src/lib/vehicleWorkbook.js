@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
 import { STATUSES } from "./vehicleOptions.js";
 import { daysInStock, estimatedGross, buildVehicleIssueIndex, vehicleIssues, stockSummary } from "./vehicleStock.js";
+import { BRAND, DEFAULT_LOGO_URL, fetchLogoBase64 } from "./vehicleBrand.js";
 
 const pad = (value) => String(value).padStart(2, "0");
 const normalize = (value) => String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -140,49 +141,12 @@ export const parseVehicleWorkbook = async (file) => {
 /* Branded workbook export                                             */
 /* ------------------------------------------------------------------ */
 
-const BRAND = {
-  charcoal: "FF141414",
-  ink: "FF17130A",
-  gold: "FFE3A008",
-  goldLight: "FFFFC145",
-  goldDeep: "FFB36F00",
-  cream: "FFFFFDF8",
-  warm: "FFF7F1E3",
-  white: "FFFFFFFF",
-  line: "FFE8DEC4",
-  muted: "FF6F6A5C",
-};
-
 const MONEY_FORMAT = '"R" #,##0';
 const DATE_FORMAT = "yyyy-mm-dd";
 
 const solid = (argb) => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
 const thin = (argb = BRAND.line) => ({ style: "thin", color: { argb } });
 const medium = (argb) => ({ style: "medium", color: { argb } });
-
-// Public logo asset (same file the CRM header uses). The URL is derived from
-// the build environment, never hardcoded.
-const env = import.meta.env || {};
-const DEFAULT_LOGO_URL = env.VITE_SUPABASE_URL
-  ? `${String(env.VITE_SUPABASE_URL).replace(/\/+$/, "")}/storage/v1/object/public/app-assets/km-logo-round.png`
-  : "";
-
-const fetchLogoBase64 = async (url) => {
-  if (!url) return null;
-  try {
-    const response = await fetch(url);
-    if (!response.ok) return null;
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    let binary = "";
-    const chunk = 0x8000;
-    for (let index = 0; index < bytes.length; index += chunk) {
-      binary += String.fromCharCode.apply(null, bytes.subarray(index, index + chunk));
-    }
-    return `data:image/png;base64,${btoa(binary)}`;
-  } catch {
-    return null;
-  }
-};
 
 const asDate = (value) => {
   if (!value) return "";
@@ -210,10 +174,17 @@ const buildCover = (workbook, summary, generatedLabel, logo) => {
   // Gold spine down the left edge.
   for (let row = 1; row <= 18; row++) cover.getCell(row, 1).fill = solid(BRAND.gold);
 
+  let logoPlaced = false;
   if (logo) {
-    const imageId = workbook.addImage({ base64: logo, extension: "png" });
-    cover.addImage(imageId, { tl: { col: 1, row: 0 }, ext: { width: 82, height: 82 } });
-  } else {
+    try {
+      const imageId = workbook.addImage({ base64: logo, extension: "png" });
+      cover.addImage(imageId, { tl: { col: 1, row: 0 }, ext: { width: 82, height: 82 } });
+      logoPlaced = true;
+    } catch {
+      logoPlaced = false;
+    }
+  }
+  if (!logoPlaced) {
     cover.getCell("B1").value = "K&M";
     cover.getCell("B1").font = { name: "Calibri", size: 26, bold: true, color: { argb: BRAND.goldDeep } };
     cover.getCell("B1").alignment = { vertical: "middle" };
@@ -492,8 +463,10 @@ export const buildVehicleWorkbook = async (vehicles, { logoUrl = DEFAULT_LOGO_UR
   const generatedLabel = new Date().toISOString().slice(0, 10);
   const logo = await fetchLogoBase64(logoUrl);
 
-  buildCover(workbook, summary, generatedLabel, logo);
+  // The register is the first sheet so the workbook opens on the full stock
+  // list; the overview cover follows as a summary tab.
   buildRegister(workbook, vehicles, summary, generatedLabel);
+  buildCover(workbook, summary, generatedLabel, logo);
 
   return workbook;
 };
