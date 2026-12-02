@@ -13,55 +13,45 @@ export default function ClientLayout({ children }) {
   const section = clientSectionLabel(pathname);
 
   return (
-    <div className="km-client kc-shell">
+    <div className="km-client km-app">
       <ClientSidebar />
 
-      <div className="kc-stage">
-        <header className="kc-top">
-          <div className="kc-top-inner">
-            {/* Phones keep the compact brand bar; desktop shows the section trail */}
-            <Link to="/ClientPortal" className="kc-brand kc-brand-mobile">
-              <span className="kc-brand-logo">
-                <img src={`${PUBLIC_ASSETS}/km-logo-round.png`} alt="Koos & Mike Cars" />
-              </span>
-              <span>
-                <b>Koos &amp; Mike Cars</b>
-                <small>Client Portal</small>
-              </span>
-            </Link>
+      <main className="km-content" data-page-content>
+        <div className="km-topbar">
+          {/* Phones keep the compact brand bar; desktop shows the section trail */}
+          <Link to="/ClientPortal" className="km-topbar-brand" style={{ textDecoration: "none" }}>
+            <span className="km-topbar-logo">
+              <img src={`${PUBLIC_ASSETS}/km-logo-round.png`} alt="Koos & Mike Cars" />
+            </span>
+            <div>
+              <b>Koos &amp; Mike</b>
+              <small>Client Portal</small>
+            </div>
+          </Link>
 
-            <div className="kc-crumb">
+          <div className="km-topbar-actions">
+            <div className="km-pill km-pill-search kc-section-pill">
               <span>Client portal</span>
               <ChevronRight />
               <b>{section}</b>
             </div>
-
-            <div className="kc-actions">
-              <a
-                className="kc-wa"
-                href={WHATSAPP}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Chat to us on WhatsApp"
-              >
-                <MessageCircle />
-                <span>WhatsApp</span>
-              </a>
-              <ThemeToggle />
-            </div>
+            <a
+              className="km-pill"
+              href={WHATSAPP}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Chat to us on WhatsApp"
+              style={{ textDecoration: "none" }}
+            >
+              <MessageCircle style={{ width: 17, height: 17, strokeWidth: 1.7 }} />
+              <span className="km-pill-name">WhatsApp</span>
+            </a>
+            <ThemeToggle />
           </div>
-        </header>
+        </div>
 
-        <main className="kc-main" data-page-content>{children}</main>
-
-        <footer className="kc-foot">
-          <div className="kc-foot-links">
-            <Link to="/ClientPrivacy">Privacy Policy</Link>
-            <Link to="/ClientTerms">Terms of Service</Link>
-          </div>
-          © 2026 Koos &amp; Mike Cars · Quality vehicles, trusted service.
-        </footer>
-      </div>
+        {children}
+      </main>
 
       <ClientMobileNav />
     </div>

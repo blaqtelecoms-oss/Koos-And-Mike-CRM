@@ -1,347 +1,54 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
-
 /* ============================================================
-   Client portal — app shell and pages.
-   Shares the admin design tokens (charcoal + gold) but leans
-   editorial: serif display type, hairline surfaces, restrained
-   gold, and a fixed desktop sidebar.
+   Client portal — page content.
+   The shell (sidebar, top bar, phone nav) reuses the admin
+   portal's km-* components so both portals read as one product.
+   Only the page-level surfaces live here.
    ============================================================ */
 
 .km-client {
-  --kc-surface: rgba(255, 255, 255, .028);
-  --kc-surface-2: rgba(255, 255, 255, .045);
-  --kc-line: rgba(255, 255, 255, .085);
-  --kc-line-strong: rgba(255, 255, 255, .16);
+  --kc-surface: var(--glass);
+  --kc-surface-2: rgba(255, 255, 255, .035);
+  --kc-line: var(--line);
+  --kc-line-strong: var(--glass-border);
   --kc-accent-ink: var(--gold-light);
-  --kc-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-
-  min-height: 100vh;
-  background: var(--app-canvas);
-  color: var(--ink);
-  position: relative;
-  overflow-x: hidden;
 }
 
 [data-theme="light"] .km-client {
-  --kc-surface: rgba(255, 255, 255, .66);
+  --kc-surface: rgba(255, 255, 255, .72);
   --kc-surface-2: #fffdf8;
   --kc-line: rgba(23, 19, 10, .10);
   --kc-line-strong: rgba(23, 19, 10, .18);
-  /* Deep bronze keeps small gold text legible on cream surfaces */
-  --kc-accent-ink: #8a5c00;
+  --kc-accent-ink: var(--gold-deep);
 }
 
-.km-client::before {
-  content: "";
-  position: absolute;
-  top: -260px;
-  right: -200px;
-  width: 620px;
-  height: 620px;
-  background: radial-gradient(circle, rgba(255, 157, 0, .055), transparent 68%);
-  pointer-events: none;
-}
-
-[data-theme="light"] .km-client::before {
-  background: radial-gradient(circle, rgba(240, 164, 0, .09), transparent 68%);
-}
-
-.km-client > * { position: relative; z-index: 1; }
-
-/* ===== Shell ===== */
-.kc-shell {
-  display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
-  align-items: start;
-}
-
-.kc-stage {
-  min-width: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* ===== Desktop sidebar ===== */
-.kc-side {
-  position: sticky;
-  top: 0;
-  align-self: start;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  padding: 24px 16px 18px;
-  background: #0b0b0c;
-  color: #efece4;
-  border-right: 1px solid rgba(255, 255, 255, .07);
-  overflow: hidden;
-}
-
-[data-theme="light"] .kc-side {
-  background: linear-gradient(180deg, #fffdf8, #f6eddc 90%);
-  color: #17130a;
-  border-right: 1px solid rgba(23, 19, 10, .09);
-}
-
-.kc-side::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--gold), rgba(255, 157, 0, 0) 72%);
-  opacity: .8;
-  pointer-events: none;
-}
-
-.kc-side-brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 2px 8px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
-  color: inherit;
-  text-decoration: none;
-}
-
-[data-theme="light"] .kc-side-brand { border-bottom-color: rgba(23, 19, 10, .10); }
-
-.kc-side-logo {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background: rgba(255, 157, 0, .10);
-  border: 1px solid rgba(255, 157, 0, .24);
-}
-
-.kc-side-logo img { width: 31px; height: 31px; object-fit: contain; display: block; }
-
-.kc-side-brand-text { min-width: 0; }
-.kc-side-brand-text b {
-  display: block;
-  font-size: 14px;
-  font-weight: 650;
-  letter-spacing: -.25px;
-  line-height: 1.15;
-}
-.kc-side-brand-text small {
-  display: block;
-  margin-top: 4px;
-  font-size: 8.5px;
-  font-weight: 600;
-  letter-spacing: 2.2px;
-  text-transform: uppercase;
-  color: var(--kc-accent-ink);
-}
-
-.kc-side-nav {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 6px 0 10px;
-  scrollbar-width: none;
-}
-.kc-side-nav::-webkit-scrollbar { display: none; }
-
-.kc-side-label {
-  margin: 16px 10px 7px;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, .32);
-}
-
-[data-theme="light"] .kc-side-label { color: rgba(23, 19, 10, .55); }
-
-.kc-side-link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-bottom: 2px;
-  padding: 9px 10px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #a7a39a;
-  text-decoration: none;
-  transition: background .18s, color .18s;
-}
-
-.kc-side-link svg {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-  stroke-width: 1.7;
-  opacity: .85;
-}
-
-.kc-side-link:hover { background: rgba(255, 255, 255, .055); color: #fff; }
-[data-theme="light"] .kc-side-link { color: #6f6a5c; }
-[data-theme="light"] .kc-side-link:hover { background: rgba(23, 19, 10, .05); color: #17130a; }
-
-.kc-side-link.active {
-  background: rgba(255, 157, 0, .1);
-  box-shadow: inset 2px 0 0 var(--gold);
-  color: var(--kc-accent-ink);
-  font-weight: 600;
-}
-.kc-side-link.active svg { opacity: 1; color: var(--gold-light); stroke-width: 1.9; }
-
-[data-theme="light"] .kc-side-link.active {
-  background: rgba(240, 164, 0, .16);
-}
-[data-theme="light"] .kc-side-link.active svg { color: var(--gold-deep); }
-
-.kc-side-ext { width: 13px !important; height: 13px !important; margin-left: auto; opacity: .4 !important; }
-
-.kc-side-foot { padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .08); }
-[data-theme="light"] .kc-side-foot { border-top-color: rgba(23, 19, 10, .10); }
-
-.kc-side-cta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 11px;
-  border-radius: 11px;
-  background: rgba(18, 140, 74, .12);
-  border: 1px solid rgba(18, 140, 74, .26);
-  color: inherit;
-  text-decoration: none;
-  transition: background .18s;
-}
-.kc-side-cta:hover { background: rgba(18, 140, 74, .2); }
-
-.kc-side-cta-icon {
+/* Sidebar footer: WhatsApp icon in the admin user-card slot */
+.kc-side-icon {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: rgba(18, 140, 74, .2);
-  color: #3ddc8a;
+  background: rgba(255, 157, 0, .14);
+  border: 1px solid rgba(255, 157, 0, .3);
+  color: var(--gold);
 }
-.kc-side-cta-icon svg { width: 16px; height: 16px; stroke-width: 1.8; }
+.kc-side-icon svg { width: 16px; height: 16px; stroke-width: 1.8; }
+[data-theme="light"] .kc-side-icon { color: var(--gold-deep); }
+.km-client .km-user-card small { max-width: none; }
 
-.kc-side-cta b { display: block; font-size: 12px; font-weight: 600; letter-spacing: -.1px; }
-.kc-side-cta small { display: block; margin-top: 2px; font-size: 10px; color: rgba(255, 255, 255, .48); }
-[data-theme="light"] .kc-side-cta small { color: rgba(23, 19, 10, .55); }
-
-.kc-side-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 0 4px;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, .34);
-}
-[data-theme="light"] .kc-side-meta { color: rgba(23, 19, 10, .55); }
-
-.kc-side-meta .km-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  padding: 0;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .06);
-  border: 1px solid rgba(255, 255, 255, .1);
-  color: inherit;
-  box-shadow: none;
-}
-[data-theme="light"] .kc-side-meta .km-pill {
-  background: rgba(23, 19, 10, .05);
-  border-color: rgba(23, 19, 10, .1);
-}
-
-/* ===== Top bar ===== */
-.kc-top {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  border-bottom: 1px solid var(--kc-line);
-  background: rgba(13, 13, 13, .74);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  backdrop-filter: blur(20px) saturate(150%);
-}
-
-[data-theme="light"] .kc-top { background: rgba(255, 253, 248, .82); }
-
-.kc-top-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  height: 62px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 0 36px;
-}
-
-.kc-brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; color: inherit; text-decoration: none; }
-.kc-brand-mobile { display: none; }
-
-.kc-brand-logo {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: rgba(255, 157, 0, .1);
-  border: 1px solid rgba(255, 157, 0, .24);
-}
-
-.kc-brand-logo img { width: 28px; height: 28px; object-fit: contain; display: block; }
-
-.kc-brand b {
-  display: block;
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: -.2px;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.kc-brand small {
-  display: block;
-  margin-top: 2px;
-  font-size: 8px;
-  font-weight: 600;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
-  color: var(--kc-accent-ink);
-  white-space: nowrap;
-}
-
-.kc-crumb {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 12px;
-  color: var(--mut);
-  min-width: 0;
-}
-.kc-crumb span {
+/* Section trail in the top bar, shaped like the admin search pill */
+.kc-section-pill { gap: 9px; }
+.kc-section-pill span {
   font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 1.8px;
+  letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: var(--mut);
-  opacity: .8;
+  opacity: .85;
 }
-.kc-crumb svg { width: 13px; height: 13px; opacity: .4; }
-.kc-crumb b {
-  font-size: 13px;
+.kc-section-pill svg { width: 13px; height: 13px; opacity: .45; flex-shrink: 0; }
+.kc-section-pill b {
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--ink);
   letter-spacing: -.1px;
@@ -349,72 +56,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-/* Actions */
-.kc-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: auto; }
-
-.kc-wa {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 9px;
-  background: #128c4a;
-  color: #fff;
-  font: 600 11.5px 'Inter', system-ui, sans-serif;
-  letter-spacing: .2px;
-  text-decoration: none;
-  box-shadow: 0 4px 14px rgba(18, 140, 74, .2);
-  transition: .2s;
-}
-
-.kc-wa:hover { background: #0f7a40; }
-.kc-wa svg { width: 15px; height: 15px; }
-
-.kc-actions .km-pill {
-  height: 36px;
-  min-width: 36px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  background: transparent;
-  border: 1px solid var(--kc-line-strong);
-  box-shadow: none;
-  color: var(--ink);
-}
-
-/* ===== Main ===== */
-.kc-main {
-  flex: 1;
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 32px 36px 56px;
-}
-
-/* ===== Footer ===== */
-.kc-foot {
-  max-width: 1180px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 22px 36px 30px;
-  border-top: 1px solid var(--kc-line);
-  font-size: 10.5px;
-  letter-spacing: .2px;
-  color: var(--mut);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.kc-foot-links { display: flex; gap: 16px; }
-.kc-foot a { color: var(--mut); text-decoration: none; }
-.kc-foot a:hover { color: var(--gold); }
 
 /* ===== Page hero ===== */
 .kc-hero {
@@ -448,15 +89,14 @@
 
 .kc-hero h1 {
   margin: 14px 0 0;
-  font-family: var(--kc-serif);
-  font-weight: 400;
-  font-size: clamp(38px, 4.4vw, 56px);
-  line-height: 1;
-  letter-spacing: -.4px;
+  font-weight: 700;
+  font-size: clamp(26px, 3.4vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -.8px;
   color: var(--ink);
 }
 
-.kc-hero h1 em { font-style: italic; color: var(--gold); }
+.kc-hero h1 em { font-style: normal; color: var(--gold); }
 .kc-hero p { margin: 15px 0 0; max-width: 54ch; font-size: 14px; line-height: 1.7; color: var(--mut); }
 .kc-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
@@ -767,10 +407,9 @@
 .kc-trust-score { text-align: center; }
 .kc-trust-score b {
   display: block;
-  font-family: var(--kc-serif);
-  font-size: 42px;
-  font-weight: 400;
-  letter-spacing: -1px;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -1.4px;
   color: var(--ink);
   line-height: 1;
 }
@@ -832,8 +471,8 @@
   transition: .18s;
 }
 .kc-person-actions a:hover { border-color: var(--gold); color: var(--gold); }
-.kc-person-actions a.wa { color: #2fae6c; border-color: rgba(18, 140, 74, .3); }
-[data-theme="light"] .kc-person-actions a.wa { color: #128c4a; }
+.kc-person-actions a.wa { color: var(--gold); border-color: rgba(255, 157, 0, .28); }
+[data-theme="light"] .kc-person-actions a.wa { color: var(--gold-deep); }
 .kc-person-actions svg { width: 13px; height: 13px; }
 
 /* ===== Filter bar ===== */
@@ -872,40 +511,7 @@
   white-space: nowrap;
 }
 
-/* Chips — inverted ink for the active state */
-.km-client .km-chip {
-  border-radius: 8px;
-  padding: 7px 12px;
-  font-size: 11.5px;
-  font-weight: 500;
-  background: transparent;
-  border: 1px solid var(--kc-line-strong);
-  color: var(--mut);
-}
-.km-client .km-chip:hover { border-color: var(--ink); color: var(--ink); background: transparent; }
-.km-client .km-chip.active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-  font-weight: 600;
-}
-
-/* ===== Buttons inside the client shell ===== */
-.km-client .km-btn-primary {
-  border-radius: 9px;
-  padding: 11px 20px;
-  background: linear-gradient(135deg, #ffb020, var(--gold-deep));
-  box-shadow: 0 6px 18px rgba(255, 157, 0, .22);
-}
-.km-client .km-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(255, 157, 0, .3); }
-
-.km-client .km-btn-secondary {
-  border-radius: 9px;
-  padding: 10px 18px;
-  background: transparent;
-  border: 1px solid var(--kc-line-strong);
-}
-.km-client .km-btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+/* Chips and buttons inherit the admin portal's gold treatments */
 
 /* ===== Vehicle detail ===== */
 .kc-detail {
@@ -954,10 +560,9 @@
 .kc-panel + .kc-panel { margin-top: 14px; }
 
 .kc-price {
-  font-family: var(--kc-serif);
-  font-size: 36px;
-  font-weight: 400;
-  letter-spacing: -.6px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -.8px;
   color: var(--ink);
   line-height: 1;
 }
@@ -993,7 +598,24 @@
 .kc-cta-stack { display: flex; flex-direction: column; gap: 8px; }
 .kc-cta-stack .km-btn-primary,
 .kc-cta-stack .km-btn-secondary,
-.kc-cta-stack .kc-wa { width: 100%; height: 44px; justify-content: center; border-radius: 9px; }
+.kc-cta-stack .kc-wa { width: 100%; height: 44px; justify-content: center; }
+
+/* WhatsApp action — neutral glass, same family as the admin secondary button */
+.kc-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: var(--ink);
+  font: 600 13px 'Inter', system-ui, sans-serif;
+  text-decoration: none;
+  transition: .2s;
+}
+.kc-wa:hover { border-color: var(--gold); color: var(--gold-light); }
+.kc-wa svg { width: 15px; height: 15px; }
 
 .kc-note { margin: 12px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--mut); text-align: center; }
 
@@ -1038,35 +660,12 @@
 }
 
 .kc-success-orb svg { width: 28px; height: 28px; }
-.kc-success h2 { margin: 0 0 8px; font-family: var(--kc-serif); font-weight: 400; font-size: 28px; letter-spacing: -.3px; color: var(--ink); }
+.kc-success h2 { margin: 0 0 8px; font-weight: 700; font-size: 26px; letter-spacing: -.6px; color: var(--ink); }
 .kc-success p { margin: 0 0 8px; font-size: 13px; line-height: 1.65; color: var(--mut); }
 .kc-success p b { color: var(--ink); }
 .kc-success .km-btn-primary { margin-top: 14px; }
 
-/* ===== Inputs inside the client shell ===== */
-.km-client input,
-.km-client textarea,
-.km-client select {
-  background: var(--kc-surface-2);
-  border-color: var(--kc-line-strong);
-  border-radius: 9px;
-  color: var(--ink);
-}
-
-.km-client input::placeholder,
-.km-client textarea::placeholder { color: var(--mut); opacity: .8; }
-
-.km-client input:focus,
-.km-client textarea:focus,
-.km-client select:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(255, 157, 0, .13);
-  outline: none;
-}
-
-[data-theme="light"] .km-client input,
-[data-theme="light"] .km-client textarea,
-[data-theme="light"] .km-client select { background: #fffdf8; }
+/* Form fields inherit the admin portal's .km-app input styling */
 
 /* ===== Home layout blocks ===== */
 .kc-home-grid {
@@ -1108,43 +707,13 @@
 .kc-join-text b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); }
 .kc-join-text small { display: block; margin-top: 2px; font-size: 10.5px; color: var(--mut); }
 
-/* ===== Responsive — phone mirrors the admin mobile shell ===== */
-@media (max-width: 1180px) {
-  .kc-shell { grid-template-columns: 232px minmax(0, 1fr); }
-  .kc-main { padding: 28px 28px 48px; }
-  .kc-top-inner { padding: 0 28px; }
-  .kc-foot { padding: 20px 28px 26px; }
-}
-
+/* ===== Responsive — page content only; the shell is the admin's ===== */
 @media (max-width: 900px) {
-  .kc-shell { grid-template-columns: minmax(0, 1fr); }
-  .kc-side { display: none; }
-  .kc-stage { min-height: 0; }
-
-  .kc-top { border-bottom: 1px solid var(--kc-line); }
-  .kc-top-inner {
-    max-width: none;
-    height: auto;
-    gap: 10px;
-    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-    border: 0;
-  }
-
-  .kc-brand-mobile { display: flex; }
-  .kc-brand-logo { width: 38px; height: 38px; border-radius: 12px; }
-  .kc-brand-logo img { width: 28px; height: 28px; }
-  .kc-brand b { font-size: 13px; }
-  .kc-crumb { display: none; }
-  .kc-actions { margin-left: auto; }
-  .kc-wa { width: 36px; height: 36px; padding: 0; border-radius: 9px; }
-  .kc-wa span { display: none; }
-  .kc-actions .km-pill { height: 36px; min-width: 36px; }
-
-  .kc-main { padding: 18px 16px calc(126px + env(safe-area-inset-bottom)); }
+  .kc-section-pill { display: none; }
 
   .kc-hero { margin: 2px 0 18px; align-items: flex-start; gap: 16px; }
   .kc-hero-split { grid-template-columns: 1fr; gap: 20px; align-items: stretch; margin-bottom: 22px; }
-  .kc-hero h1 { font-size: clamp(34px, 9vw, 40px); }
+  .kc-hero h1 { font-size: 30px; }
   .kc-hero p { font-size: 13px; margin-top: 12px; }
   .kc-hero-actions { width: 100%; }
   .kc-hero-actions > * { flex: 1; justify-content: center; }
@@ -1161,17 +730,9 @@
   .kc-cars { grid-template-columns: 1fr; }
   .kc-detail { grid-template-columns: 1fr; }
   .kc-trust { grid-template-columns: 1fr; gap: 16px; }
-  .kc-trust-score b { font-size: 38px; }
+  .kc-trust-score b { font-size: 36px; }
   .kc-team { grid-template-columns: 1fr 1fr; }
   .kc-grid-2 { grid-template-columns: 1fr; }
-
-  .kc-foot {
-    padding: 18px 16px calc(112px + env(safe-area-inset-bottom));
-    flex-direction: column;
-    gap: 8px;
-    text-align: center;
-  }
-
   .kc-home-grid { grid-template-columns: 1fr; margin-top: 18px; }
   .kc-join { flex-direction: column; align-items: stretch; }
   .kc-join .km-btn-primary { justify-content: center; }
