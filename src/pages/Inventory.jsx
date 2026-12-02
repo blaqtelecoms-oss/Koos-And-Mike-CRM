@@ -3,12 +3,16 @@ import { Link } from "react-router-dom";
 import { api } from "@/api/supabaseClient";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Car, ChevronRight, Plus } from "lucide-react";
+import { Search, Car, ChevronRight, Plus, Download, Upload, AlertTriangle } from "lucide-react";
 import GlassCard from "@/components/premium/GlassCard";
 import EmptyState from "@/components/premium/EmptyState";
 import VehicleImage from "@/components/VehicleImage";
 import VehicleFormDialog from "@/components/vehicles/VehicleFormDialog";
+import VehicleImportDialog from "@/components/vehicles/VehicleImportDialog";
+import StockSummary from "@/components/vehicles/StockSummary";
 import { STANDS, STATUSES, formatVehiclePrice } from "@/lib/vehicleOptions";
+import { stockSummary } from "@/lib/vehicleStock";
+import { downloadVehicleWorkbook } from "@/lib/vehicleWorkbook";
 
 export default function Inventory() {
   const [vehicles, setVehicles] = useState([]);
@@ -17,9 +21,11 @@ export default function Inventory() {
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterStand, setFilterStand] = useState("all");
   const [showForm, setShowForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
+  const [onlyIssues, setOnlyIssues] = useState(false);
 
   const loadVehicles = async () => {
-    const data = await api.entities.Vehicle.list("-created_date", 500);
+    const data = await api.entities.Vehicle.listAll("-created_date");
     setVehicles(data);
   };
 
@@ -27,11 +33,14 @@ export default function Inventory() {
     loadVehicles().finally(() => setLoading(false));
   }, []);
 
+  const summary = stockSummary(vehicles);
+
   const filteredVehicles = vehicles.filter(v => {
     const ms = v.title?.toLowerCase().includes(search.toLowerCase()) || v.make?.toLowerCase().includes(search.toLowerCase()) || v.model?.toLowerCase().includes(search.toLowerCase());
     const mst = filterStatus === "all" || v.status === filterStatus;
     const msp = filterStand === "all" || v.stand === filterStand;
-    return ms && mst && msp;
+    const msi = !onlyIssues || (summary.issuesById.get(v.id) || []).length > 0;
+    return ms && mst && msp && msi;
   });
 
   if (loading) return <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 400 }}><div className="w-8 h-8 border-2 border-amber-500/30 border-t-amber-400 rounded-full animate-spin" /></div>;
@@ -43,16 +52,27 @@ export default function Inventory() {
           <h1 className="km-h1">Inventory</h1>
           <div className="km-sub">{vehicles.length} vehicles · {vehicles.filter(v => v.status === "Available").length} available</div>
         </div>
-        <button className="km-btn-primary" onClick={() => setShowForm(true)}>
-          <Plus style={{ width: 16, height: 16 }} /> Add Vehicle
-        </button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button className="km-btn-secondary" onClick={() => downloadVehicleWorkbook(vehicles)}>
+            <Download style={{ width: 16, height: 16 }} /> Export
+          </button>
+          <button className="km-btn-secondary" onClick={() => setShowImport(true)}>
+            <Upload style={{ width: 16, height: 16 }} /> Import
+          </button>
+          <button className="km-btn-primary" onClick={() => setShowForm(true)}>
+            <Plus style={{ width: 16, height: 16 }} /> Add Vehicle
+          </button>
+        </div>
       </div>
+
+      <StockSummary summary={summary} />
 
       {/* Filters */}
       <GlassCard style={{ marginBottom: 14 }}>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <span className={`km-chip ${filterStatus === "all" ? "active" : ""}`} onClick={() => setFilterStatus("all")}>All · {vehicles.length}</span>
           {STATUSES.map(s => <span key={s} className={`km-chip ${filterStatus === s ? "active" : ""}`} onClick={() => setFilterStatus(s)}>{s}</span>)}
+          <span className={`km-chip ${onlyIssues ? "active" : ""}`} onClick={() => setOnlyIssues((value) => !value)}>Needs attention · {summary.attention}</span>
           <div style={{ position: "relative", flex: 1, minWidth: 180, marginLeft: "auto" }}>
             <Search style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", width: 16, height: 16, color: "var(--mut)" }} />
             <Input placeholder="Search by make, model, or title…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ paddingLeft: 36, background: "var(--glass)", border: "1px solid var(--glass-border)", borderRadius: 30, height: 40 }} />
@@ -66,7 +86,9 @@ export default function Inventory() {
 
       {/* Inventory grid — cards open the internal detail page, never the website */}
       <div className="km-vehicle-grid">
-        {filteredVehicles.map(vehicle => (
+        {filteredVehicles.map(vehicle => {
+          const issues = summary.issuesById.get(vehicle.id) || [];
+          return (
           <Link
             key={vehicle.id}
             to={`/Inventory/${vehicle.id}`}
@@ -96,6 +118,30 @@ export default function Inventory() {
                     textShadow: "0 1px 2px rgba(0,0,0,.35)",
                   }}>{vehicle.status}</span>
                 </div>
+                {issues.length > 0 && (
+                  <div
+                    title={issues.join(" · ")}
+                    style={{
+                      position: "absolute",
+                      top: 8,
+                      right: 8,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 4,
+                      padding: "4px 8px",
+                      borderRadius: 999,
+                      color: "var(--gold-light)",
+                      background: "rgba(15,15,15,.55)",
+                      border: "1px solid rgba(255,157,0,.35)",
+                      backdropFilter: "blur(6px)",
+                      WebkitBackdropFilter: "blur(6px)",
+                      fontSize: 10,
+                      fontWeight: 600,
+                    }}
+                  >
+                    <AlertTriangle style={{ width: 12, height: 12 }} /> Check
+                  </div>
+                )}
               </div>
               <div style={{ paddingTop: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
@@ -106,8 +152,7 @@ export default function Inventory() {
                   <ChevronRight style={{ width: 18, height: 18, color: "var(--mut)", flexShrink: 0 }} />
                 </div>
                 <div style={{ fontSize: 12, color: "var(--mut)", marginTop: 8, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {vehicle.stand && <span>Stand: {vehicle.stand}</span>}
-                  {vehicle.mileage && <span> · {vehicle.mileage.toLocaleString()} km</span>}
+                  {[vehicle.stock_no && `Stock: ${vehicle.stock_no}`, vehicle.stand && `Stand: ${vehicle.stand}`, vehicle.mileage && `${vehicle.mileage.toLocaleString()} km`].filter(Boolean).join(" · ")}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: 8, rowGap: 2, marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--line)" }}>
                   <span style={{ width: 8, height: 8, borderRadius: "50%", background: vehicle.uploaded_to_website ? "var(--gold)" : "var(--mut)", opacity: vehicle.uploaded_to_website ? 1 : 0.3 }} />
@@ -117,7 +162,8 @@ export default function Inventory() {
               </div>
             </GlassCard>
           </Link>
-        ))}
+          );
+        })}
       </div>
 
       {filteredVehicles.length === 0 && (
@@ -128,6 +174,12 @@ export default function Inventory() {
         open={showForm}
         onOpenChange={setShowForm}
         onSaved={loadVehicles}
+      />
+
+      <VehicleImportDialog
+        open={showImport}
+        onOpenChange={setShowImport}
+        onImported={loadVehicles}
       />
     </div>
   );

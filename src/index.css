@@ -362,6 +362,24 @@ body:has(.km-app) {
 }
 .km-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(255,157,0,.4); }
 
+/* ===== Secondary button ===== */
+.km-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font: 600 13px 'Inter';
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--glass);
+  transition: .2s;
+  text-decoration: none;
+}
+.km-btn-secondary:hover { border-color: var(--gold); color: var(--gold-light); }
+.km-btn-secondary:disabled { opacity: .5; cursor: default; }
+
 /* ===== Secondary chip button ===== */
 .km-chip {
   font-size: 12px;

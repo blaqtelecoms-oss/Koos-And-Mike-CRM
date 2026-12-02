@@ -11,25 +11,10 @@ import { ArrowLeft, Car, Pencil, Upload, X } from "lucide-react";
 import GlassCard from "@/components/premium/GlassCard";
 import StatusPill from "@/components/premium/StatusPill";
 import VehicleImage from "@/components/VehicleImage";
+import VehicleStockFields from "@/components/vehicles/VehicleStockFields";
 import { STANDS, STATUSES, formatVehiclePrice } from "@/lib/vehicleOptions";
-
-const emptyForm = { title: "", barcode: "", make: "", model: "", year: "", mileage: "", price: "", stand: "Stand 1", description: "", status: "Available", uploaded_to_website: false, finance_available: true, images: [] };
-
-const toForm = (vehicle) => ({
-  title: vehicle.title || "",
-  barcode: vehicle.barcode || "",
-  make: vehicle.make || "",
-  model: vehicle.model || "",
-  year: vehicle.year?.toString() || "",
-  mileage: vehicle.mileage?.toString() || "",
-  price: vehicle.price?.toString() || "",
-  stand: vehicle.stand || "Stand 1",
-  description: vehicle.description || "",
-  status: vehicle.status || "Available",
-  uploaded_to_website: vehicle.uploaded_to_website || false,
-  finance_available: vehicle.finance_available !== false,
-  images: vehicle.images || [],
-});
+import { emptyVehicleForm, toVehicleForm, toVehiclePayload } from "@/lib/vehicleForm";
+import { daysInStock, estimatedGross, formatRand } from "@/lib/vehicleStock";
 
 const DetailRow = ({ label, value }) => (
   <div style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
@@ -44,14 +29,14 @@ export default function InventoryVehicle() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState(emptyVehicleForm);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
 
   useEffect(() => {
     api.entities.Vehicle.get(id)
-      .then((data) => { setVehicle(data); setForm(toForm(data)); })
+      .then((data) => { setVehicle(data); setForm(toVehicleForm(data)); })
       .catch(() => setError("This vehicle could not be found."))
       .finally(() => setLoading(false));
   }, [id]);
@@ -78,10 +63,10 @@ export default function InventoryVehicle() {
     e.preventDefault();
     setSaving(true);
     try {
-      const payload = { ...form, barcode: form.barcode.trim() || null, year: form.year ? Number(form.year) : null, mileage: form.mileage ? Number(form.mileage) : null, price: form.price ? Number(form.price) : null };
+      const payload = toVehiclePayload(form);
       const updated = await api.entities.Vehicle.update(id, payload);
       setVehicle(updated);
-      setForm(toForm(updated));
+      setForm(toVehicleForm(updated));
       setActiveImage(0);
       setEditing(false);
     } finally {
@@ -119,11 +104,12 @@ export default function InventoryVehicle() {
           <div className="km-sub" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <StatusPill status={vehicle.status} />
             <span style={{ color: "var(--gold-deep)", fontWeight: 700, fontSize: 16 }}>{formatVehiclePrice(vehicle.price)}</span>
+            {vehicle.stock_no && <span>· Stock {vehicle.stock_no}</span>}
             {vehicle.stand && <span>· {vehicle.stand}</span>}
           </div>
         </div>
         {!editing && (
-          <button className="km-btn-primary" onClick={() => { setForm(toForm(vehicle)); setEditing(true); }}>
+          <button className="km-btn-primary" onClick={() => { setForm(toVehicleForm(vehicle)); setEditing(true); }}>
             <Pencil style={{ width: 16, height: 16 }} /> Edit Vehicle
           </button>
         )}
@@ -188,11 +174,12 @@ export default function InventoryVehicle() {
                 <div><Label>Stand</Label><Select value={form.stand} onValueChange={(v) => setForm({ ...form, stand: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{STANDS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
                 <div><Label>Status</Label><Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
               </div>
+              <VehicleStockFields form={form} setForm={setForm} />
               <div className="flex items-center gap-2"><Switch checked={form.uploaded_to_website} onCheckedChange={(v) => setForm({ ...form, uploaded_to_website: v })} /><Label>Uploaded to Website</Label></div>
               <div className="flex items-center gap-2"><Switch checked={form.finance_available} onCheckedChange={(v) => setForm({ ...form, finance_available: v })} /><Label>Finance Available</Label></div>
               <div><Label>Description</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={4} /></div>
               <div className="flex gap-3 pt-2">
-                <Button type="button" variant="outline" className="flex-1" onClick={() => { setForm(toForm(vehicle)); setEditing(false); }}>Cancel</Button>
+                <Button type="button" variant="outline" className="flex-1" onClick={() => { setForm(toVehicleForm(vehicle)); setEditing(false); }}>Cancel</Button>
                 <Button type="submit" disabled={saving} className="flex-1 bg-amber-600 hover:bg-amber-700 text-black font-semibold">{saving ? "Saving…" : "Save Changes"}</Button>
               </div>
             </form>
@@ -211,6 +198,27 @@ export default function InventoryVehicle() {
           </GlassCard>
         )}
       </div>
+
+      {!editing && (
+        <GlassCard style={{ marginTop: 14 }}>
+          <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".6px", color: "var(--mut)", marginBottom: 8 }}>Stock record</div>
+          <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+            <DetailRow label="Stock No." value={vehicle.stock_no} />
+            <DetailRow label="Date in stock" value={vehicle.date_in_stock} />
+            <DetailRow label="Days in stock" value={daysInStock(vehicle) != null ? `${daysInStock(vehicle)} days` : ""} />
+            <DetailRow label="Cost price" value={vehicle.cost_price != null ? formatRand(vehicle.cost_price) : ""} />
+            <DetailRow label="Est. gross" value={estimatedGross(vehicle) != null ? formatRand(estimatedGross(vehicle)) : ""} />
+            <DetailRow label="Colour" value={vehicle.colour} />
+            <DetailRow label="Transmission" value={vehicle.transmission} />
+            <DetailRow label="Fuel" value={vehicle.fuel} />
+            <DetailRow label="Registration" value={vehicle.registration} />
+            <DetailRow label="VIN" value={vehicle.vin} />
+            <DetailRow label="Date sold" value={vehicle.date_sold} />
+            <DetailRow label="Sold price" value={vehicle.sold_price != null ? formatRand(vehicle.sold_price) : ""} />
+            <DetailRow label="Notes / location" value={vehicle.notes} />
+          </div>
+        </GlassCard>
+      )}
 
       {!editing && vehicle.description && (
         <GlassCard style={{ marginTop: 14 }}>

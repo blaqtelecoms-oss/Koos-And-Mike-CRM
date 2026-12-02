@@ -9,31 +9,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Switch } from "@/components/ui/switch";
 import { Upload } from "lucide-react";
 import { STANDS, STATUSES } from "@/lib/vehicleOptions";
-
-const emptyForm = { title: "", make: "", model: "", year: "", mileage: "", price: "", stand: "Stand 1", description: "", status: "Available", uploaded_to_website: false, finance_available: true, images: [] };
-
-const toForm = (vehicle) => ({
-  title: vehicle.title || "",
-  make: vehicle.make || "",
-  model: vehicle.model || "",
-  year: vehicle.year?.toString() || "",
-  mileage: vehicle.mileage?.toString() || "",
-  price: vehicle.price?.toString() || "",
-  stand: vehicle.stand || "Stand 1",
-  description: vehicle.description || "",
-  status: vehicle.status || "Available",
-  uploaded_to_website: vehicle.uploaded_to_website || false,
-  finance_available: vehicle.finance_available !== false,
-  images: vehicle.images || [],
-});
+import { emptyVehicleForm, toVehicleForm, toVehiclePayload } from "@/lib/vehicleForm";
+import VehicleStockFields from "@/components/vehicles/VehicleStockFields";
 
 export default function VehicleFormDialog({ open, onOpenChange, vehicle = null, onSaved }) {
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState(emptyVehicleForm);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (open) setForm(vehicle ? toForm(vehicle) : emptyForm);
+    if (open) setForm(vehicle ? toVehicleForm(vehicle) : emptyVehicleForm);
   }, [open, vehicle]);
 
   const handleImageUpload = async (e) => {
@@ -58,7 +43,7 @@ export default function VehicleFormDialog({ open, onOpenChange, vehicle = null, 
     e.preventDefault();
     setSaving(true);
     try {
-      const payload = { ...form, year: form.year ? Number(form.year) : null, mileage: form.mileage ? Number(form.mileage) : null, price: form.price ? Number(form.price) : null };
+      const payload = toVehiclePayload(form);
       if (vehicle) await api.entities.Vehicle.update(vehicle.id, payload);
       else await api.entities.Vehicle.create(payload);
       onOpenChange(false);
@@ -101,6 +86,7 @@ export default function VehicleFormDialog({ open, onOpenChange, vehicle = null, 
             <div className="flex items-center gap-2"><Switch checked={form.finance_available} onCheckedChange={(v) => setForm({ ...form, finance_available: v })} /><Label>Finance Available</Label></div>
             <div className="col-span-2"><Label>Description</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Write a unique description for this vehicle..." rows={4} /></div>
           </div>
+          <VehicleStockFields form={form} setForm={setForm} />
           <div className="flex gap-3 pt-4">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="flex-1">Cancel</Button>
             <Button type="submit" disabled={saving} className="flex-1 bg-amber-600 hover:bg-amber-700 text-black font-semibold">{vehicle ? "Save Changes" : "Add Vehicle"}</Button>
