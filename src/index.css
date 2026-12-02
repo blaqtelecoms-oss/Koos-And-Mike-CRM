@@ -1735,7 +1735,12 @@ button, a, [role="button"] {
 /* 1. Ultra-clear panes: specular rim, layered thickness, no frost */
 .km-card,
 .km-card-tight,
-.km-app .bg-card {
+.km-app .bg-card,
+.kc-panel,
+.kc-tiles,
+.kc-success,
+.kc-car,
+.kc-gallery {
   background: var(--lg-surface);
   border: 1px solid var(--lg-rim);
   border-top-color: var(--lg-rim-bright);
@@ -1748,7 +1753,12 @@ button, a, [role="button"] {
 }
 [data-theme="light"] .km-card,
 [data-theme="light"] .km-card-tight,
-[data-theme="light"] .km-app .bg-card {
+[data-theme="light"] .km-app .bg-card,
+[data-theme="light"] .kc-panel,
+[data-theme="light"] .kc-tiles,
+[data-theme="light"] .kc-success,
+[data-theme="light"] .kc-car,
+[data-theme="light"] .kc-gallery {
   background: var(--lg-surface);
   border-left-color: var(--lg-rim-bright);
   box-shadow: var(--lg-shadow), var(--lg-depth);
@@ -1759,17 +1769,32 @@ button, a, [role="button"] {
 /* the rim itself carries the specular read now — the old edge band retires */
 .km-card::after,
 .km-card-tight::after,
-.km-app .bg-card::after { display: none; }
+.km-app .bg-card::after,
+.kc-panel::after,
+.kc-tiles::after,
+.kc-success::after,
+.kc-car::after,
+.kc-gallery::after { display: none; }
 .km-card::before,
 .km-card-tight::before,
-.km-app .bg-card::before {
+.km-app .bg-card::before,
+.kc-panel::before,
+.kc-tiles::before,
+.kc-success::before,
+.kc-car::before,
+.kc-gallery::before {
   background:
     linear-gradient(150deg, rgba(255,255,255,.05) 0 4%, rgba(255,255,255,0) 22%),
     radial-gradient(120% 62% at 50% -12%, rgba(255,255,255,.04), rgba(255,255,255,0) 60%);
 }
 [data-theme="light"] .km-card::before,
 [data-theme="light"] .km-card-tight::before,
-[data-theme="light"] .km-app .bg-card::before {
+[data-theme="light"] .km-app .bg-card::before,
+[data-theme="light"] .kc-panel::before,
+[data-theme="light"] .kc-tiles::before,
+[data-theme="light"] .kc-success::before,
+[data-theme="light"] .kc-car::before,
+[data-theme="light"] .kc-gallery::before {
   background:
     linear-gradient(160deg, rgba(255,255,255,.30) 0 4%, rgba(255,255,255,0) 22%),
     radial-gradient(120% 62% at 50% -12%, rgba(255,255,255,.16), rgba(255,255,255,0) 60%);
