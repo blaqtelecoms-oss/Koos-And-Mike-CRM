@@ -30,7 +30,7 @@ const RATING_BARS = [
 ];
 
 const TILES = [
-  { label: "Browse inventory", hint: "Live stock on the floor", icon: Car, to: "/ClientInventory" },
+  { label: "Browse vehicles", hint: "Live stock on the floor", icon: Car, to: "/ClientInventory" },
   { label: "Register interest", hint: "We'll match you", icon: UserPlus, to: "/ClientRegister" },
   { label: "Trade in your car", hint: "Get a fair offer", icon: RefreshCw, to: "/ClientTradeIn" },
   { label: "Request a car", hint: "Can't find it? Ask us", icon: Search, to: "/ClientCarRequest" },

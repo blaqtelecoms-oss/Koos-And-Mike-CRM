@@ -37,7 +37,7 @@ export default function ClientLogin() {
           </h1>
 
           <p style={{ margin: "0 0 22px", fontSize: 13, lineHeight: 1.65, color: "var(--mut)" }}>
-            Sign in or create a free account to browse our inventory, register your interest,
+            Sign in or create a free account to browse our vehicles, register your interest,
             submit a trade-in, or request a specific vehicle.
           </p>
 
@@ -53,7 +53,7 @@ export default function ClientLogin() {
 
         <div className="kc-tiles" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))", marginTop: 12 }}>
           {[
-            { icon: Car, label: "Browse inventory" },
+            { icon: Car, label: "Browse vehicles" },
             { icon: MessageCircle, label: "Trade-in" },
             { icon: Star, label: "Request a car" },
           ].map(({ icon: Icon, label }) => (

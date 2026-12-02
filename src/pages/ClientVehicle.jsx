@@ -37,7 +37,7 @@ export default function ClientVehicle() {
       <ClientLayout>
         <div style={{ marginBottom: 14 }}>
           <Link to="/ClientInventory" className="km-chip" style={{ textDecoration: "none" }}>
-            <ArrowLeft style={{ width: 15, height: 15 }} /> Back to inventory
+            <ArrowLeft style={{ width: 15, height: 15 }} /> Back to vehicles
           </Link>
         </div>
         <div className="km-card km-empty">
@@ -72,7 +72,7 @@ export default function ClientVehicle() {
     <ClientLayout>
       <div style={{ marginBottom: 14 }}>
         <Link to="/ClientInventory" className="km-chip" style={{ textDecoration: "none" }}>
-          <ArrowLeft style={{ width: 15, height: 15 }} /> Back to inventory
+          <ArrowLeft style={{ width: 15, height: 15 }} /> Back to vehicles
         </Link>
       </div>
 

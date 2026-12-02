@@ -78,6 +78,26 @@
 
 .kc-eyebrow svg { width: 13px; height: 13px; }
 
+/* Page hero — inventory and vehicle-detail headers */
+.kc-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 4px 0 26px;
+}
+.kc-hero h1 {
+  margin: 14px 0 0;
+  font-weight: 700;
+  font-size: clamp(26px, 3.4vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -.8px;
+  color: var(--ink);
+}
+.kc-hero h1 em { font-style: normal; color: var(--gold); }
+.kc-hero p { margin: 15px 0 0; max-width: 54ch; font-size: 14px; line-height: 1.7; color: var(--mut); }
+
 .kc-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 .kc-hero-meta {
@@ -1014,6 +1034,10 @@
 /* ===== Responsive — page content only; the shell is the admin's ===== */
 @media (max-width: 900px) {
   .kc-section-pill { display: none; }
+
+  .kc-hero { margin: 2px 0 18px; align-items: flex-start; gap: 16px; }
+  .kc-hero h1 { font-size: 30px; }
+  .kc-hero p { font-size: 13px; margin-top: 12px; }
 
   .kc-stage { border-radius: 18px; margin-bottom: 20px; }
   .kc-stage-body { grid-template-columns: 1fr; gap: 22px; padding: 24px 18px 18px; }

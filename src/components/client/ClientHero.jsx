@@ -18,7 +18,7 @@ const CAR_COPY = [
     tag: "Featured stock",
     title: <>Find your next car,<br /><em>right here.</em></>,
     body: "Browse live stock, register your interest, trade in your car or ask us to source one — everything happens inside the app.",
-    cta: { label: "Browse inventory", to: "/ClientInventory" },
+    cta: { label: "Browse vehicles", to: "/ClientInventory" },
   },
   {
     kicker: "Just landed",
@@ -26,7 +26,7 @@ const CAR_COPY = [
     tag: "Just landed",
     title: <>New arrivals,<br /><em>before anyone else.</em></>,
     body: "Every car is checked, photographed and priced the moment it reaches the floor — then it lands here first.",
-    cta: { label: "Browse inventory", to: "/ClientInventory" },
+    cta: { label: "Browse vehicles", to: "/ClientInventory" },
   },
   {
     kicker: "Finance in-house",

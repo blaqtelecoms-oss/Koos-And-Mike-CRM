@@ -33,7 +33,7 @@ export default function ClientInventory() {
       <section className="kc-hero">
         <div>
           <div className="kc-eyebrow"><Car /> Live stock</div>
-          <h1>Inventory</h1>
+          <h1>Vehicles</h1>
           <p>Every vehicle below is on our floor right now. Tap a car to see the full details and enquire.</p>
         </div>
         <div className="kc-hero-actions">
@@ -50,7 +50,7 @@ export default function ClientInventory() {
             placeholder="Search make, model or stock number…"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            aria-label="Search inventory"
+            aria-label="Search vehicles"
           />
         </div>
 
