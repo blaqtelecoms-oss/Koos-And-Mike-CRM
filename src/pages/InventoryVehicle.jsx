@@ -9,8 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ArrowLeft, Car, Pencil, Upload, X } from "lucide-react";
 import GlassCard from "@/components/premium/GlassCard";
-import StatusPill from "@/components/premium/StatusPill";
 import VehicleImage from "@/components/VehicleImage";
+import VehicleStatusPill from "@/components/vehicles/VehicleStatusPill";
 import VehicleStockFields from "@/components/vehicles/VehicleStockFields";
 import { STANDS, STATUSES, formatVehiclePrice } from "@/lib/vehicleOptions";
 import { emptyVehicleForm, toVehicleForm, toVehiclePayload } from "@/lib/vehicleForm";
@@ -102,7 +102,7 @@ export default function InventoryVehicle() {
         <div style={{ minWidth: 0 }}>
           <h1 className="km-h1" style={{ fontSize: "clamp(22px, 3vw, 30px)" }}>{vehicle.title || `${vehicle.year || ""} ${vehicle.make || ""} ${vehicle.model || ""}`.trim()}</h1>
           <div className="km-sub" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <StatusPill status={vehicle.status} />
+            <VehicleStatusPill status={vehicle.status} />
             <span style={{ color: "var(--gold-deep)", fontWeight: 700, fontSize: 16 }}>{formatVehiclePrice(vehicle.price)}</span>
             {vehicle.stock_no && <span>· Stock {vehicle.stock_no}</span>}
             {vehicle.stand && <span>· {vehicle.stand}</span>}

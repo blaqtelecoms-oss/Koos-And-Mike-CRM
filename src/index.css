@@ -1946,3 +1946,102 @@ button, a, [role="button"] {
   text-shadow: none;
 }
 
+
+/* ===== Inventory stock summary ===== */
+.km-stock-summary { padding: 14px; }
+.km-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.km-stock-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 13px 15px 14px;
+  border-radius: 13px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+  transition: border-color .2s, transform .2s;
+}
+.km-stock-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,157,0,.45), transparent);
+  opacity: .5;
+}
+.km-stock-tile:hover { border-color: rgba(255,157,0,.28); transform: translateY(-1px); }
+.km-stock-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .8px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--mut);
+  min-height: 26px;
+}
+.km-stock-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: clamp(19px, 1.5vw, 22px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.km-stock-value > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.km-stock-currency { font-size: .62em; font-weight: 600; letter-spacing: 0; color: var(--mut); }
+.km-stock-tile.is-accent .km-stock-value { color: var(--gold); }
+.km-stock-hint {
+  margin-top: auto;
+  padding-top: 9px;
+  min-height: 24px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--mut);
+}
+@media (min-width: 1440px) {
+  .km-stock-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .km-stock-value { font-size: 19px; }
+}
+@media (max-width: 860px) {
+  .km-stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 460px) {
+  .km-stock-grid { grid-template-columns: 1fr; }
+  .km-stock-label { min-height: 0; }
+}
+
+/* ===== Vehicle status badge (inventory cards + detail header) ===== */
+.km-vehicle-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .35px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--gold-light);
+  background: rgba(15,15,15,.55);
+  border: 1px solid rgba(255,157,0,.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+[data-theme="light"] .km-vehicle-pill {
+  color: var(--gold-deep);
+  background: rgba(255,255,255,.78);
+  border-color: rgba(240,164,0,.42);
+  text-shadow: none;
+}

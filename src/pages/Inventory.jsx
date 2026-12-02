@@ -9,6 +9,7 @@ import EmptyState from "@/components/premium/EmptyState";
 import VehicleImage from "@/components/VehicleImage";
 import VehicleFormDialog from "@/components/vehicles/VehicleFormDialog";
 import VehicleImportDialog from "@/components/vehicles/VehicleImportDialog";
+import VehicleStatusPill from "@/components/vehicles/VehicleStatusPill";
 import StockSummary from "@/components/vehicles/StockSummary";
 import { STANDS, STATUSES, formatVehiclePrice } from "@/lib/vehicleOptions";
 import { stockSummary } from "@/lib/vehicleStock";
@@ -102,21 +103,7 @@ export default function Inventory() {
                   ? <VehicleImage src={vehicle.images[0]} alt={vehicle.title} className="w-full h-full object-cover group-hover:opacity-80 transition-opacity" />
                   : <div className="w-full h-full flex items-center justify-center"><Car style={{ width: 48, height: 48, color: "var(--mut)", opacity: 0.3 }} /></div>}
                 <div style={{ position: "absolute", top: 8, left: 8 }}>
-                  <span style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    fontSize: 11,
-                    fontWeight: 600,
-                    letterSpacing: ".3px",
-                    padding: "4px 10px",
-                    borderRadius: 999,
-                    color: "var(--gold-light)",
-                    background: "rgba(15,15,15,.55)",
-                    border: "1px solid rgba(255,157,0,.35)",
-                    backdropFilter: "blur(6px)",
-                    WebkitBackdropFilter: "blur(6px)",
-                    textShadow: "0 1px 2px rgba(0,0,0,.35)",
-                  }}>{vehicle.status}</span>
+                  <VehicleStatusPill status={vehicle.status} />
                 </div>
                 {issues.length > 0 && (
                   <div
