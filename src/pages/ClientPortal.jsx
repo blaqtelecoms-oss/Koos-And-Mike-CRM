@@ -1,10 +1,11 @@
-import { MessageCircle, Star, ArrowRight, Search, RefreshCw, UserPlus, ExternalLink, Car, Radio, Phone, ShieldCheck, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import AdvertFeed from "@/components/client/AdvertFeed";
+import {
+  Car, UserPlus, RefreshCw, Search, Star, ShieldCheck, MessageCircle, ArrowRight, Users, Sparkles, Phone,
+} from "lucide-react";
+import { api } from "@/api/supabaseClient";
 import ClientLayout from "@/components/client/ClientLayout";
-
-const GOLD = "var(--gold)";
+import ClientVehicleCard from "@/components/client/ClientVehicleCard";
 
 const TEAM = [
   { name: "Koos", phone: "069 007 4746", wa: "27690074746" },
@@ -16,258 +17,165 @@ const TEAM = [
 ];
 
 const REVIEWS = [
-  { author: "Mandddp", text: "Went to view a car, liked it — collected it, all in 3 hours! Top service, from sales to finance. 10/10 recommend 👏" },
-  { author: "Riaan K", text: "Excellent service!! Finance was obtained and we managed to drive out with the Ford same day. I really did not think the car would be delivered same day!" },
-  { author: "Allan F", text: "What a wonderful experience dealing with Koos, Marius and Sylvia. Buying a car unseen was daunting, but I am very satisfied. I would highly recommend them!" },
-  { author: "David", text: "They've managed to structure a deal for me in a space of 3 days and I'm happy with my car — it's immaculate ✨" },
-  { author: "nando", text: "Their team went the extra mile and kept me informed every step of the way. I truly appreciated the great service." },
-  { author: "Kuhle", text: "Best dealer in town selling quality cars. Their staff is very professional and always willing to help." },
+  { author: "Mandddp", text: "Went to view a car, liked it — collected it, all in 3 hours! Top service, from sales to finance." },
+  { author: "Riaan K", text: "Finance was obtained and we drove out with the Ford the same day. I did not think it was possible." },
+  { author: "Allan F", text: "Buying a car unseen was daunting, but I am very satisfied. Highly recommend the team." },
+];
+
+const RATING_BARS = [
+  { stars: 5, pct: 98.5 },
+  { stars: 4, pct: 1.5 },
+  { stars: 3, pct: 0 },
+];
+
+const TILES = [
+  { label: "Browse inventory", hint: "Live stock on the floor", icon: Car, to: "/ClientInventory" },
+  { label: "Register interest", hint: "We'll match you", icon: UserPlus, to: "/ClientRegister" },
+  { label: "Trade in your car", hint: "Get a fair offer", icon: RefreshCw, to: "/ClientTradeIn" },
+  { label: "Request a car", hint: "Can't find it? Ask us", icon: Search, to: "/ClientCarRequest" },
 ];
 
 export default function ClientPortal() {
+  const { data: vehicles = [] } = useQuery({
+    queryKey: ["vehicles-public", "featured"],
+    queryFn: () => api.entities.Vehicle.filter({ status: "Available" }, "-created_date", 12),
+  });
+
+  const featured = vehicles.slice(0, 6);
+
   return (
     <ClientLayout>
-
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-4 py-20 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium mb-6 border" style={{ background: "#C9A84C18", borderColor: "#C9A84C44", color: GOLD }}>
-          <Star className="w-4 h-4" /> Quality Cars You Can Trust
+      <section className="kc-hero">
+        <div>
+          <div className="kc-eyebrow"><Sparkles /> Welcome to the K&amp;M app</div>
+          <h1>Find your next car,<br /><em>right here.</em></h1>
+          <p>
+            Browse live stock, register your interest, trade in your car or ask us to source one —
+            everything happens inside the app.
+          </p>
         </div>
-        <h2 className="text-5xl md:text-6xl font-extrabold text-gray-900 mb-6 leading-tight">
-          Find Your Perfect<br /><span style={{ color: GOLD }}>Car Today</span>
-        </h2>
-        <p className="text-gray-700 text-xl max-w-2xl mx-auto mb-10">
-          Browse vehicles, register your interest, trade in your car, or let us find exactly what you're looking for — all in one place.
-        </p>
-        <div className="flex flex-wrap justify-center gap-4">
-          <a href="https://www.koosandmike.co.za" target="_blank" rel="noreferrer">
-            <Button className="px-8 py-6 text-lg rounded-xl gap-2 font-bold text-black" style={{ background: GOLD }}>
-              <Search className="w-5 h-5" /> Browse Inventory
-            </Button>
-          </a>
-          <Link to="/ClientRegister">
-            <Button variant="outline" className="px-8 py-6 text-lg rounded-xl gap-2" style={{ borderColor: "#C9A84C55", color: GOLD, background: "transparent" }}>
-              <UserPlus className="w-5 h-5" /> Register My Interest
-            </Button>
+        <div className="kc-hero-actions">
+          <Link to="/ClientInventory" className="km-btn-primary">
+            <Car style={{ width: 16, height: 16 }} /> Browse inventory
           </Link>
-          <a href="https://zeno.fm/radio/KM-radio-neog/" target="_blank" rel="noreferrer">
-            <Button variant="outline" className="px-8 py-6 text-lg rounded-xl gap-2" style={{ borderColor: "#C9A84C55", color: GOLD, background: "transparent" }}>
-              <Radio className="w-5 h-5" /> 🎵 K&M Music Station
-            </Button>
+          <a className="km-btn-secondary" href="https://wa.me/27695498731" target="_blank" rel="noreferrer">
+            <MessageCircle style={{ width: 16, height: 16 }} /> Chat to us
           </a>
         </div>
       </section>
 
-      {/* WhatsApp Group Banner */}
-      <section className="max-w-6xl mx-auto px-4 pb-8">
-        <a href="https://chat.whatsapp.com/FbOqA3UJ0eS6FccdmV7Zdu" target="_blank" rel="noreferrer">
-          <div className="rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border transition-all hover:border-green-500/50 cursor-pointer"
-            style={{ background: "#16a34a0D", borderColor: "#16a34a33" }}>
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "#16a34a20" }}>
-                <Users className="w-6 h-6 text-green-400" />
-              </div>
-              <div>
-                <p className="text-gray-900 font-bold">Join Our WhatsApp Group</p>
-                <p className="text-gray-500 text-sm">Get first access to new stock, deals & updates directly on WhatsApp</p>
-              </div>
-            </div>
-            <button className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-gray-900 flex-shrink-0"
-              style={{ background: "#16a34a" }}>
-              <MessageCircle className="w-4 h-4" /> Join Group
-            </button>
-          </div>
-        </a>
-      </section>
+      {/* Quick actions */}
+      <div className="kc-tiles">
+        {TILES.map(({ label, hint, icon: Icon, to }) => (
+          <Link key={label} to={to} className="kc-tile">
+            <span className="kc-tile-icon"><Icon /></span>
+            <span>
+              <b>{label}</b>
+              <small>{hint}</small>
+            </span>
+          </Link>
+        ))}
+      </div>
 
-      {/* Featured Adverts Feed */}
-      <AdvertFeed />
-
-      {/* HelloPeter Rating Section */}
-      <section className="max-w-6xl mx-auto px-4 pb-16">
-        <div className="rounded-2xl border overflow-hidden" style={{ background: "var(--glass)", borderColor: "#C9A84C33" }}>
-          {/* Header bar */}
-          <div className="px-6 py-4 border-b flex items-center gap-3" style={{ background: "#C9A84C12", borderColor: "#C9A84C33" }}>
-            <ShieldCheck className="w-5 h-5" style={{ color: GOLD }} />
-            <span className="font-bold text-gray-900 text-sm">Verified on HelloPeter — South Africa's #1 Consumer Review Platform</span>
-            <a href="https://www.hellopeter.com/koos-and-mike-used-vehicles" target="_blank" rel="noreferrer"
-              className="ml-auto text-xs underline" style={{ color: GOLD }}>
-              View All Reviews →
-            </a>
-          </div>
-
-          {/* Stats row */}
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0" style={{ borderColor: "#C9A84C22" }}>
-            <StatBox emoji="⭐" value="4.98 / 5" label="Rating" sub="Last 12 months" />
-            <StatBox emoji="📝" value="325" label="Reviews" sub="Verified customers" />
-            <StatBox emoji="🏆" value="#11" label="Ranked in SA" sub="Used Cars category" />
-            <StatBox emoji="💯" value="63 NPS" label="Recommended" sub="Very Likely" />
-          </div>
-
-          {/* Star breakdown */}
-          <div className="px-6 py-5 border-t" style={{ borderColor: "#C9A84C22" }}>
-            <div className="flex flex-col gap-2 max-w-sm">
-              {[
-                { stars: 5, pct: 98.5 },
-                { stars: 4, pct: 1.5 },
-                { stars: 3, pct: 0 },
-              ].map(({ stars, pct }) => (
-                <div key={stars} className="flex items-center gap-3">
-                  <span className="text-xs text-gray-500 w-8">{stars}★</span>
-                  <div className="flex-1 h-2 rounded-full" style={{ background: "rgba(0,0,0,0.06)" }}>
-                    <div className="h-2 rounded-full" style={{ width: `${pct}%`, background: GOLD }} />
-                  </div>
-                  <span className="text-xs w-10" style={{ color: GOLD }}>{pct}%</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Review snippets */}
-          <div className="px-6 pb-6 border-t" style={{ borderColor: "#C9A84C22" }}>
-            <p className="text-gray-400 text-xs uppercase tracking-wider font-semibold py-4">What our customers say</p>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {REVIEWS.map((r) => (
-                <div key={r.author} className="rounded-xl p-4 border" style={{ background: "#ffffff06", borderColor: "#C9A84C20" }}>
-                  <div className="flex gap-0.5 mb-2">
-                    {[1,2,3,4,5].map(i => <Star key={i} className="w-3 h-3 fill-current" style={{ color: GOLD }} />)}
-                  </div>
-                  <p className="text-gray-700 text-xs leading-relaxed mb-3">"{r.text}"</p>
-                  <p className="text-xs font-semibold" style={{ color: GOLD }}>— {r.author}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 text-center">
-              <a href="https://www.hellopeter.com/koos-and-mike-used-vehicles" target="_blank" rel="noreferrer">
-                <Button variant="outline" className="gap-2 text-sm" style={{ borderColor: "#C9A84C44", color: GOLD, background: "transparent" }}>
-                  <ExternalLink className="w-4 h-4" /> Read All 325 Reviews on HelloPeter
-                </Button>
-              </a>
-            </div>
-          </div>
+      {/* Live inventory */}
+      <section>
+        <div className="kc-sec-head">
+          <h2>Fresh on the floor</h2>
+          <Link to="/ClientInventory">View all <ArrowRight /></Link>
         </div>
-      </section>
 
-      {/* Service Cards */}
-      <section className="max-w-6xl mx-auto px-4 pb-20">
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <ServiceCard
-            icon={<Radio className="w-7 h-7" style={{ color: GOLD }} />}
-            title="🎵 K&M Music Station"
-            desc="Tune in to Koos & Mike's very own radio station — great music while you browse!"
-            href="https://zeno.fm/radio/KM-radio-neog/"
-            cta="Listen Now"
-            external
-          />
-          <ServiceCard
-            icon={<UserPlus className="w-7 h-7" style={{ color: GOLD }} />}
-            title="Register as Lead"
-            desc="Tell us what you're looking for and we'll find the right car for you."
-            link="/ClientRegister"
-            cta="Register Now"
-          />
-          <ServiceCard
-            icon={<RefreshCw className="w-7 h-7" style={{ color: GOLD }} />}
-            title="Trade In Your Car"
-            desc="Submit your vehicle details and we'll give you a fair trade-in offer."
-            link="/ClientTradeIn"
-            cta="Submit Trade-In"
-          />
-          <ServiceCard
-            icon={<Car className="w-7 h-7" style={{ color: GOLD }} />}
-            title="Request a Car"
-            desc="Can't find what you want? Tell us and we'll search for it for you."
-            link="/ClientCarRequest"
-            cta="Request Now"
-          />
-        </div>
-      </section>
-
-      {/* Sales Team Contact */}
-      <section className="max-w-6xl mx-auto px-4 pb-20">
-        <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "#C9A84C33" }}>
-          <div className="px-6 py-5 border-b" style={{ background: "#C9A84C12", borderColor: "#C9A84C33" }}>
-            <h3 className="text-gray-900 text-xl font-bold flex items-center gap-2">
-              <Phone className="w-5 h-5" style={{ color: GOLD }} /> Talk to Our Sales Team
-            </h3>
-            <p className="text-gray-500 text-sm mt-1">Call or WhatsApp any of our consultants directly</p>
+        {featured.length === 0 ? (
+          <div className="km-card km-empty">
+            <div className="km-icon-btn"><Car style={{ width: 20, height: 20, strokeWidth: 1.6 }} /></div>
+            New stock is being loaded — check back shortly.
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-y" style={{ borderColor: "#C9A84C15", background: "transparent" }}>
-            {TEAM.map((member) => (
-              <div key={member.name} className="p-4 flex flex-col items-center text-center gap-3">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center text-black font-bold text-lg"
-                  style={{ background: GOLD }}>
-                  {member.name[0]}
-                </div>
-                <div>
-                  <p className="text-gray-900 font-semibold text-sm">{member.name}</p>
-                  <p className="text-gray-500 text-xs mt-0.5">{member.phone}</p>
-                </div>
-                <div className="flex gap-2">
-                  <a href={`tel:${member.phone.replace(/\s/g, "")}`}>
-                    <button className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:opacity-80"
-                      style={{ background: "#C9A84C22", border: "1px solid #C9A84C44" }}>
-                      <Phone className="w-3.5 h-3.5" style={{ color: GOLD }} />
-                    </button>
-                  </a>
-                  <a href={`https://wa.me/${member.wa}`} target="_blank" rel="noreferrer">
-                    <button className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:opacity-80"
-                      style={{ background: "#16a34a22", border: "1px solid #16a34a44" }}>
-                      <MessageCircle className="w-3.5 h-3.5 text-green-400" />
-                    </button>
-                  </a>
-                </div>
+        ) : (
+          <div className="kc-rail kc-cars">
+            {featured.map((vehicle) => <ClientVehicleCard key={vehicle.id} vehicle={vehicle} />)}
+          </div>
+        )}
+      </section>
+
+      {/* Reviews + team */}
+      <div className="kc-home-grid">
+        <div className="kc-panel">
+          <div className="kc-trust">
+            <div className="kc-trust-score">
+              <b>4.98</b>
+              <div className="kc-stars">
+                {[1, 2, 3, 4, 5].map((i) => <Star key={i} />)}
+              </div>
+              <small>325 verified reviews</small>
+            </div>
+            <div>
+              <div className="kc-panel-title" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <ShieldCheck style={{ width: 13, height: 13, color: "var(--gold)" }} /> Rated on HelloPeter
+              </div>
+              <div className="kc-bars">
+                {RATING_BARS.map(({ stars, pct }) => (
+                  <div key={stars} className="kc-bar-row">
+                    <span>{stars}★</span>
+                    <span className="kc-bar"><i style={{ width: `${pct}%` }} /></span>
+                    <span>{pct}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="kc-reviews" style={{ marginTop: 16 }}>
+            {REVIEWS.map((review) => (
+              <div key={review.author} className="kc-review">
+                <div className="kc-stars">{[1, 2, 3, 4, 5].map((i) => <Star key={i} />)}</div>
+                <p>“{review.text}”</p>
+                <small>— {review.author}</small>
               </div>
             ))}
           </div>
         </div>
-      </section>
 
-      {/* Website Banner */}
-      <section className="max-w-6xl mx-auto px-4 pb-20">
-        <div className="rounded-2xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 border" style={{ background: "#C9A84C0D", borderColor: "#C9A84C33" }}>
-          <div>
-            <h3 className="text-gray-900 text-2xl font-bold mb-2">Full Inventory Online</h3>
-            <p className="text-gray-600">Visit our website for the complete, up-to-date vehicle listing.</p>
+        <div className="kc-panel">
+          <div className="kc-panel-title">Talk to our sales team</div>
+          <div className="kc-team">
+            {TEAM.map((member) => (
+              <div key={member.name} className="kc-person">
+                <span className="kc-avatar">{member.name[0]}</span>
+                <span className="kc-person-info">
+                  <b>{member.name}</b>
+                  <small>{member.phone}</small>
+                </span>
+                <span className="kc-person-actions">
+                  <a href={`tel:${member.phone.replace(/\s/g, "")}`} aria-label={`Call ${member.name}`}>
+                    <Phone />
+                  </a>
+                  <a className="wa" href={`https://wa.me/${member.wa}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${member.name}`}>
+                    <MessageCircle />
+                  </a>
+                </span>
+              </div>
+            ))}
           </div>
-          <a href="https://www.koosandmike.co.za" target="_blank" rel="noreferrer">
-            <Button className="gap-2 px-8 py-6 text-lg font-bold rounded-xl whitespace-nowrap text-black" style={{ background: GOLD }}>
-              <ExternalLink className="w-5 h-5" /> Visit Website
-            </Button>
-          </a>
-        </div>
-      </section>
 
+          <div className="kc-join">
+            <div className="kc-join-text">
+              <span className="kc-tile-icon"><Users /></span>
+              <span>
+                <b>Join our WhatsApp group</b>
+                <small>New stock and deals, first</small>
+              </span>
+            </div>
+            <a
+              className="km-btn-primary"
+              href="https://chat.whatsapp.com/FbOqA3UJ0eS6FccdmV7Zdu"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle style={{ width: 15, height: 15 }} /> Join group
+            </a>
+          </div>
+        </div>
+      </div>
     </ClientLayout>
   );
-}
-
-function StatBox({ emoji, value, label, sub }) {
-  return (
-    <div className="p-5 text-center" style={{ background: "transparent" }}>
-      <div className="text-2xl mb-1">{emoji}</div>
-      <div className="text-2xl font-extrabold text-gray-900">{value}</div>
-      <div className="text-xs font-semibold mt-0.5" style={{ color: GOLD }}>{label}</div>
-      <div className="text-xs text-gray-400 mt-0.5">{sub}</div>
-    </div>
-  );
-}
-
-function ServiceCard({ icon, title, desc, link, href, cta, external }) {
-  const inner = (
-    <div className="rounded-2xl p-6 cursor-pointer transition-all duration-200 group h-full flex flex-col border hover:border-[#C9A84C55]"
-      style={{ background: "rgba(0,0,0,0.03)", borderColor: "var(--line)" }}>
-      <div className="w-14 h-14 rounded-xl flex items-center justify-center mb-4" style={{ background: "#C9A84C15" }}>
-        {icon}
-      </div>
-      <h3 className="text-gray-900 font-bold text-lg mb-2">{title}</h3>
-      <p className="text-gray-600 text-sm flex-1 mb-4">{desc}</p>
-      <div className="flex items-center font-semibold text-sm gap-1 transition-all" style={{ color: GOLD }}>
-        {cta} <ArrowRight className="w-4 h-4" />
-      </div>
-    </div>
-  );
-
-  if (external && href) return <a href={href} target="_blank" rel="noreferrer">{inner}</a>;
-  return <Link to={link}>{inner}</Link>;
 }

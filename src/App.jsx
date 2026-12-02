@@ -9,6 +9,7 @@ import ClientPortal from './pages/ClientPortal';
 import ClientLogin from './pages/ClientLogin';
 import Login from './pages/Login';
 import ClientInventory from './pages/ClientInventory';
+import ClientVehicle from './pages/ClientVehicle';
 import InventoryVehicle from './pages/InventoryVehicle';
 import ClientRegister from './pages/ClientRegister';
 import ClientTradeIn from './pages/ClientTradeIn';
@@ -37,11 +38,15 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
 
 const ADMIN_PATHS = [...Object.keys(Pages).map((p) => `/${p}`), '/Adverts', '/AdminPerformance', '/SalesPortal'];
 
+// The client portal renders its own app bar (with the theme switch in it)
+const CLIENT_PATHS = ['/', '/ClientPortal', '/ClientInventory', '/ClientRegister', '/ClientTradeIn', '/ClientCarRequest', '/ClientPrivacy', '/ClientTerms', '/ClientLogin'];
+
 // Standalone portals get a floating theme switch; admin pages use the top bar one
 const PortalThemeToggle = () => {
   const location = useLocation();
   const isAdmin = ADMIN_PATHS.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
-  return isAdmin ? null : <ThemeToggle floating />;
+  const isClient = CLIENT_PATHS.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
+  return isAdmin || isClient ? null : <ThemeToggle floating />;
 };
 
 // Redirects authenticated users to the right portal based on role
@@ -116,6 +121,7 @@ const AuthenticatedApp = () => {
       <Route path="/ClientLogin" element={<ClientLogin />} />
       <Route path="/ClientPortal" element={<ClientPortal />} />
       <Route path="/ClientInventory" element={<ClientInventory />} />
+      <Route path="/ClientInventory/:id" element={<ClientVehicle />} />
       <Route path="/ClientRegister" element={<ClientRegister />} />
       <Route path="/ClientTradeIn" element={<ClientTradeIn />} />
       <Route path="/ClientCarRequest" element={<ClientCarRequest />} />
