@@ -2,7 +2,7 @@ import { PUBLIC_ASSETS } from "@/lib/supabaseUrl";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "./utils";
 import {
-  LayoutGrid, Users, Car, CheckSquare, Share2,
+  LayoutGrid, Users, CheckSquare, Share2,
   LogOut, RefreshCcw, Search, BarChart3,
   ShieldCheck, Megaphone, Bell, MessageCircle, Plug, Warehouse
 } from "lucide-react";
@@ -14,7 +14,7 @@ import Avatar from "@/components/premium/Avatar";
 import ThemeToggle from "@/components/ThemeToggle";
 import MobileNav from "@/components/MobileNav";
 
-const TOP_LEVEL_PAGES = ["Dashboard", "Leads", "WhatsApp", "Vehicles", "Tasks", "SocialPosts", "TradeIns", "CarRequests", "Adverts"];
+const TOP_LEVEL_PAGES = ["Dashboard", "Leads", "WhatsApp", "Tasks", "SocialPosts", "TradeIns", "CarRequests", "Adverts"];
 
 export default function Layout({ children, currentPageName }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -35,7 +35,6 @@ export default function Layout({ children, currentPageName }) {
     { name: "Dashboard", page: "Dashboard", icon: LayoutGrid },
     { name: "Leads", page: "Leads", icon: Users, badge: newLeadsCount },
     { name: "WhatsApp", page: "WhatsApp", icon: MessageCircle },
-    { name: "Vehicles", page: "Vehicles", icon: Car },
     { name: "Daily Tasks", page: "Tasks", icon: CheckSquare },
     { name: "Social Posts", page: "SocialPosts", icon: Share2 },
     { name: "Adverts", page: "Adverts", icon: Megaphone },

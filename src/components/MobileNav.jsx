@@ -7,7 +7,7 @@ import Avatar from "@/components/premium/Avatar";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 
 // The tabs that stay one tap away on a phone; everything else lives in "More".
-const PRIMARY_PAGES = ["Dashboard", "Leads", "Vehicles", "Social Posts"];
+const PRIMARY_PAGES = ["Dashboard", "Leads", "Social Posts"];
 
 export default function MobileNav({ navigation = [], clientNav = [], adminNav = [], user, newLeadsCount = 0, onLogout }) {
   const [open, setOpen] = useState(false);

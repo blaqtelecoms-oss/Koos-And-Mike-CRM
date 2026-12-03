@@ -7,7 +7,7 @@ import {
 import VehicleImage from "@/components/VehicleImage";
 import { formatVehiclePrice } from "@/lib/vehicleOptions";
 
-const WHATSAPP = "https://wa.me/27695498731";
+const WHATSAPP = "https://wa.me/27640815974";
 const AUTOPLAY_MS = 7000;
 const pad = (value) => String(value).padStart(2, "0");
 

@@ -206,7 +206,7 @@ export default function Dashboard() {
             {/* Quick tiles */}
             <div className="km-tiles-grid">
               <QuickTile to={createPageUrl("Leads")} icon={<Users style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} label="Leads" />
-              <QuickTile to={createPageUrl("Vehicles")} icon={<Car style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} label="Vehicles" />
+              <QuickTile to={createPageUrl("Inventory")} icon={<Car style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} label="Inventory" />
               <QuickTile to={createPageUrl("Tasks")} icon={<SquareCheck style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} label="Tasks" />
               <QuickTile to={createPageUrl("SocialPosts")} icon={<Share2 style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} label="Posts" />
               <QuickTile to={createPageUrl("TradeIns")} icon={<RefreshCcw style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} label="Trade-In" />

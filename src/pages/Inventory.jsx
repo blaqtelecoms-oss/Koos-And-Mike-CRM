@@ -13,10 +13,13 @@ import VehicleFormDialog from "@/components/vehicles/VehicleFormDialog";
 import VehicleImportDialog from "@/components/vehicles/VehicleImportDialog";
 import VehicleStatusPill from "@/components/vehicles/VehicleStatusPill";
 import StockSummary from "@/components/vehicles/StockSummary";
+import Pagination from "@/components/premium/Pagination";
 import { STANDS, STATUSES, formatVehiclePrice } from "@/lib/vehicleOptions";
 import { stockSummary } from "@/lib/vehicleStock";
 import { downloadVehicleWorkbook } from "@/lib/vehicleWorkbook";
 import { downloadVehicleReportPdf } from "@/lib/vehicleReportPdf";
+
+const PAGE_SIZE = 100;
 
 export default function Inventory() {
   const { toast } = useToast();
@@ -29,6 +32,7 @@ export default function Inventory() {
   const [showImport, setShowImport] = useState(false);
   const [onlyIssues, setOnlyIssues] = useState(false);
   const [exporting, setExporting] = useState(null);
+  const [page, setPage] = useState(1);
 
   const runExport = async (format) => {
     setExporting(format);
@@ -61,6 +65,12 @@ export default function Inventory() {
     const msi = !onlyIssues || (summary.issuesById.get(v.id) || []).length > 0;
     return ms && mst && msp && msi;
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredVehicles.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedVehicles = filteredVehicles.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  useEffect(() => { setPage(1); }, [search, filterStatus, filterStand, onlyIssues]);
 
   if (loading) return <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 400 }}><div className="w-8 h-8 border-2 border-amber-500/30 border-t-amber-400 rounded-full animate-spin" /></div>;
 
@@ -127,7 +137,7 @@ export default function Inventory() {
 
       {/* Inventory grid — cards open the internal detail page, never the website */}
       <div className="km-vehicle-grid">
-        {filteredVehicles.map(vehicle => {
+        {pagedVehicles.map(vehicle => {
           const issues = summary.issuesById.get(vehicle.id) || [];
           return (
           <Link
@@ -196,6 +206,16 @@ export default function Inventory() {
       {filteredVehicles.length === 0 && (
         <EmptyState icon={<Car style={{ width: 20, height: 20, strokeWidth: 1.6 }} />} message="No vehicles found. Try adjusting your search or filters." />
       )}
+
+      <Pagination
+        page={safePage}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        from={(safePage - 1) * PAGE_SIZE + 1}
+        to={Math.min(safePage * PAGE_SIZE, filteredVehicles.length)}
+        total={filteredVehicles.length}
+        itemLabel="vehicles"
+      />
 
       <VehicleFormDialog
         open={showForm}

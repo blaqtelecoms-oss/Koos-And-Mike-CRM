@@ -3,7 +3,7 @@ import { ShieldCheck, FileText, MessageCircle, ArrowUpRight } from "lucide-react
 import { PUBLIC_ASSETS } from "@/lib/supabaseUrl";
 import { CLIENT_NAV, CLIENT_NAV_GROUPS, isClientNavActive } from "@/components/client/clientNav";
 
-const WHATSAPP = "https://wa.me/27695498731";
+const WHATSAPP = "https://wa.me/27640815974";
 
 // Legal pages live in the sidebar's "More" group only — the phone sheet lists
 // them in its own Information group.

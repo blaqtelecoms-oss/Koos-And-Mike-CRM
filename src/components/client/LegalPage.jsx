@@ -32,12 +32,12 @@ export default function LegalPage({ title, updated, intro, sections }) {
         <div style={{ marginTop: 30, paddingTop: 18, borderTop: "1px solid var(--line)", fontSize: 12.5, color: "var(--mut)" }}>
           Questions about this document? Message us on WhatsApp at{" "}
           <a
-            href="https://wa.me/27695498731"
+            href="https://wa.me/27640815974"
             target="_blank"
             rel="noreferrer"
             style={{ color: "var(--gold)", fontWeight: 600, textDecoration: "none" }}
           >
-            069 549 8731
+            064 081 5974
           </a>
           .
         </div>

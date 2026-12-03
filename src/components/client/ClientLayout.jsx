@@ -6,7 +6,7 @@ import ClientSidebar, { clientSectionLabel } from "@/components/client/ClientSid
 import ClientMobileNav from "@/components/client/ClientMobileNav";
 import ThemeToggle from "@/components/ThemeToggle";
 
-const WHATSAPP = "https://wa.me/27695498731";
+const WHATSAPP = "https://wa.me/27640815974";
 
 export default function ClientLayout({ children }) {
   const { pathname } = useLocation();
