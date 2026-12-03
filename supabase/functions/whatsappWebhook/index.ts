@@ -129,9 +129,17 @@ async function handleMessage(value: any) {
     await sb.from("whatsapp_messages").update({ lead_id: lead.id }).eq("wa_message_id", message.id);
 
     const reply = autoReply(lead.lead_name || contactName);
-    // Show the car the lead enquired about, with the reply as the caption.
+    // Show the car photo only if the customer has not already received it
+    // (the welcome template or an earlier reply may have sent it).
+    const { data: imageSent } = await sb
+      .from("whatsapp_messages")
+      .select("id")
+      .eq("lead_id", lead.id)
+      .eq("direction", "out")
+      .or("template_name.not.is.null,body.like.Here's a picture of%")
+      .limit(1);
     const car = String(lead.car_interested ?? "").trim();
-    const image = car ? await findVehicleImage(sb, car) : "";
+    const image = car && !imageSent?.length ? await findVehicleImage(sb, car) : "";
     const caption = image ? `Here's a picture of the ${car} you enquired about.\n\n${reply}` : reply;
     let body = reply;
     let waId = image ? await sendImage(phone, image, caption) : null;
