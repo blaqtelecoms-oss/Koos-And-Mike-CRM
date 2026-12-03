@@ -77,6 +77,13 @@ async function sendImage(to: string, link: string, caption: string) {
 }
 
 async function handleMessage(value: any) {
+  // Only the connected business number uses the bot. Messages delivered for any
+  // other number (e.g. the old 063 820 8231 line) are ignored, so they are never
+  // answered from the new number.
+  const connectedNumber = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID");
+  const receivedOn = value?.metadata?.phone_number_id;
+  if (connectedNumber && receivedOn && receivedOn !== connectedNumber) return;
+
   const sb = db();
   const contacts = value?.contacts ?? [];
   const contactName = contacts[0]?.profile?.name ?? "";
