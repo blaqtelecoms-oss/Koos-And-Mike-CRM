@@ -171,7 +171,7 @@ export default function WhatsApp() {
   };
 
   return (
-    <div>
+    <div className="wa-page">
       <div className="km-hero">
         <div>
           <h1 className="km-h1">WhatsApp</h1>
@@ -266,7 +266,7 @@ export default function WhatsApp() {
                   className={`wa-row ${active?.phone === conversation.phone ? "active" : ""}`}
                   onClick={() => { focusPending.current = true; setActivePhone(conversation.phone); setThreadOpen(true); }}
                 >
-                  <Avatar name={conversation.lead?.lead_name || conversation.phone} size={44} />
+                  <Avatar name={conversation.lead?.lead_name || conversation.phone} size={48} />
                   <div className="wa-row-body">
                     <div className="wa-row-top">
                       <span className="wa-row-name">{conversation.lead?.lead_name || `+${conversation.phone}`}</span>
