@@ -6,12 +6,13 @@ import EmptyState from "@/components/premium/EmptyState";
 import Avatar from "@/components/premium/Avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertTriangle, ChevronLeft, Inbox, MessageCircle, Search, Send, Users } from "lucide-react";
+import { AlertTriangle, Check, CheckCheck, ChevronLeft, Inbox, MessageCircle, Search, Send, Smile, Users } from "lucide-react";
 import moment from "moment";
 
 const BATCH = 25;
 const digits = (value) => (value || "").replace(/\D/g, "");
 const QUICK_REPLIES = ["Thanks for your enquiry!", "Are you still interested?", "When can we call you?"];
+const EMOJIS = ["😀", "😁", "😂", "🤣", "😊", "🙂", "😉", "😍", "😎", "🤝", "👍", "👏", "🙏", "💪", "🔥", "✅", "❌", "⭐", "🎉", "🚗", "💰", "📞", "📅", "⏰", "❤️", "💯", "👋", "🤔", "😢", "🙌"];
 
 export default function WhatsApp() {
   const qc = useQueryClient();
@@ -29,6 +30,7 @@ export default function WhatsApp() {
   const [search, setSearch] = useState("");
   const [reply, setReply] = useState("");
   const [replying, setReplying] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const messagesRef = useRef(null);
   const threadRef = useRef(null);
   const inputRef = useRef(null);
@@ -159,6 +161,7 @@ export default function WhatsApp() {
     try {
       await api.functions.invoke("whatsappSend", { to: active.phone, lead_id: active.lead?.id ?? null, text });
       setReply("");
+      setEmojiOpen(false);
       qc.invalidateQueries(["whatsapp-messages"]);
     } catch (err) {
       setError(err.message || "Could not send the reply");
@@ -306,7 +309,11 @@ export default function WhatsApp() {
                         {item.body}
                         <span className="wa-time">
                           {moment(item.created_at).format("HH:mm")}
-                          {item.direction === "out" && item.status ? ` · ${item.status}` : ""}
+                          {item.direction === "out" && item.status !== "failed" && (
+                            item.status === "delivered" || item.status === "read"
+                              ? <CheckCheck className={`wa-tick ${item.status === "read" ? "read" : ""}`} />
+                              : <Check className="wa-tick" />
+                          )}
                         </span>
                         {item.status === "failed" && item.error && (
                           <span className="wa-fail">{item.error}</span>
@@ -323,6 +330,16 @@ export default function WhatsApp() {
                 ))}
               </div>
               <div className="wa-composer" onClick={(e) => { if (!e.target.closest("button")) inputRef.current?.focus(); }}>
+                {emojiOpen && (
+                  <div className="wa-emoji">
+                    {EMOJIS.map((emoji) => (
+                      <button key={emoji} type="button" onClick={() => { setReply((prev) => prev + emoji); inputRef.current?.focus(); }}>{emoji}</button>
+                    ))}
+                  </div>
+                )}
+                <button type="button" className="wa-emoji-btn" onClick={() => setEmojiOpen((open) => !open)} aria-label="Emoji">
+                  <Smile style={{ width: 20, height: 20 }} />
+                </button>
                 <textarea
                   ref={inputRef}
                   className="wa-input"
