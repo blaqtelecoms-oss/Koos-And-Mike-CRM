@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/supabaseClient";
 import { Car, Search } from "lucide-react";
@@ -6,11 +6,15 @@ import { Input } from "@/components/ui/input";
 import ClientLayout from "@/components/client/ClientLayout";
 import ClientVehicleCard from "@/components/client/ClientVehicleCard";
 import EmptyState from "@/components/premium/EmptyState";
+import Pagination from "@/components/premium/Pagination";
 import { STANDS } from "@/lib/vehicleOptions";
+
+const PAGE_SIZE = 100;
 
 export default function ClientInventory() {
   const [search, setSearch] = useState("");
   const [stand, setStand] = useState("All");
+  const [page, setPage] = useState(1);
 
   const { data: vehicles = [], isLoading } = useQuery({
     queryKey: ["vehicles-public", "all"],
@@ -27,6 +31,12 @@ export default function ClientInventory() {
       return matchesTerm && matchesStand;
     });
   }, [vehicles, search, stand]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedVehicles = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  useEffect(() => { setPage(1); }, [search, stand]);
 
   return (
     <ClientLayout>
@@ -80,9 +90,20 @@ export default function ClientInventory() {
           onAction={() => { setSearch(""); setStand("All"); }}
         />
       ) : (
-        <div className="kc-cars">
-          {filtered.map((vehicle) => <ClientVehicleCard key={vehicle.id} vehicle={vehicle} />)}
-        </div>
+        <>
+          <div className="kc-cars">
+            {pagedVehicles.map((vehicle) => <ClientVehicleCard key={vehicle.id} vehicle={vehicle} />)}
+          </div>
+          <Pagination
+            page={safePage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            from={(safePage - 1) * PAGE_SIZE + 1}
+            to={Math.min(safePage * PAGE_SIZE, filtered.length)}
+            total={filtered.length}
+            itemLabel="vehicles"
+          />
+        </>
       )}
     </ClientLayout>
   );

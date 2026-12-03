@@ -1,10 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, Users, Car, CheckSquare } from "lucide-react";
+import { LayoutDashboard, Users, Warehouse, CheckSquare } from "lucide-react";
 
 const tabs = [
   { label: "Dashboard", path: "/Dashboard", icon: LayoutDashboard },
   { label: "Leads", path: "/Leads", icon: Users },
-  { label: "Vehicles", path: "/Vehicles", icon: Car },
+  { label: "Inventory", path: "/Inventory", icon: Warehouse },
   { label: "Tasks", path: "/Tasks", icon: CheckSquare },
 ];
 
