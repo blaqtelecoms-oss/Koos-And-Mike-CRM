@@ -17,20 +17,8 @@ const normalizePhone = (raw: string | null | undefined) => {
   return digits;
 };
 
-const AUTO_REPLIES: Array<[RegExp, string]> = [
-  [/\b(price|pricing|cost|how much)\b/i, "Thanks {name}! Send us the vehicle you are looking at and a consultant will confirm the price and availability."],
-  [/\b(finance|financing|installment|instalment|deposit)\b/i, "A consultant can run a quick finance check for you. What is your monthly budget?"],
-  [/\b(trade|trade-in|trade in)\b/i, "We do trade-ins. Send us your car's make, model, year and mileage and a consultant will come back with a value."],
-  [/\b(test drive|viewing|view|visit|come in)\b/i, "Happy to arrange a viewing or test drive. Which day suits you?"],
-  [/\b(hours|open|opening|closed)\b/i, "A consultant will confirm our trading hours for you shortly."],
-  [/\b(hi|hello|hey|good (morning|afternoon|day))\b/i, "Hi {name}! Thanks for messaging Koos & Mike Cars. Which vehicle are you interested in?"],
-];
-
-const autoReply = (text: string, name: string) => {
-  const rule = AUTO_REPLIES.find(([pattern]) => pattern.test(text));
-  const template = rule ? rule[1] : "Thanks {name}! Your message has been received — a Koos & Mike consultant will reply shortly.";
-  return template.replace("{name}", name || "there");
-};
+const autoReply = (name: string) =>
+  `Thanks ${name || "there"}! Your message has been received — a Koos & Mike consultant will reply shortly.`;
 
 const signatureValid = async (raw: string, header: string | null) => {
   const secret = Deno.env.get("WHATSAPP_APP_SECRET");
@@ -140,7 +128,7 @@ async function handleMessage(value: any) {
     if (!lead) continue;
     await sb.from("whatsapp_messages").update({ lead_id: lead.id }).eq("wa_message_id", message.id);
 
-    const reply = autoReply(text, lead.lead_name || contactName);
+    const reply = autoReply(lead.lead_name || contactName);
     // Show the car the lead enquired about, with the reply as the caption.
     const car = String(lead.car_interested ?? "").trim();
     const image = car ? await findVehicleImage(sb, car) : "";
