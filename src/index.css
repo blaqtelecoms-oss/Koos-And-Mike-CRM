@@ -2068,25 +2068,30 @@ button, a, [role="button"] {
 }
 [data-theme="light"] .km-icon-btn svg { filter: drop-shadow(0 1px 3px rgba(209,134,0,.28)); }
 
-/* Stat-card icons stay neutral — the numbers carry the accent */
-.km-stat .km-icon-btn {
+/* Widget corner icons stay neutral — the numbers carry the accent */
+.km-stat .km-icon-btn,
+.km-lg .km-card-header .km-icon-btn {
   color: var(--ink);
   background: rgba(255,255,255,.05);
   border-color: rgba(255,255,255,.14);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
 }
-.km-stat .km-icon-btn svg { filter: none; }
-.km-stat .km-icon-btn:hover {
+.km-stat .km-icon-btn svg,
+.km-lg .km-card-header .km-icon-btn svg { filter: none; }
+.km-stat .km-icon-btn:hover,
+.km-lg .km-card-header .km-icon-btn:hover {
   border-color: rgba(255,255,255,.26);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
 }
-[data-theme="light"] .km-stat .km-icon-btn {
+[data-theme="light"] .km-stat .km-icon-btn,
+[data-theme="light"] .km-lg .km-card-header .km-icon-btn {
   color: var(--ink);
   background: rgba(23,19,10,.045);
   border-color: rgba(23,19,10,.10);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
 }
-[data-theme="light"] .km-stat .km-icon-btn svg { filter: none; }
+[data-theme="light"] .km-stat .km-icon-btn svg,
+[data-theme="light"] .km-lg .km-card-header .km-icon-btn svg { filter: none; }
 
 /* Sidebar + mobile nav icons: lit on hover, confident weight when active */
 .km-nav-item svg { transition: transform .22s, color .22s; }
