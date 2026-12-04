@@ -815,7 +815,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     gap: 2px;
     padding: 6px;
     border-radius: 999px;
-    box-shadow: 0 16px 38px rgba(0,0,0,.46), 0 2px 6px rgba(0,0,0,.24);
+    box-shadow: 0 20px 44px rgba(0,0,0,.50), 0 3px 10px rgba(0,0,0,.30);
   }
   .km-mnav::before {
     content: "";
@@ -843,13 +843,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     width: 54px;
     height: 54px;
     border-radius: 50%;
-    border: 1px solid rgba(255,255,255,.10);
-    background: rgba(26,26,26,.78);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.11);
+    background: linear-gradient(180deg, rgba(54,54,54,.92), rgba(22,22,22,.94));
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
     color: #fff;
     cursor: pointer;
-    box-shadow: 0 14px 32px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.10);
+    box-shadow: 0 18px 34px rgba(0,0,0,.50), inset 0 1px 0 rgba(255,255,255,.16);
   }
   .km-mnav-more svg { width: 20px; height: 20px; stroke-width: 2; }
   .km-mnav-more.active { background: rgba(255,255,255,.16); }
@@ -873,7 +873,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     color: #c4c4c4;
     font: 500 9.5px/1.1 'Inter';
     letter-spacing: .1px;
-    border-radius: 18px;
+    border-radius: 16px;
     text-decoration: none;
     cursor: pointer;
     transition: color .2s, background .2s, box-shadow .2s;
@@ -884,8 +884,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   /* Active tab: a quiet gold pill rather than a bloom */
   .km-mnav-item.active {
     color: #fff;
-    background: rgba(255,255,255,.12);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+    background: rgba(255,255,255,.13);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 1px 2px rgba(0,0,0,.18);
   }
   .km-mnav-item.active svg { stroke-width: 2.1; }
 
@@ -1846,8 +1846,8 @@ button, a, [role="button"] {
   z-index: 0;
   border-radius: inherit;
   pointer-events: none;
-  padding: 14px;
-  -webkit-backdrop-filter: blur(1.5px) saturate(165%) brightness(1.05);
+  padding: 7px;
+  -webkit-backdrop-filter: blur(2px) saturate(170%) brightness(1.06);
   backdrop-filter: blur(1.5px) saturate(165%) brightness(1.05);
   filter: url(#km-liquid-distort);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -1878,13 +1878,13 @@ button, a, [role="button"] {
     opacity: .55;
   }
   .km-mnav::before {
-    background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)),
-                linear-gradient(180deg, rgba(12,14,18,.68), rgba(12,14,18,.56));
-    border: 1px solid rgba(255,255,255,.12);
-    border-top-color: rgba(255,255,255,.18);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(255,255,255,.04);
-    -webkit-backdrop-filter: blur(30px) saturate(180%);
-    backdrop-filter: blur(30px) saturate(180%);
+    background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03) 58%, rgba(255,255,255,0)),
+                linear-gradient(180deg, rgba(44,44,44,.62), rgba(23,23,23,.60));
+    border: 1px solid rgba(255,255,255,.13);
+    border-top-color: rgba(255,255,255,.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.05);
+    -webkit-backdrop-filter: blur(34px) saturate(190%);
+    backdrop-filter: blur(34px) saturate(190%);
   }
   [data-theme="light"] .km-topbar {
     background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.66));
