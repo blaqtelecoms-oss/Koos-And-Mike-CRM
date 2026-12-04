@@ -98,7 +98,10 @@ export default function Dashboard() {
   }
 
   return (
-    <div style={{ maxWidth: "100%" }}>
+    <div className="km-lg" style={{ maxWidth: "100%" }}>
+      {/* Lit backdrop the glass panes refract */}
+      <div className="km-lg-ambient" aria-hidden="true" />
+
       {/* Hero */}
       <div className="km-hero">
         <div>
