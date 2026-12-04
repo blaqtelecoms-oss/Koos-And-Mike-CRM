@@ -138,10 +138,14 @@ body:has(.km-app) {
   grid-template-columns: 260px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 0;
-  background: var(--app-canvas);
+  background: #070b16 url("/app-bg.png") center / cover no-repeat;
   position: relative;
   overflow: hidden;
 }
+
+/* Trial: photographic backdrop only in dark mode — light mode keeps the canvas */
+[data-theme="light"] .km-app { background: var(--app-canvas); }
+
 
 .km-app::before {
   content: "";
