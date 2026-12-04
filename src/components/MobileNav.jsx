@@ -113,16 +113,6 @@ export default function MobileNav({ navigation = [], clientNav = [], adminNav = 
           );
         })}
 
-        <button
-          type="button"
-          className={`km-mnav-more ${open ? "active" : ""}`}
-          onClick={() => setOpen((current) => !current)}
-          aria-expanded={open}
-          aria-label="More"
-        >
-          <span className="km-mnav-more-orb">{open ? <X /> : <Menu />}</span>
-        </button>
-
         {right.map((item) => {
           const Icon = item.icon;
           const badge = badgeFor(item);
@@ -140,6 +130,17 @@ export default function MobileNav({ navigation = [], clientNav = [], adminNav = 
             </Link>
           );
         })}
+
+        <button
+          type="button"
+          className={`km-mnav-item km-mnav-more ${open ? "active" : ""}`}
+          onClick={() => setOpen((current) => !current)}
+          aria-expanded={open}
+          aria-label="More"
+        >
+          <span className="km-mnav-icon">{open ? <X /> : <Menu />}</span>
+          <span>More</span>
+        </button>
       </nav>
     </>
   );

@@ -794,16 +794,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .km-mnav {
     display: flex;
     position: fixed;
-    left: 14px;
-    right: 14px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: calc(100% - 28px);
+    max-width: 440px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     z-index: 60;
     align-items: flex-end;
-    padding: 8px 6px 6px;
-    border-radius: 999px;
-    box-shadow: 0 18px 44px rgba(0,0,0,.55);
+    padding: 9px 8px 7px;
+    border-radius: 26px;
+    box-shadow: 0 20px 48px rgba(0,0,0,.52), 0 2px 8px rgba(0,0,0,.28);
   }
-  /* Bar surface with a notch cut out around the raised button */
   .km-mnav::before {
     content: "";
     position: absolute;
@@ -815,8 +817,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     border: 1px solid rgba(255,255,255,.09);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
     pointer-events: none;
-    -webkit-mask-image: radial-gradient(circle 27px at 50% calc(100% - 58px), transparent 26.5px, #000 27px);
-    mask-image: radial-gradient(circle 27px at 50% calc(100% - 58px), transparent 26.5px, #000 27px);
   }
   .km-mnav > * { position: relative; z-index: 1; }
   [data-theme="light"] .km-mnav { box-shadow: 0 18px 40px rgba(120,100,40,.18); }
@@ -826,52 +826,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
   [data-theme="light"] .km-mnav-badge { border-color: #fff; }
 
-  .km-mnav-more {
-    flex: 1;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
-  /* The raised button reads as a droplet: lit crown, deep core, soft rim */
-  .km-mnav-more-orb {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    transform: translateY(-28px);
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 34% 24%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 38%),
-      radial-gradient(circle at 50% 88%, var(--gold-deep) 0%, var(--gold) 52%, var(--gold-light) 100%);
-    color: #1a1300;
-    border: 1px solid rgba(255,255,255,.34);
-    box-shadow:
-      0 12px 26px rgba(255,157,0,.34),
-      0 2px 6px rgba(0,0,0,.32),
-      inset 0 1px 1px rgba(255,255,255,.72),
-      inset 0 -6px 12px rgba(140,78,0,.42);
-    transition: transform .18s cubic-bezier(.32,.72,0,1), box-shadow .2s ease;
-  }
-  .km-mnav-more-orb::after {
-    content: "";
-    position: absolute;
-    inset: 3px;
-    border-radius: 50%;
-    background: radial-gradient(60% 40% at 50% 0%, rgba(255,255,255,.42), rgba(255,255,255,0) 70%);
-    pointer-events: none;
-  }
-  .km-mnav-more-orb svg { position: relative; z-index: 1; width: 20px; height: 20px; stroke-width: 2.2; }
-  .km-mnav-more:active .km-mnav-more-orb {
-    transform: translateY(-28px) scale(.94);
-    box-shadow:
-      0 8px 18px rgba(255,157,0,.3),
-      inset 0 1px 1px rgba(255,255,255,.7),
-      inset 0 -6px 12px rgba(140,78,0,.45);
-  }
+  .km-mnav-more { font-family: inherit; }
 
   .km-mnav-item {
     flex: 1;
@@ -879,40 +834,33 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    padding: 6px 2px;
+    gap: 4px;
+    padding: 7px 2px 6px;
     border: 0;
     background: none;
-    color: #a3a3a3;
-    font: 600 9.5px/1.1 'Inter';
-    letter-spacing: .2px;
-    border-radius: 10px;
+    color: #9d9d9d;
+    font: 600 10px/1.1 'Inter';
+    letter-spacing: .25px;
+    border-radius: 14px;
     text-decoration: none;
     cursor: pointer;
-    transition: color .2s;
+    transition: color .2s, background .2s, box-shadow .2s;
   }
   .km-mnav-item > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .km-mnav-item svg { width: 20px; height: 20px; stroke-width: 1.7; }
-  .km-mnav-item.active { color: var(--gold); }
-  .km-mnav-item.active svg { stroke-width: 2.2; }
-
-  /* Active tab: a faint glass bloom behind the lit icon */
-  .km-mnav-icon { position: relative; display: grid; place-items: center; height: 22px; }
-  .km-mnav-item.active .km-mnav-icon::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 40px;
-    height: 40px;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,157,0,.28) 0%, rgba(255,157,0,.10) 46%, rgba(255,157,0,0) 72%);
-    pointer-events: none;
+  /* Active tab: a quiet gold pill rather than a bloom */
+  .km-mnav-item.active {
+    color: var(--gold);
+    background: rgba(255,157,0,.10);
+    box-shadow: inset 0 0 0 1px rgba(255,157,0,.18);
   }
+  .km-mnav-item.active svg { stroke-width: 2.1; }
+
+  .km-mnav-icon { position: relative; display: grid; place-items: center; height: 22px; }
   .km-mnav-item.active .km-mnav-icon svg { position: relative; }
-  [data-theme="light"] .km-mnav-item.active .km-mnav-icon::before {
-    background: radial-gradient(circle, rgba(255,157,0,.24) 0%, rgba(255,157,0,.09) 46%, rgba(255,157,0,0) 72%);
+  [data-theme="light"] .km-mnav-item.active {
+    background: rgba(255,157,0,.12);
+    box-shadow: inset 0 0 0 1px rgba(224,136,0,.22);
   }
   .km-mnav-badge {
     position: absolute;
