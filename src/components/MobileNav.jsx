@@ -94,6 +94,7 @@ export default function MobileNav({ navigation = [], clientNav = [], adminNav = 
         </div>
       )}
 
+      <div className="km-mnav-dock">
       <nav className="km-mnav" aria-label="Main navigation">
         {left.map((item) => {
           const Icon = item.icon;
@@ -131,17 +132,18 @@ export default function MobileNav({ navigation = [], clientNav = [], adminNav = 
           );
         })}
 
+      </nav>
+
         <button
           type="button"
-          className={`km-mnav-item km-mnav-more ${open ? "active" : ""}`}
+          className={`km-mnav-more ${open ? "active" : ""}`}
           onClick={() => setOpen((current) => !current)}
           aria-expanded={open}
           aria-label="More"
         >
-          <span className="km-mnav-icon">{open ? <X /> : <Menu />}</span>
-          <span>More</span>
+          {open ? <X /> : <Menu />}
         </button>
-      </nav>
+      </div>
     </>
   );
 }

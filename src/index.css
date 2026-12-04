@@ -701,7 +701,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .km-app option { background: #1a1a1a !important; color: var(--ink) !important; }
 
 /* ===== Mobile navigation (bottom bar + more sheet) ===== */
-.km-mnav { display: none; position: fixed; }
+.km-mnav,
+.km-mnav-dock { display: none; }
 
 @keyframes kmFadeIn {
   from { opacity: 0; }
@@ -791,20 +792,30 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .km-chip-scroll .km-chip { flex-shrink: 1; font-size: 11.5px; padding: 5px 10px; }
   .km-table-wrap { -webkit-overflow-scrolling: touch; }
 
-  .km-mnav {
+  /* Floating dock: a glass pill of tabs with a separate round action button */
+  .km-mnav-dock {
     display: flex;
     position: fixed;
     left: 0;
     right: 0;
-    margin: 0 auto;
-    width: calc(100% - 28px);
-    max-width: 440px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: calc(14px + env(safe-area-inset-bottom));
     z-index: 60;
-    align-items: flex-end;
-    padding: 9px 8px 7px;
-    border-radius: 26px;
-    box-shadow: 0 20px 48px rgba(0,0,0,.52), 0 2px 8px rgba(0,0,0,.28);
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 14px;
+    pointer-events: none;
+  }
+  .km-mnav-dock > * { pointer-events: auto; }
+
+  .km-mnav {
+    display: flex;
+    position: relative;
+    align-items: center;
+    gap: 2px;
+    padding: 6px;
+    border-radius: 999px;
+    box-shadow: 0 16px 38px rgba(0,0,0,.46), 0 2px 6px rgba(0,0,0,.24);
   }
   .km-mnav::before {
     content: "";
@@ -826,41 +837,64 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
   [data-theme="light"] .km-mnav-badge { border-color: #fff; }
 
-  .km-mnav-more { font-family: inherit; }
+  .km-mnav-more {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.10);
+    background: rgba(26,26,26,.78);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 14px 32px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.10);
+  }
+  .km-mnav-more svg { width: 20px; height: 20px; stroke-width: 2; }
+  .km-mnav-more.active { background: rgba(255,255,255,.16); }
+  [data-theme="light"] .km-mnav-more {
+    background: rgba(255,255,255,.86);
+    border-color: rgba(23,19,10,.08);
+    color: #17130a;
+    box-shadow: 0 12px 28px rgba(96,84,52,.14), inset 0 1px 0 #fff;
+  }
 
   .km-mnav-item {
-    flex: 1;
-    min-width: 0;
+    flex: none;
+    width: 66px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 7px 2px 6px;
+    gap: 5px;
+    padding: 8px 4px 7px;
     border: 0;
     background: none;
-    color: #9d9d9d;
-    font: 600 10px/1.1 'Inter';
-    letter-spacing: .25px;
-    border-radius: 14px;
+    color: #c4c4c4;
+    font: 500 9.5px/1.1 'Inter';
+    letter-spacing: .1px;
+    border-radius: 18px;
     text-decoration: none;
     cursor: pointer;
     transition: color .2s, background .2s, box-shadow .2s;
   }
+  [data-theme="light"] .km-mnav-item { color: #6f675a; }
   .km-mnav-item > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .km-mnav-item svg { width: 20px; height: 20px; stroke-width: 1.7; }
   /* Active tab: a quiet gold pill rather than a bloom */
   .km-mnav-item.active {
-    color: var(--gold);
-    background: rgba(255,157,0,.10);
-    box-shadow: inset 0 0 0 1px rgba(255,157,0,.18);
+    color: #fff;
+    background: rgba(255,255,255,.12);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
   }
   .km-mnav-item.active svg { stroke-width: 2.1; }
 
   .km-mnav-icon { position: relative; display: grid; place-items: center; height: 22px; }
   .km-mnav-item.active .km-mnav-icon svg { position: relative; }
   [data-theme="light"] .km-mnav-item.active {
-    background: rgba(255,157,0,.12);
-    box-shadow: inset 0 0 0 1px rgba(224,136,0,.22);
+    color: #17130a;
+    background: rgba(23,19,10,.10);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
   }
   .km-mnav-badge {
     position: absolute;
@@ -923,7 +957,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .km-mnav-sheet .km-user-card small { max-width: none; }
 
   /* Bottom nav steps aside while a dialog or sheet is open */
-  body:has([role="dialog"][data-state="open"]) .km-mnav { display: none !important; }
+  body:has([role="dialog"][data-state="open"]) .km-mnav-dock { display: none !important; }
 }
 
 /* ===== Small-phone refinements ===== */
