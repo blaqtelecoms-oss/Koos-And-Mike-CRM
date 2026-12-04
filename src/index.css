@@ -138,13 +138,10 @@ body:has(.km-app) {
   grid-template-columns: 260px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 0;
-  background: #070b16 url("/app-bg.png") center / cover no-repeat;
+  background: var(--app-canvas);
   position: relative;
   overflow: hidden;
 }
-
-/* Trial: photographic backdrop only in dark mode — light mode keeps the canvas */
-[data-theme="light"] .km-app { background: var(--app-canvas); }
 
 
 .km-app::before {
@@ -168,9 +165,9 @@ body:has(.km-app) {
   border-radius: 0;
   padding: 22px 20px 16px;
   background:
-    radial-gradient(120% 55% at 50% -12%, rgba(255,255,255,.16), rgba(255,255,255,0) 62%),
-    linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.035) 45%, rgba(255,255,255,.06) 100%),
-    rgba(10,10,10,.58);
+    radial-gradient(120% 55% at 50% -12%, rgba(255,255,255,.11), rgba(255,255,255,0) 62%),
+    linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.015) 45%, rgba(255,255,255,.03) 100%),
+    rgba(10,10,10,.26);
   color: #f3f3f3;
   display: flex;
   flex-direction: column;
@@ -1209,9 +1206,9 @@ button, a, [role="button"] {
 [data-theme="light"] .km-sidebar {
   color: var(--sidebar-ink);
   background:
-    radial-gradient(120% 55% at 50% -12%, rgba(255,255,255,.85), rgba(255,255,255,0) 62%),
-    linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.52) 50%, rgba(255,255,255,.66) 100%),
-    rgba(255,253,248,.50);
+    radial-gradient(120% 55% at 50% -12%, rgba(255,255,255,.70), rgba(255,255,255,0) 62%),
+    linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.34) 50%, rgba(255,255,255,.46) 100%),
+    rgba(255,253,248,.24);
   -webkit-backdrop-filter: blur(42px) saturate(150%);
   backdrop-filter: blur(42px) saturate(150%);
   box-shadow:
