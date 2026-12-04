@@ -2072,31 +2072,9 @@ button, a, [role="button"] {
 .km-btn-primary:hover svg { transform: scale(1.07); }
 
 /* ===== Liquid glass — Dashboard =====
-   The panes need light behind them to read as glass, so the page carries a
-   single soft light from above that the frosted cards blur and split. */
+   The frosted panes sit on the app's normal backdrop. */
 .km-lg { position: relative; isolation: isolate; }
-.km-lg > *:not(.km-lg-ambient) { position: relative; z-index: 1; }
-
-/* A single soft light source behind the glass — feathered into the page so it
-   never shows an edge and never stops short of the top. */
-.km-lg-ambient {
-  position: absolute;
-  top: -200px;
-  left: -8px;
-  right: -8px;
-  bottom: -40px;
-  z-index: 0;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 88%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 88%);
-}
-.km-lg-ambient::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(85% 44% at 50% 16%, rgba(255,157,0,.26), rgba(255,157,0,0) 78%);
-  filter: blur(70px);
-}
+.km-lg > * { position: relative; z-index: 1; }
 
 /* Panes: translucent glass with a lit top lip and a faint prismatic rim */
 .km-lg .km-card,
@@ -2144,9 +2122,6 @@ button, a, [role="button"] {
   background: linear-gradient(150deg, rgba(255,157,0,.15), rgba(255,255,255,.05));
 }
 
-[data-theme="light"] .km-lg-ambient::before {
-  background: radial-gradient(85% 44% at 50% 16%, rgba(255,157,0,.16), rgba(255,157,0,0) 78%);
-}
 [data-theme="light"] .km-lg .km-card,
 [data-theme="light"] .km-lg .km-stat {
   border-color: rgba(255,255,255,.85);
