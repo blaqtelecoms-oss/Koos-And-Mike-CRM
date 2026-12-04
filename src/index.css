@@ -2072,30 +2072,30 @@ button, a, [role="button"] {
 .km-btn-primary:hover svg { transform: scale(1.07); }
 
 /* ===== Liquid glass — Dashboard =====
-   The panes need light behind them to read as glass, so the page carries its
-   own lit backdrop: soft warm/cool orbs that the frosted cards blur and split. */
+   The panes need light behind them to read as glass, so the page carries a
+   single soft light from above that the frosted cards blur and split. */
 .km-lg { position: relative; isolation: isolate; }
 .km-lg > *:not(.km-lg-ambient) { position: relative; z-index: 1; }
 
+/* A single soft light source behind the glass — feathered into the page so it
+   never shows an edge and never stops short of the top. */
 .km-lg-ambient {
   position: absolute;
-  inset: -30px -18px -50px;
+  top: -200px;
+  left: -8px;
+  right: -8px;
+  bottom: -40px;
   z-index: 0;
-  overflow: hidden;
   pointer-events: none;
-  border-radius: 32px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 88%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 88%);
 }
 .km-lg-ambient::before {
   content: "";
   position: absolute;
-  inset: -12%;
-  background:
-    radial-gradient(46% 40% at 22% 10%, rgba(255,157,0,.55), transparent 70%),
-    radial-gradient(40% 36% at 84% 8%, rgba(96,158,255,.42), transparent 72%),
-    radial-gradient(48% 40% at 62% 62%, rgba(255,205,150,.26), transparent 74%),
-    radial-gradient(42% 36% at 16% 78%, rgba(168,132,255,.28), transparent 72%),
-    radial-gradient(60% 40% at 50% 40%, rgba(255,255,255,.10), transparent 76%);
-  filter: blur(54px) saturate(135%);
+  inset: 0;
+  background: radial-gradient(85% 44% at 50% 16%, rgba(255,157,0,.26), rgba(255,157,0,0) 78%);
+  filter: blur(70px);
 }
 
 /* Panes: translucent glass with a lit top lip and a faint prismatic rim */
@@ -2144,7 +2144,9 @@ button, a, [role="button"] {
   background: linear-gradient(150deg, rgba(255,157,0,.15), rgba(255,255,255,.05));
 }
 
-[data-theme="light"] .km-lg-ambient::before { opacity: .55; }
+[data-theme="light"] .km-lg-ambient::before {
+  background: radial-gradient(85% 44% at 50% 16%, rgba(255,157,0,.16), rgba(255,157,0,0) 78%);
+}
 [data-theme="light"] .km-lg .km-card,
 [data-theme="light"] .km-lg .km-stat {
   border-color: rgba(255,255,255,.85);
