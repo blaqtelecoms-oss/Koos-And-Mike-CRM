@@ -1,16 +1,27 @@
 import "./client.css";
+import { useLayoutEffect } from "react";
 import { PUBLIC_ASSETS } from "@/lib/supabaseUrl";
 import { ChevronRight, MessageCircle } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import ClientSidebar, { clientSectionLabel } from "@/components/client/ClientSidebar";
 import ClientMobileNav from "@/components/client/ClientMobileNav";
-import ThemeToggle from "@/components/ThemeToggle";
 
 const WHATSAPP = "https://wa.me/27640815974";
 
 export default function ClientLayout({ children }) {
   const { pathname } = useLocation();
   const section = clientSectionLabel(pathname);
+
+  // The client portal is dark only — lock the theme while it is mounted.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previous = root.getAttribute("data-theme");
+    root.setAttribute("data-theme", "dark");
+    return () => {
+      if (previous) root.setAttribute("data-theme", previous);
+      else root.removeAttribute("data-theme");
+    };
+  }, []);
 
   return (
     <div className="km-client km-app">
@@ -46,7 +57,6 @@ export default function ClientLayout({ children }) {
               <MessageCircle style={{ width: 17, height: 17, strokeWidth: 1.7 }} />
               <span className="km-pill-name">WhatsApp</span>
             </a>
-            <ThemeToggle />
           </div>
         </div>
 
