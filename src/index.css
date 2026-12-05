@@ -1421,7 +1421,7 @@ button, a, [role="button"] {
   border-right: 1px solid rgba(15,23,32,.07);
   background-image:
     linear-gradient(180deg, rgba(253,254,255,.8), rgba(247,249,252,.72)),
-    url("/wa-chat-bg.png");
+    url("/wa-chat-bg.webp");
   background-size: auto, 340px auto;
   background-repeat: repeat;
   -webkit-backdrop-filter: blur(30px) saturate(160%);
@@ -1518,7 +1518,7 @@ button, a, [role="button"] {
 .wa-thread {
   display: flex; flex-direction: column; min-width: 0;
   background-color: #ecebe8;
-  background-image: url("/wa-chat-bg.png");
+  background-image: url("/wa-chat-bg.webp");
   background-size: 340px auto;
   background-repeat: repeat;
 }
@@ -1615,7 +1615,7 @@ button, a, [role="button"] {
 .wa-fail { display: block; margin-top: 3px; font-size: 10px; line-height: 1.4; color: #b91c1c; }
 .wa-bubble.out .wa-fail { color: #ffe4e6; }
 
-.wa-quick { display: flex; gap: 6px; padding: 8px 14px 0; overflow-x: auto; scrollbar-width: none; }
+.wa-quick { display: flex; gap: 8px; padding: 10px 14px 0; overflow-x: auto; scrollbar-width: none; }
 .wa-quick::-webkit-scrollbar { display: none; }
 .wa-quick-chip {
   flex-shrink: 0; padding: 6px 11px; border-radius: 999px;
@@ -1629,7 +1629,7 @@ button, a, [role="button"] {
 .wa-composer {
   position: relative;
   display: flex; align-items: flex-end; gap: 6px;
-  margin: 0 14px 14px; padding: 6px;
+  margin: 12px 14px 14px; padding: 6px;
   border-radius: 999px;
   background: rgba(255,255,255,.72);
   border: 1px solid rgba(255,255,255,.92);
@@ -1677,7 +1677,8 @@ button, a, [role="button"] {
   .wa-thread-head { padding: 13px 18px; }
   .wa-messages { padding: 20px 20px 12px; gap: 10px; }
   .wa-bubble { max-width: 72%; }
-  .wa-composer { margin: 0 16px 16px; }
+  .wa-quick { padding: 10px 16px 0; }
+  .wa-composer { margin: 12px 16px 16px; }
 }
 
 /* Mobile: the thread becomes the full-screen overlay */
@@ -1703,10 +1704,10 @@ button, a, [role="button"] {
   .wa-messages { max-height: none; padding: 14px 12px; }
   .wa-line { max-width: 88%; }
   .wa-bubble { max-width: 84%; }
-  .wa-quick { padding: 8px 12px 0; }
+  .wa-quick { padding: 10px 10px 0; }
   /* The full-screen thread keeps the floating dock in view, so the composer
      floats just above it instead of underneath. */
-  .wa-composer { margin: 0 10px calc(86px + env(safe-area-inset-bottom)); padding: 6px; }
+  .wa-composer { margin: 12px 10px calc(86px + env(safe-area-inset-bottom)); padding: 6px; }
   .wa-emoji { bottom: calc(58px + 86px + env(safe-area-inset-bottom)); }
 }
 
