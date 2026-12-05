@@ -317,7 +317,7 @@ export default function WhatsApp() {
   }, [recording]);
 
   return (
-    <div className={`wa-page ${tab === "inbox" && conversations.length > 0 ? "wa-bleed" : ""}`}>
+    <div className={`wa-page ${tab === "inbox" && conversations.length > 0 ? "wa-bleed" : ""} ${threadOpen ? "wa-thread-open" : ""}`}>
       {tab !== "inbox" && (
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
           <span className={`km-chip ${tab === "broadcast" ? "active" : ""}`} onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>

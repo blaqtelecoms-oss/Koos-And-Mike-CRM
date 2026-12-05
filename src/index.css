@@ -1706,10 +1706,14 @@ button, a, [role="button"] {
   .wa-line { max-width: 88%; }
   .wa-bubble { max-width: 84%; }
   .wa-quick { padding: 10px 10px 0; }
-  /* The full-screen thread keeps the floating dock in view, so the composer
-     floats just above it instead of underneath. */
+  /* The chat list keeps the floating dock, so the composer floats above it. */
   .wa-composer { margin: 12px 10px calc(86px + env(safe-area-inset-bottom)); padding: 6px; }
   .wa-emoji { bottom: calc(58px + 86px + env(safe-area-inset-bottom)); }
+  /* An open conversation takes the whole screen: the dock steps aside and the
+     composer drops back to the bottom edge. */
+  .km-app:has(.wa-page.wa-thread-open) .km-mnav { display: none; }
+  .km-app:has(.wa-page.wa-thread-open) .wa-composer { margin-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .km-app:has(.wa-page.wa-thread-open) .wa-emoji { bottom: calc(58px + 12px + env(safe-area-inset-bottom)); }
 }
 
 /* ===== Liquid glass =====
