@@ -37,6 +37,7 @@ export default function WhatsApp() {
   const messagesRef = useRef(null);
   const threadRef = useRef(null);
   const inputRef = useRef(null);
+  const searchRef = useRef(null);
   const focusPending = useRef(false);
   const recorderRef = useRef(null);
   const chunksRef = useRef([]);
@@ -402,9 +403,14 @@ export default function WhatsApp() {
               </div>
               <div className="wa-list-title">Chats <span>{conversations.length}</span></div>
             </div>
-            <div className="wa-search">
+            <div className="wa-search" onClick={() => searchRef.current?.focus()}>
               <Search style={{ width: 14, height: 14 }} />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search conversations" />
+              <input
+                ref={searchRef}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search conversations"
+              />
             </div>
             <div className="wa-list-scroll">
               {visibleConversations.length === 0 ? (
