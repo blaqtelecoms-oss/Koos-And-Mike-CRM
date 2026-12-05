@@ -245,15 +245,17 @@ export default function WhatsApp() {
         <div className="wa-inbox">
           <div className="wa-list">
             <div className="wa-list-head">
-              <div className="wa-list-title">Chats <span>{conversations.length}</span></div>
-              <div className="wa-view-tabs">
-                <button type="button" className="wa-view-tab" title="Send to leads" aria-label="Send to leads" onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>
-                  <Users style={{ width: 14, height: 14 }} />
-                </button>
-                <button type="button" className="wa-view-tab active" title="Conversations" aria-label="Conversations">
-                  <Inbox style={{ width: 14, height: 14 }} />
-                </button>
+              <div className="wa-head-top">
+                <div className="wa-head-actions">
+                  <button type="button" className="wa-glass-btn active" title="Conversations" aria-label="Conversations">
+                    <Inbox />
+                  </button>
+                  <button type="button" className="wa-glass-btn wa-glass-green" title="Send to leads" aria-label="Send to leads" onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>
+                    <Users />
+                  </button>
+                </div>
               </div>
+              <div className="wa-list-title">Chats <span>{conversations.length}</span></div>
             </div>
             <div className="wa-search">
               <Search style={{ width: 14, height: 14 }} />
@@ -308,6 +310,22 @@ export default function WhatsApp() {
                 {active.thread.map((item, index) => {
                   const day = moment(item.created_at).format("DD MMM YYYY");
                   const prevDay = index > 0 ? moment(active.thread[index - 1].created_at).format("DD MMM YYYY") : null;
+                  const bubble = (
+                    <div className={`wa-bubble ${item.direction === "out" ? "out" : "in"}`}>
+                      {item.body}
+                      <span className="wa-time">
+                        {moment(item.created_at).format("HH:mm")}
+                        {item.direction === "out" && item.status !== "failed" && (
+                          item.status === "delivered" || item.status === "read"
+                            ? <CheckCheck className={`wa-tick ${item.status === "read" ? "read" : ""}`} />
+                            : <Check className="wa-tick" />
+                        )}
+                      </span>
+                      {item.status === "failed" && item.error && (
+                        <span className="wa-fail">{item.error}</span>
+                      )}
+                    </div>
+                  );
                   return (
                     <Fragment key={item.id}>
                       {day !== prevDay && (
@@ -315,20 +333,12 @@ export default function WhatsApp() {
                           {moment(item.created_at).calendar(null, { sameDay: "[Today]", lastDay: "[Yesterday]", lastWeek: "dddd", sameElse: "DD MMM YYYY" })}
                         </div>
                       )}
-                      <div className={`wa-bubble ${item.direction === "out" ? "out" : "in"}`}>
-                        {item.body}
-                        <span className="wa-time">
-                          {moment(item.created_at).format("HH:mm")}
-                          {item.direction === "out" && item.status !== "failed" && (
-                            item.status === "delivered" || item.status === "read"
-                              ? <CheckCheck className={`wa-tick ${item.status === "read" ? "read" : ""}`} />
-                              : <Check className="wa-tick" />
-                          )}
-                        </span>
-                        {item.status === "failed" && item.error && (
-                          <span className="wa-fail">{item.error}</span>
-                        )}
-                      </div>
+                      {item.direction === "out" ? bubble : (
+                        <div className="wa-line in">
+                          <Avatar name={active.lead?.lead_name || active.phone} size={26} />
+                          {bubble}
+                        </div>
+                      )}
                     </Fragment>
                   );
                 })}
