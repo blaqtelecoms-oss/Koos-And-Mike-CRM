@@ -22,11 +22,8 @@ export default function MobileNav({ navigation = [], clientNav = [], adminNav = 
     .map((name) => navigation.find((item) => item.name === name))
     .filter(Boolean);
   const rest = navigation.filter((item) => !PRIMARY_PAGES.includes(item.name));
-  const home = primary.find((item) => item.page === "Dashboard") || primary[0];
-  const side = primary.filter((item) => item !== home);
-  const left = side.slice(0, 2);
-  const right = side.slice(2);
-  const HomeIcon = home?.icon;
+  const left = primary.slice(0, 2);
+  const right = primary.slice(2);
 
   const groups = [
     { label: "Workspace", items: rest },
@@ -122,7 +119,7 @@ export default function MobileNav({ navigation = [], clientNav = [], adminNav = 
             {right.map(renderTab)}
             <button
               type="button"
-              className={`km-mnav-tab km-mnav-more ${open ? "active" : ""}`}
+              className={`km-mnav-more ${open ? "active" : ""}`}
               onClick={() => setOpen((current) => !current)}
               aria-expanded={open}
               aria-label="More"
@@ -131,17 +128,6 @@ export default function MobileNav({ navigation = [], clientNav = [], adminNav = 
               {open ? <X /> : <Menu />}
             </button>
           </nav>
-
-          {home && (
-            <Link
-              to={href(home)}
-              className={`km-mnav-home ${isActive(home) ? "active" : ""}`}
-              aria-label={home.name}
-              title={home.name}
-            >
-              {HomeIcon && <HomeIcon />}
-            </Link>
-          )}
         </div>
       </div>
     </>

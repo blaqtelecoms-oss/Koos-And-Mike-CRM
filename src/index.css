@@ -2191,8 +2191,8 @@ button, a, [role="button"] {
     display: flex;
     position: relative;
     align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
+    gap: 4px;
+    padding: 6px 10px;
     border-radius: 999px;
     background: none;
     box-shadow: var(--lg-shadow);
@@ -2210,32 +2210,32 @@ button, a, [role="button"] {
     box-shadow: var(--lg-depth);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     backdrop-filter: blur(24px) saturate(180%);
-    -webkit-mask: radial-gradient(circle 37px at 50% 0, transparent 36px, #000 37px);
-    mask: radial-gradient(circle 37px at 50% 0, transparent 36px, #000 37px);
+    -webkit-mask: radial-gradient(circle 30px at 50% 0, transparent 29px, #000 30px);
+    mask: radial-gradient(circle 30px at 50% 0, transparent 29px, #000 30px);
     pointer-events: none;
   }
   .km-mnav-dock .km-mnav::after { content: none !important; display: none !important; }
 
-  .km-mnav-gap { width: 64px; height: 1px; flex: none; }
+  .km-mnav-gap { width: 62px; height: 1px; flex: none; }
 
   .km-app .km-mnav-tab {
     position: relative;
     flex: none;
     box-shadow: none;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     display: grid;
     place-items: center;
     padding: 0;
     border: 0;
-    border-radius: 15px;
+    border-radius: 14px;
     background: none;
     color: var(--ink);
     cursor: pointer;
     text-decoration: none;
     transition: background .18s, color .18s;
   }
-  .km-app .km-mnav-tab svg { width: 23px; height: 23px; stroke-width: 1.8; }
+  .km-app .km-mnav-tab svg { width: 21px; height: 21px; stroke-width: 1.8; }
   .km-app .km-mnav-tab.active { background: rgba(255,255,255,.18); color: var(--ink); }
   .km-app .km-mnav-tab:active { background: rgba(255,255,255,.12); }
 
@@ -2256,29 +2256,32 @@ button, a, [role="button"] {
     box-shadow: none;
   }
 
-  .km-mnav-home {
+  /* The raised centre pill is the "More" menu */
+  .km-app .km-mnav-more {
     position: absolute;
     left: 50%;
-    top: -28px;
+    top: -25px;
     transform: translateX(-50%);
-    width: 56px;
-    height: 56px;
+    z-index: 2;
+    width: 50px;
+    height: 50px;
     display: grid;
     place-items: center;
+    padding: 0;
     border-radius: 50%;
     background: var(--lg-surface);
     border: 1px solid var(--lg-rim-bright);
     color: var(--ink);
-    text-decoration: none;
+    cursor: pointer;
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     backdrop-filter: blur(20px) saturate(180%);
-    box-shadow: var(--lg-depth), 0 14px 28px rgba(0,0,0,.35);
+    box-shadow: var(--lg-depth), 0 12px 24px rgba(0,0,0,.35);
   }
-  .km-mnav-home svg { width: 24px; height: 24px; stroke-width: 1.7; }
-  .km-mnav-home.active { box-shadow: inset 0 0 0 1.5px var(--lg-rim-bright), var(--lg-depth), 0 14px 28px rgba(0,0,0,.35); }
+  .km-app .km-mnav-more svg { width: 20px; height: 20px; stroke-width: 2; }
+  .km-app .km-mnav-more.active { background: var(--lg-surface); box-shadow: inset 0 0 0 1.5px var(--lg-rim-bright), var(--lg-depth), 0 12px 24px rgba(0,0,0,.35); }
 
   [data-theme="light"] .km-app .km-mnav-tab.active { background: rgba(23,19,10,.10); }
   [data-theme="light"] .km-app .km-mnav-tab:active { background: rgba(23,19,10,.07); }
-  [data-theme="light"] .km-mnav-home { box-shadow: var(--lg-depth), 0 14px 28px rgba(96,84,52,.18); }
-  [data-theme="light"] .km-mnav-home.active { box-shadow: inset 0 0 0 1.5px var(--lg-rim-bright), var(--lg-depth), 0 14px 28px rgba(96,84,52,.18); }
+  [data-theme="light"] .km-app .km-mnav-more { box-shadow: var(--lg-depth), 0 12px 24px rgba(96,84,52,.18); }
+  [data-theme="light"] .km-app .km-mnav-more.active { box-shadow: inset 0 0 0 1.5px var(--lg-rim-bright), var(--lg-depth), 0 12px 24px rgba(96,84,52,.18); }
 }
