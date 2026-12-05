@@ -11,6 +11,11 @@
   --kc-line: var(--line);
   --kc-line-strong: var(--glass-border);
   --kc-accent-ink: var(--gold-light);
+  /* App-bar blues used by the phone header and the home hero */
+  --kc-navy-1: #12386b;
+  --kc-navy-2: #0a2246;
+  --kc-navy-3: #06152b;
+  --kc-sheet: #0a0d13;
 }
 
 [data-theme="light"] .km-client {
@@ -72,6 +77,65 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* ===== App bar — brand + two round actions ===== */
+.kc-head-actions { gap: 8px; }
+
+.kc-head-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(255, 255, 255, .16);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background .18s, border-color .18s, transform .18s;
+}
+.kc-head-btn:hover { background: rgba(255, 255, 255, .16); border-color: rgba(214, 173, 102, .42); }
+.kc-head-btn:active { transform: scale(.94); }
+.kc-head-btn svg { width: 18px; height: 18px; stroke-width: 1.8; }
+
+.kc-head-dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  box-shadow: 0 0 0 2px #0c2a52;
+}
+
+/* On phones the bar turns into the dark-blue app header that the hero continues */
+@media (max-width: 900px) {
+  .km-client .km-topbar {
+    margin: 0 -16px;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    background: linear-gradient(180deg, var(--kc-navy-1) 0%, var(--kc-navy-2) 100%);
+    border-bottom: 0;
+  }
+  .km-client .km-topbar-brand b {
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    font-size: 14.5px;
+  }
+  .km-client .km-topbar-brand small { color: rgba(255, 255, 255, .55); }
+  .km-client .km-topbar-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+  }
+  .km-client .km-topbar-logo img { width: 26px; height: 26px; }
+  .km-client .kc-head-btn { width: 36px; height: 36px; }
+  .km-client .kc-head-dot { box-shadow: 0 0 0 2px #10315c; }
 }
 
 /* Page content gets the same breath under the breadcrumb bar as the admin pages */

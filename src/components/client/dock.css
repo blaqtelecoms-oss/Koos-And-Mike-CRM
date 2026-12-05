@@ -1,0 +1,75 @@
+/* ============================================================
+   Client portal phone dock — labelled tabs either side of a
+   raised centre action, sitting on the liquid-glass pill.
+   ============================================================ */
+
+@media (max-width: 900px) {
+  .km-client.km-app .km-mnav {
+    padding: 7px 8px;
+    gap: 2px;
+  }
+
+  .km-client.km-app .km-mnav-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border-radius: 16px;
+    background: none;
+    color: rgba(255, 255, 255, .62);
+    font: 500 8.5px/1.1 'Inter', system-ui, sans-serif;
+    text-decoration: none;
+    transition: background .18s, color .18s, transform .18s;
+  }
+  .km-client.km-app .km-mnav-tab svg { width: 20px; height: 20px; stroke-width: 1.8; }
+  .km-client.km-app .km-mnav-tab:active { transform: scale(.94); }
+  .km-client.km-app .km-mnav-tab.active {
+    background: rgba(214, 173, 102, .16);
+    color: var(--gold-light);
+  }
+  .km-client.km-app .km-mnav-tab.active svg { stroke-width: 2.1; }
+
+  .kc-dock-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: .1px;
+  }
+
+  .km-client.km-app .km-mnav-gap { width: 62px; }
+
+  /* Raised centre action — the "+" of the app */
+  .km-client.km-app .kc-dock-fab {
+    position: absolute;
+    left: 50%;
+    top: -25px;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, var(--gold-light), var(--gold) 48%, var(--gold-deep));
+    border: 1px solid rgba(255, 255, 255, .38);
+    color: #1a1300;
+    text-decoration: none;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, .45), 0 6px 16px rgba(214, 173, 102, .3), inset 0 1px 0 rgba(255, 255, 255, .5);
+    transition: transform .18s, box-shadow .18s;
+  }
+  .km-client.km-app .kc-dock-fab:hover { transform: translateX(-50%) scale(1.04); }
+  .km-client.km-app .kc-dock-fab:active { transform: translateX(-50%) scale(.95); }
+  .km-client.km-app .kc-dock-fab svg { width: 24px; height: 24px; stroke-width: 2.2; }
+
+  /* Notch cut for the bigger centre button */
+  .km-client.km-app .km-mnav-dock .km-mnav::before {
+    -webkit-mask: radial-gradient(circle 34px at 50% 0, transparent 33px, #000 34px);
+    mask: radial-gradient(circle 34px at 50% 0, transparent 33px, #000 34px);
+  }
+}

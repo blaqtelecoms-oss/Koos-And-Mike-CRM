@@ -1,28 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight, BadgeCheck, Car, ChevronLeft, ChevronRight, MessageCircle,
-  RefreshCw, Search, ShieldCheck, Star,
-} from "lucide-react";
+import { ArrowRight, Car, RefreshCw, Search } from "lucide-react";
 import VehicleImage from "@/components/VehicleImage";
-import { formatVehiclePrice } from "@/lib/vehicleOptions";
 
-const WHATSAPP = "https://wa.me/27640815974";
 const AUTOPLAY_MS = 7000;
-const pad = (value) => String(value).padStart(2, "0");
 
 const CAR_COPY = [
   {
     kicker: "Welcome to the K&M app",
-    short: "Welcome",
     tag: "Featured stock",
     title: <>Find your next car,<br /><em>right here.</em></>,
-    body: "Browse live stock, register your interest, trade in your car or ask us to source one — everything happens inside the app.",
+    body: "Browse live stock, register your interest, trade in your car or ask us to source one — all in the app.",
     cta: { label: "Browse vehicles", to: "/ClientInventory" },
   },
   {
     kicker: "Just landed",
-    short: "Just landed",
     tag: "Just landed",
     title: <>New arrivals,<br /><em>before anyone else.</em></>,
     body: "Every car is checked, photographed and priced the moment it reaches the floor — then it lands here first.",
@@ -30,7 +22,6 @@ const CAR_COPY = [
   },
   {
     kicker: "Finance in-house",
-    short: "Finance",
     tag: "Finance available",
     title: <>One team,<br /><em>from first look to keys.</em></>,
     body: "Finance, trade-in and paperwork are all arranged under one roof, so you can drive away sooner.",
@@ -43,82 +34,21 @@ const SERVICE_SLIDES = [
     kind: "service",
     key: "trade-in",
     kicker: "Trade-in service",
-    short: "Trade-in",
     title: <>Your car is worth<br /><em>more than a trade.</em></>,
     body: "Send us the details and we'll come back with a fair, no-obligation offer — settled and swapped in one visit.",
     cta: { label: "Value my trade-in", to: "/ClientTradeIn" },
     icon: RefreshCw,
-    note: "No obligation · Settlement handled",
-    points: [
-      { icon: BadgeCheck, label: "Fair, market-related offer" },
-      { icon: ShieldCheck, label: "Settlement and paperwork handled" },
-    ],
   },
   {
     kind: "service",
     key: "sourcing",
     kicker: "Vehicle sourcing",
-    short: "Sourcing",
     title: <>Can't find it?<br /><em>We'll source it.</em></>,
     body: "Tell us the car you're after — spec, budget, colour — and our buyers will track one down for you.",
     cta: { label: "Request a car", to: "/ClientCarRequest" },
     icon: Search,
-    note: "Nationwide search · No fee to ask",
-    points: [
-      { icon: Car, label: "Access to dealer networks" },
-      { icon: BadgeCheck, label: "Inspected before you commit" },
-    ],
   },
 ];
-
-const INTRO_POINTS = [
-  { icon: Car, label: "Live stock, updated daily" },
-  { icon: ShieldCheck, label: "Finance arranged in-house" },
-];
-
-function CarVisual({ slide }) {
-  const { vehicle } = slide;
-  const title = vehicle.title || [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" ");
-  const specs = [
-    vehicle.mileage ? `${Number(vehicle.mileage).toLocaleString()} km` : null,
-    vehicle.transmission,
-    vehicle.fuel,
-  ].filter(Boolean);
-
-  return (
-    <Link to={`/ClientInventory/${vehicle.id}`} className="kc-stage-car" aria-label={`View ${title}`}>
-      <div className="kc-stage-car-media">
-        <VehicleImage src={vehicle.images?.[0]} alt={title} />
-        <span className="kc-stage-tag">{slide.tag || slide.kicker}</span>
-        <span className="kc-stage-car-go" aria-hidden="true"><ArrowRight /></span>
-      </div>
-      <div className="kc-stage-car-body">
-        <div className="kc-stage-car-info">
-          <b>{title}</b>
-          <small>{specs.join(" · ") || vehicle.stand || "In stock"}</small>
-        </div>
-        <span className="kc-stage-price">{formatVehiclePrice(vehicle.price)}</span>
-      </div>
-    </Link>
-  );
-}
-
-function ServiceVisual({ slide }) {
-  const Icon = slide.icon || Car;
-  const points = slide.points || INTRO_POINTS;
-
-  return (
-    <div className="kc-stage-service">
-      <span className="kc-stage-orb"><Icon /></span>
-      <div className="kc-stage-points">
-        {points.map(({ icon: PointIcon, label }) => (
-          <span key={label} className="kc-stage-point"><PointIcon />{label}</span>
-        ))}
-      </div>
-      <span className="kc-stage-note">{slide.note || "Koos & Mike Cars · Client portal"}</span>
-    </div>
-  );
-}
 
 export default function ClientHero({ vehicles = [] }) {
   const slides = useMemo(() => {
@@ -138,7 +68,6 @@ export default function ClientHero({ vehicles = [] }) {
 
   const count = slides.length;
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const touchStart = useRef(null);
 
   useEffect(() => {
@@ -146,17 +75,18 @@ export default function ClientHero({ vehicles = [] }) {
   }, [count]);
 
   useEffect(() => {
-    if (paused || count < 2) return undefined;
+    if (count < 2) return undefined;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
     const timer = setTimeout(() => setIndex((current) => (current + 1) % count), AUTOPLAY_MS);
     return () => clearTimeout(timer);
-  }, [index, paused, count]);
+  }, [index, count]);
 
-  const go = useCallback((delta) => {
-    setIndex((current) => ((current + delta) % count + count) % count);
-  }, [count]);
-
-  const slide = slides[index];
+  const slide = slides[index] || slides[0];
+  const vehicle = slide.vehicle;
+  const title = vehicle
+    ? vehicle.title || [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" ")
+    : "";
+  const ArtIcon = slide.icon || Car;
 
   const onTouchStart = (event) => {
     touchStart.current = event.touches[0]?.clientX ?? null;
@@ -166,84 +96,52 @@ export default function ClientHero({ vehicles = [] }) {
     if (touchStart.current == null) return;
     const delta = (event.changedTouches[0]?.clientX ?? touchStart.current) - touchStart.current;
     touchStart.current = null;
-    if (Math.abs(delta) > 45) go(delta < 0 ? 1 : -1);
+    if (Math.abs(delta) > 45) {
+      setIndex((current) => (current + (delta < 0 ? 1 : -1) + count) % count);
+    }
   };
 
   return (
     <section
-      className={`kc-stage${paused ? " is-paused" : ""}`}
+      className="kc-app-hero"
       aria-roledescription="carousel"
       aria-label="Featured cars and services"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <span className="kc-stage-sheen" aria-hidden="true" />
-
-      <div className="kc-stage-body">
-        <div
-          key={`copy-${slide.key}`}
-          className="kc-stage-copy"
-          role="group"
-          aria-roledescription="slide"
-          aria-label={`${index + 1} of ${count}`}
-        >
-          <div className="kc-eyebrow kc-stage-eyebrow">{slide.kicker}</div>
+      <div className="kc-app-hero-body">
+        <div key={`copy-${slide.key}`} className="kc-app-hero-copy">
+          <span className="kc-app-hero-kicker">{slide.kicker}</span>
           <h1>{slide.title}</h1>
           <p>{slide.body}</p>
-
-          <div className="kc-hero-actions kc-stage-actions">
-            <Link to={slide.cta.to} className="km-btn-primary">
-              {slide.cta.label} <ArrowRight />
-            </Link>
-            <a className="km-btn-secondary" href={WHATSAPP} target="_blank" rel="noreferrer">
-              <MessageCircle /> Chat to us
-            </a>
-          </div>
-
-          <div className="kc-hero-meta kc-stage-meta">
-            <span><Star /> <b>4.98</b> from 325 reviews</span>
-            <span><ShieldCheck /> Finance arranged in-house</span>
-          </div>
+          <Link className="kc-app-hero-cta" to={slide.cta.to}>
+            {slide.cta.label} <ArrowRight />
+          </Link>
         </div>
 
-        <div key={`visual-${slide.key}`} className="kc-stage-visual">
-          {slide.kind === "car" ? <CarVisual slide={slide} /> : <ServiceVisual slide={slide} />}
+        <div key={`art-${slide.key}`} className="kc-app-hero-art">
+          {vehicle ? (
+            <Link to={`/ClientInventory/${vehicle.id}`} aria-label={`View ${title}`}>
+              <VehicleImage src={vehicle.images?.[0]} alt={title} />
+            </Link>
+          ) : (
+            <span className="kc-app-hero-orb"><ArtIcon /></span>
+          )}
         </div>
       </div>
 
-      <div className="kc-stage-foot">
-        <div className="kc-stage-progress" aria-hidden="true">
-          <i key={`progress-${index}`} style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />
-        </div>
-
-        <div className="kc-stage-dots">
+      <div className="kc-app-hero-foot">
+        <div className="kc-app-hero-dots">
           {slides.map((entry, i) => (
             <button
               key={entry.key}
               type="button"
-              className={`kc-stage-dot${i === index ? " active" : ""}`}
+              className={`kc-app-hero-dot${i === index ? " active" : ""}`}
               onClick={() => setIndex(i)}
               aria-label={`Show slide ${i + 1}: ${entry.kicker}`}
               aria-current={i === index ? "true" : undefined}
-            >
-              <span className="kc-dot-full">{entry.kicker}</span>
-              <span className="kc-dot-short">{entry.short || entry.kicker}</span>
-            </button>
+            />
           ))}
-        </div>
-
-        <div className="kc-stage-arrows">
-          <button type="button" onClick={() => go(-1)} aria-label="Previous slide">
-            <ChevronLeft />
-          </button>
-          <span className="kc-stage-count">{pad(index + 1)}<i>/</i>{pad(count)}</span>
-          <button type="button" onClick={() => go(1)} aria-label="Next slide">
-            <ChevronRight />
-          </button>
         </div>
       </div>
     </section>

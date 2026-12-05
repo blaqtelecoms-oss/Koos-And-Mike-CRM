@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, ExternalLink } from "lucide-react";
+import { Home, Car, RefreshCw, Menu, X, Plus, ExternalLink } from "lucide-react";
 import { PUBLIC_ASSETS } from "@/lib/supabaseUrl";
 import { CLIENT_NAV, isClientNavActive } from "@/components/client/clientNav";
+import "@/components/client/dock.css";
 
-// Phone navigation — the same structure as the admin portal: two tabs either
-// side of a raised button that opens the full page sheet.
-const PRIMARY = ["/ClientPortal", "/ClientInventory", "/ClientRegister", "/ClientTradeIn"];
+// Phone dock: two tabs either side of a raised action button, plus the sheet.
+const PRIMARY = [
+  { label: "Home", path: "/ClientPortal", icon: Home },
+  { label: "Vehicles", path: "/ClientInventory", icon: Car },
+  { label: "Trade-In", path: "/ClientTradeIn", icon: RefreshCw },
+];
 
 export default function ClientMobileNav() {
   const [open, setOpen] = useState(false);
@@ -16,11 +20,8 @@ export default function ClientMobileNav() {
     setOpen(false);
   }, [pathname]);
 
-  const primary = PRIMARY
-    .map((path) => CLIENT_NAV.find((item) => item.path === path))
-    .filter(Boolean);
-  const left = primary.slice(0, 2);
-  const right = primary.slice(2);
+  const left = PRIMARY.slice(0, 2);
+  const right = PRIMARY.slice(2);
   const isActive = (item) => isClientNavActive(item.path, pathname);
 
   const tab = (item) => {
@@ -34,6 +35,7 @@ export default function ClientMobileNav() {
         title={item.label}
       >
         <Icon />
+        <span className="kc-dock-label">{item.label}</span>
       </Link>
     );
   };
@@ -98,14 +100,19 @@ export default function ClientMobileNav() {
             {right.map(tab)}
             <button
               type="button"
-              className={`km-mnav-more ${open ? "active" : ""}`}
+              className={`km-mnav-tab kc-dock-more ${open ? "active" : ""}`}
               onClick={() => setOpen((current) => !current)}
               aria-expanded={open}
               aria-label="More"
               title="More"
             >
               {open ? <X /> : <Menu />}
+              <span className="kc-dock-label">More</span>
             </button>
+
+            <Link to="/ClientCarRequest" className="kc-dock-fab" aria-label="Request a car" title="Request a car">
+              <Plus />
+            </Link>
           </nav>
         </div>
       </div>
