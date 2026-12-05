@@ -1133,12 +1133,13 @@
   .kc-stage-orb svg { width: 23px; height: 23px; }
   .kc-stage-foot { flex-wrap: wrap; gap: 12px; padding: 0 18px 16px; }
   .kc-stage-progress { order: 3; flex-basis: 100%; }
-  .kc-stage-dots { order: 1; flex: 1; gap: 2px; overflow-x: auto; scrollbar-width: none; }
-  .kc-stage-dots::-webkit-scrollbar { display: none; }
-  .kc-stage-dot { padding: 0 7px; }
+  .kc-stage-dots { order: 1; flex: 1 1 auto; gap: 2px; min-width: 0; overflow: visible; }
+  .kc-stage-dot { padding: 0 4px; }
+  .kc-stage-dot.active { padding: 0 9px; }
   .kc-stage-dot .kc-dot-full { display: none; }
-  .kc-stage-dot.active .kc-dot-short { display: inline; font-size: 9px; letter-spacing: .5px; }
-  .kc-stage-arrows { order: 2; margin-left: 0; }
+  .kc-stage-dot.active .kc-dot-short { display: inline; font-size: 9px; letter-spacing: .4px; }
+  .kc-stage-arrows { order: 2; margin-left: 0; flex-shrink: 0; gap: 6px; }
+  .kc-stage-count { font-size: 10px; letter-spacing: .5px; }
 
   .kc-tiles { grid-template-columns: 1fr 1fr; gap: 11px; }
   .kc-tile { padding: 15px 13px; gap: 11px; border-radius: 18px; }
