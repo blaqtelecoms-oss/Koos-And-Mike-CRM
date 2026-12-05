@@ -270,7 +270,14 @@ export default function WhatsApp() {
                   <div className="wa-row-body">
                     <div className="wa-row-top">
                       <span className="wa-row-name">{conversation.lead?.lead_name || `+${conversation.phone}`}</span>
-                      <span className="wa-row-time">{moment(conversation.last.created_at).format("HH:mm")}</span>
+                      <span className="wa-row-time">
+                        {conversation.last.direction === "out" && conversation.last.status !== "failed" && (
+                          conversation.last.status === "delivered" || conversation.last.status === "read"
+                            ? <CheckCheck className={`wa-tick ${conversation.last.status === "read" ? "read" : ""}`} />
+                            : <Check className="wa-tick" />
+                        )}
+                        {moment(conversation.last.created_at).format("HH:mm")}
+                      </span>
                     </div>
                     <div className="wa-row-msg">
                       {conversation.last.direction === "out" ? "You: " : ""}{conversation.last.body}
