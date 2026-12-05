@@ -1687,7 +1687,7 @@ button, a, [role="button"] {
   .wa-page { padding: 10px 12px calc(92px + env(safe-area-inset-bottom)); }
   .wa-page.wa-bleed { padding: 0; }
   .km-content:has(.wa-page.wa-bleed) { height: 100dvh; padding: 0; overflow: hidden; }
-  .wa-page.wa-bleed .wa-list-scroll { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .wa-page.wa-bleed .wa-list-scroll { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .wa-inbox { grid-template-columns: 1fr; min-height: 0; }
   .wa-list { border-right: 0; }
   .wa-thread { display: none; }
@@ -1706,10 +1706,9 @@ button, a, [role="button"] {
   .wa-line { max-width: 88%; }
   .wa-bubble { max-width: 84%; }
   .wa-quick { padding: 10px 10px 0; }
-  /* The full-screen thread keeps the floating dock in view, so the composer
-     floats just above it instead of underneath. */
-  .wa-composer { margin: 12px 10px calc(86px + env(safe-area-inset-bottom)); padding: 6px; }
-  .wa-emoji { bottom: calc(58px + 86px + env(safe-area-inset-bottom)); }
+  /* WhatsApp has no bottom dock, so the composer sits at the bottom edge. */
+  .wa-composer { margin: 12px 10px calc(12px + env(safe-area-inset-bottom)); padding: 6px; }
+  .wa-emoji { bottom: calc(58px + 12px + env(safe-area-inset-bottom)); }
 }
 
 /* ===== Liquid glass =====
