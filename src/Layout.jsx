@@ -190,16 +190,14 @@ export default function Layout({ children, currentPageName }) {
       </main>
 
       {/* ===== Mobile navigation (bottom bar + more sheet) ===== */}
-      {!location.pathname.startsWith("/WhatsApp") && (
-        <MobileNav
-          navigation={navigation}
-          clientNav={clientNav}
-          adminNav={adminNav}
-          user={user}
-          newLeadsCount={newLeadsCount}
-          onLogout={handleLogout}
-        />
-      )}
+      <MobileNav
+        navigation={navigation}
+        clientNav={clientNav}
+        adminNav={adminNav}
+        user={user}
+        newLeadsCount={newLeadsCount}
+        onLogout={handleLogout}
+      />
     </div>
   );
 }
