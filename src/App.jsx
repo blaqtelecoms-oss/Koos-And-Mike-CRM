@@ -58,7 +58,7 @@ const RoleBasedRedirect = () => {
   useEffect(() => {
     if (isAuthenticated && user) {
       if (user.role === 'admin') {
-        navigate('/Dashboard', { replace: true });
+        navigate('/WhatsApp', { replace: true });
       } else {
         navigate('/MyLeads', { replace: true });
       }
