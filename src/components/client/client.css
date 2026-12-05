@@ -703,13 +703,35 @@
 
 [data-theme="light"] .kc-car-tag { color: #17130a; background: rgba(255, 255, 255, .92); }
 
-.kc-car-body { display: flex; flex-direction: column; gap: 7px; padding: 14px 16px 15px; }
+.kc-car-body { display: flex; flex-direction: column; gap: 6px; padding: 15px 16px 14px; }
+
+/* Year and mileage as a quiet spec label above the model name */
+.kc-car-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 9.5px/1 'Inter', system-ui, sans-serif;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.kc-car-eyebrow span + span { position: relative; padding-left: 15px; }
+.kc-car-eyebrow span + span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 7px;
+  height: 1px;
+  background: currentColor;
+  opacity: .45;
+}
 
 .kc-car-title {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -.15px;
+  line-height: 1.45;
+  letter-spacing: .1px;
   color: var(--ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -717,7 +739,7 @@
   overflow: hidden;
 }
 
-.kc-car-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 10.5px; color: var(--mut); }
+.kc-car-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 10.5px; letter-spacing: .1px; color: var(--mut); }
 .kc-car-meta span { display: inline-flex; align-items: center; gap: 4px; }
 .kc-car-meta svg { width: 12px; height: 12px; opacity: .6; }
 
@@ -726,14 +748,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 3px;
-  padding-top: 10px;
+  margin-top: 4px;
+  padding-top: 11px;
   border-top: 1px solid var(--kc-line);
-  font-size: 10.5px;
+  font-size: 11px;
+  letter-spacing: .1px;
   color: var(--mut);
 }
 
-.kc-car-foot b { font-weight: 600; color: var(--kc-accent-ink); }
+.kc-car-foot b { font-weight: 600; letter-spacing: .2px; color: var(--kc-accent-ink); }
 .kc-car-foot svg { width: 14px; height: 14px; opacity: .45; transition: transform .2s, opacity .2s; }
 .kc-car:hover .kc-car-foot svg { transform: translateX(2px); opacity: .8; }
 
