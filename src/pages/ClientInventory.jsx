@@ -7,6 +7,7 @@ import ClientLayout from "@/components/client/ClientLayout";
 import ClientVehicleCard from "@/components/client/ClientVehicleCard";
 import EmptyState from "@/components/premium/EmptyState";
 import Pagination from "@/components/premium/Pagination";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const PAGE_SIZE = 100;
 
@@ -20,18 +21,16 @@ export default function ClientInventory() {
     queryFn: () => api.entities.Vehicle.filter({ status: "Available" }, "-created_date", 500),
   });
 
-  // Make categories built from the live stock, busiest first.
+  // Make categories built from the live stock, alphabetical for the menu.
   const makes = useMemo(() => {
-    const counts = new Map();
+    const seen = new Map();
     vehicles.forEach((vehicle) => {
       const name = (vehicle.make || "").trim();
       if (!name) return;
       const key = name.toLowerCase();
-      const entry = counts.get(key) || { name, count: 0 };
-      entry.count += 1;
-      counts.set(key, entry);
+      if (!seen.has(key)) seen.set(key, name);
     });
-    return [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    return [...seen.values()].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
   }, [vehicles]);
 
   const filtered = useMemo(() => {
@@ -77,16 +76,17 @@ export default function ClientInventory() {
           />
         </div>
 
-        <span className={`km-chip ${make === "All" ? "active" : ""}`} onClick={() => setMake("All")}>All makes</span>
-        {makes.map(({ name }) => (
-          <span
-            key={name}
-            className={`km-chip ${make.toLowerCase() === name.toLowerCase() ? "active" : ""}`}
-            onClick={() => setMake(name)}
-          >
-            {name}
-          </span>
-        ))}
+        <Select value={make} onValueChange={setMake}>
+          <SelectTrigger className="kc-make-select" aria-label="Filter by make">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="kc-make-menu">
+            <SelectItem value="All">All makes</SelectItem>
+            {makes.map((name) => (
+              <SelectItem key={name} value={name}>{name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         <span className="kc-count">{filtered.length} vehicle{filtered.length === 1 ? "" : "s"}</span>
       </div>
