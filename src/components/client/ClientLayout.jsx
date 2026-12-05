@@ -1,17 +1,14 @@
 import "./client.css";
 import { useLayoutEffect } from "react";
 import { PUBLIC_ASSETS } from "@/lib/supabaseUrl";
-import { ChevronRight, MessageCircle } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
-import ClientSidebar, { clientSectionLabel } from "@/components/client/ClientSidebar";
+import { MessageCircle } from "lucide-react";
+import { Link } from "react-router-dom";
+import ClientTopNav from "@/components/client/ClientTopNav";
 import ClientMobileNav from "@/components/client/ClientMobileNav";
 
 const WHATSAPP = "https://wa.me/27640815974";
 
 export default function ClientLayout({ children }) {
-  const { pathname } = useLocation();
-  const section = clientSectionLabel(pathname);
-
   // The client portal is dark only — lock the theme while it is mounted.
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -25,11 +22,9 @@ export default function ClientLayout({ children }) {
 
   return (
     <div className="km-client km-app">
-      <ClientSidebar />
-
       <main className="km-content" data-page-content>
         <div className="km-topbar">
-          {/* Phones keep the compact brand bar; desktop shows the section trail */}
+          {/* Brand + nav live in one header now that the sidebar is gone */}
           <Link to="/ClientPortal" className="km-topbar-brand" style={{ textDecoration: "none" }}>
             <span className="km-topbar-logo">
               <img src={`${PUBLIC_ASSETS}/km-logo-round.png`} alt="Koos & Mike Cars" />
@@ -41,11 +36,6 @@ export default function ClientLayout({ children }) {
           </Link>
 
           <div className="km-topbar-actions">
-            <div className="km-pill km-pill-search kc-section-pill">
-              <span>Client portal</span>
-              <ChevronRight />
-              <b>{section}</b>
-            </div>
             <a
               className="km-pill"
               href={WHATSAPP}
@@ -58,6 +48,8 @@ export default function ClientLayout({ children }) {
               <span className="km-pill-name">WhatsApp</span>
             </a>
           </div>
+
+          <ClientTopNav />
         </div>
 
         {children}
