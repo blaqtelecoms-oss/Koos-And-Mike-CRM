@@ -335,14 +335,15 @@
 }
 .kc-stage-car-info { min-width: 0; }
 .kc-stage-car-info b {
-  display: block;
+  display: -webkit-box;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.35;
   letter-spacing: -.15px;
   color: #fff;
-  white-space: nowrap;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 .kc-stage-car-info small {
   display: block;
@@ -711,9 +712,11 @@
   letter-spacing: .25px;
   text-transform: uppercase;
   color: var(--ink);
-  white-space: nowrap;
+  min-height: 2.7em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* Spec row: gold year chip, mileage, gearbox, fuel — price anchored right */
