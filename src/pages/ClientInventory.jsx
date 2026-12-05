@@ -7,7 +7,7 @@ import ClientLayout from "@/components/client/ClientLayout";
 import ClientVehicleCard from "@/components/client/ClientVehicleCard";
 import EmptyState from "@/components/premium/EmptyState";
 import Pagination from "@/components/premium/Pagination";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import MakeFilter from "@/components/client/MakeFilter";
 
 const PAGE_SIZE = 100;
 
@@ -76,17 +76,7 @@ export default function ClientInventory() {
           />
         </div>
 
-        <Select value={make} onValueChange={setMake}>
-          <SelectTrigger className="kc-make-select" aria-label="Filter by make">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="kc-make-menu">
-            <SelectItem value="All">All makes</SelectItem>
-            {makes.map((name) => (
-              <SelectItem key={name} value={name}>{name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <MakeFilter makes={makes} value={make} onChange={setMake} />
 
         <span className="kc-count">{filtered.length} vehicle{filtered.length === 1 ? "" : "s"}</span>
       </div>
