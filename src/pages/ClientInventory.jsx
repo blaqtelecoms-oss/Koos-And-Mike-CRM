@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/supabaseClient";
 import { Car, Search } from "lucide-react";
@@ -13,14 +12,9 @@ import { STANDS } from "@/lib/vehicleOptions";
 const PAGE_SIZE = 100;
 
 export default function ClientInventory() {
-  // Home search and make tiles link here with ?q=<make or model>.
-  const [params] = useSearchParams();
-  const queryParam = params.get("q") || "";
-  const [search, setSearch] = useState(queryParam);
+  const [search, setSearch] = useState("");
   const [stand, setStand] = useState("All");
   const [page, setPage] = useState(1);
-
-  useEffect(() => { setSearch(queryParam); }, [queryParam]);
 
   const { data: vehicles = [], isLoading } = useQuery({
     queryKey: ["vehicles-public", "all"],

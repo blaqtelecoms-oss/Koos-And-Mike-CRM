@@ -1,13 +1,12 @@
 import "./client.css";
 import { useLayoutEffect } from "react";
 import { PUBLIC_ASSETS } from "@/lib/supabaseUrl";
-import { Bell, HelpCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import ClientTopNav from "@/components/client/ClientTopNav";
 import ClientMobileNav from "@/components/client/ClientMobileNav";
 
 const WHATSAPP = "https://wa.me/27640815974";
-const HELP_LINK = `${WHATSAPP}?text=${encodeURIComponent("Hi Koos & Mike, I need some help with a vehicle.")}`;
 
 export default function ClientLayout({ children }) {
   // The client portal is dark only — lock the theme while it is mounted.
@@ -24,39 +23,29 @@ export default function ClientLayout({ children }) {
   return (
     <div className="km-client km-app">
       <main className="km-content" data-page-content>
-        <div className="km-topbar kc-apphead">
-          {/* Brand + app actions, styled as the portal's warm espresso app bar */}
+        <div className="km-topbar">
+          {/* Brand + nav live in one header now that the sidebar is gone */}
           <Link to="/ClientPortal" className="km-topbar-brand" style={{ textDecoration: "none" }}>
             <span className="km-topbar-logo">
               <img src={`${PUBLIC_ASSETS}/km-logo-round.png`} alt="Koos & Mike Cars" />
             </span>
             <div>
               <b>Koos &amp; Mike</b>
-              <small>Cars</small>
+              <small>Client Portal</small>
             </div>
           </Link>
 
-          <div className="km-topbar-actions kc-head-actions">
+          <div className="km-topbar-actions">
             <a
-              className="kc-head-btn"
+              className="km-pill"
               href={WHATSAPP}
               target="_blank"
               rel="noreferrer"
               aria-label="Chat to us on WhatsApp"
-              title="Chat on WhatsApp"
+              style={{ textDecoration: "none" }}
             >
-              <Bell />
-              <i className="kc-head-dot" aria-hidden="true" />
-            </a>
-            <a
-              className="kc-head-btn"
-              href={HELP_LINK}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Get help"
-              title="Help"
-            >
-              <HelpCircle />
+              <MessageCircle style={{ width: 17, height: 17, strokeWidth: 1.7 }} />
+              <span className="km-pill-name">WhatsApp</span>
             </a>
           </div>
 
