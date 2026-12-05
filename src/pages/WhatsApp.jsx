@@ -171,15 +171,17 @@ export default function WhatsApp() {
   };
 
   return (
-    <div className="wa-page">
-      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-        <span className={`km-chip ${tab === "broadcast" ? "active" : ""}`} onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>
-          <Users style={{ width: 14, height: 14 }} /> Send to leads
-        </span>
-        <span className={`km-chip ${tab === "inbox" ? "active" : ""}`} onClick={() => { setTab("inbox"); setThreadOpen(false); }}>
-          <Inbox style={{ width: 14, height: 14 }} /> Conversations
-        </span>
-      </div>
+    <div className={`wa-page ${tab === "inbox" && conversations.length > 0 ? "wa-bleed" : ""}`}>
+      {tab !== "inbox" && (
+        <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+          <span className={`km-chip ${tab === "broadcast" ? "active" : ""}`} onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>
+            <Users style={{ width: 14, height: 14 }} /> Send to leads
+          </span>
+          <span className={`km-chip ${tab === "inbox" ? "active" : ""}`} onClick={() => { setTab("inbox"); setThreadOpen(false); }}>
+            <Inbox style={{ width: 14, height: 14 }} /> Conversations
+          </span>
+        </div>
+      )}
 
       {error && (
         <div style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "10px 14px", marginBottom: 14, borderRadius: 12, background: "#dc26261a", border: "1px solid #dc262655", color: "var(--ink)", fontSize: 12.5 }}>
@@ -244,6 +246,14 @@ export default function WhatsApp() {
           <div className="wa-list">
             <div className="wa-list-head">
               <div className="wa-list-title">Chats <span>{conversations.length}</span></div>
+              <div className="wa-view-tabs">
+                <button type="button" className="wa-view-tab" title="Send to leads" aria-label="Send to leads" onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>
+                  <Users style={{ width: 14, height: 14 }} />
+                </button>
+                <button type="button" className="wa-view-tab active" title="Conversations" aria-label="Conversations">
+                  <Inbox style={{ width: 14, height: 14 }} />
+                </button>
+              </div>
             </div>
             <div className="wa-search">
               <Search style={{ width: 14, height: 14 }} />
