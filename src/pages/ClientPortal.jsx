@@ -63,7 +63,7 @@ export default function ClientPortal() {
 
   return (
     <ClientLayout>
-      {/* Dark-blue app hero — rotating showcase of cars and services */}
+      {/* Warm app hero — rotating showcase of cars and services */}
       <ClientHero vehicles={vehicles} />
 
       {/* Sheet that carries the search, makes, services and the rest of home */}

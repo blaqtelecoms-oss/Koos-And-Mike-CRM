@@ -1,6 +1,6 @@
 /* ============================================================
    Client portal — app-style home.
-   Dark-blue hero on top, a rounded sheet below carrying the
+   Warm espresso hero on top, a rounded sheet below carrying the
    search, the make grid and the service rail.
    ============================================================ */
 
@@ -11,8 +11,9 @@
   overflow: hidden;
   color: #fff;
   background:
-    radial-gradient(120% 90% at 88% -18%, rgba(126, 176, 255, .30), rgba(126, 176, 255, 0) 62%),
-    linear-gradient(180deg, var(--kc-navy-2) 0%, var(--kc-navy-3) 100%);
+    radial-gradient(120% 90% at 88% -18%, rgba(214, 173, 102, .24), rgba(214, 173, 102, 0) 62%),
+    radial-gradient(90% 80% at 0% 0%, rgba(184, 144, 79, .16), rgba(184, 144, 79, 0) 58%),
+    linear-gradient(180deg, var(--kc-app-2) 0%, var(--kc-app-3) 100%);
 }
 
 @media (max-width: 900px) {
@@ -27,8 +28,8 @@
   .kc-app-hero {
     margin: 4px 0 24px;
     border-radius: 28px;
-    border: 1px solid rgba(255, 255, 255, .08);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+    border: 1px solid rgba(231, 199, 143, .16);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(231, 199, 143, .10);
   }
 }
 
@@ -88,14 +89,15 @@
   margin-top: 14px;
   padding: 0 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .12);
-  border: 1px solid rgba(255, 255, 255, .2);
-  color: #fff;
-  font: 600 11px 'Inter', system-ui, sans-serif;
+  background: linear-gradient(160deg, var(--gold-light), var(--gold) 48%, var(--gold-deep));
+  border: 1px solid rgba(255, 255, 255, .32);
+  color: #1a1300;
+  font: 700 11px 'Inter', system-ui, sans-serif;
   text-decoration: none;
-  transition: background .2s, border-color .2s;
+  box-shadow: 0 10px 22px rgba(214, 173, 102, .24), inset 0 1px 0 rgba(255, 255, 255, .45);
+  transition: filter .2s, box-shadow .2s;
 }
-.kc-app-hero-cta:hover { background: rgba(255, 255, 255, .2); border-color: rgba(255, 255, 255, .34); }
+.kc-app-hero-cta:hover { filter: brightness(1.06); box-shadow: 0 12px 26px rgba(214, 173, 102, .32), inset 0 1px 0 rgba(255, 255, 255, .5); }
 .kc-app-hero-cta:active { transform: scale(.97); }
 .kc-app-hero-cta svg { width: 14px; height: 14px; }
 
@@ -107,9 +109,9 @@
   aspect-ratio: 4 / 3;
   border-radius: 14px;
   overflow: hidden;
-  background: rgba(255, 255, 255, .07);
-  border: 1px solid rgba(255, 255, 255, .22);
-  box-shadow: 0 16px 30px rgba(0, 0, 0, .38);
+  background: rgba(214, 173, 102, .06);
+  border: 1px solid rgba(231, 199, 143, .26);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, .42), 0 0 0 1px rgba(0, 0, 0, .25);
 }
 .kc-app-hero-art img,
 .kc-app-hero-art a > div { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -143,11 +145,11 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .3);
+  background: rgba(231, 199, 143, .32);
   cursor: pointer;
   transition: width .28s ease, background .28s ease;
 }
-.kc-app-hero-dot.active { width: 20px; background: #fff; }
+.kc-app-hero-dot.active { width: 20px; background: var(--gold-light); }
 
 /* ===== Sheet ===== */
 .kc-sheet {
@@ -162,7 +164,8 @@
     margin: -22px -16px calc(-112px - env(safe-area-inset-bottom));
     padding: 22px 16px calc(124px + env(safe-area-inset-bottom));
     border-radius: 26px 26px 0 0;
-    box-shadow: 0 -14px 34px rgba(0, 0, 0, .45);
+    border-top: 1px solid rgba(231, 199, 143, .10);
+    box-shadow: 0 -14px 34px rgba(0, 0, 0, .5);
   }
 }
 
@@ -256,7 +259,7 @@
   z-index: 25;
   border: 0;
   padding: 0;
-  background: rgba(4, 8, 15, .45);
+  background: rgba(8, 6, 4, .5);
   cursor: default;
 }
 
@@ -268,9 +271,9 @@
   z-index: 30;
   overflow: hidden;
   border-radius: 16px;
-  background: #12161d;
-  border: 1px solid rgba(255, 255, 255, .1);
-  box-shadow: 0 26px 50px rgba(0, 0, 0, .6);
+  background: #17120c;
+  border: 1px solid rgba(231, 199, 143, .14);
+  box-shadow: 0 26px 50px rgba(0, 0, 0, .65);
 }
 
 .kc-searchpanel-head {
@@ -387,8 +390,8 @@
   gap: 7px;
   padding: 14px 6px 12px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, .045);
-  border: 1px solid rgba(255, 255, 255, .07);
+  background: rgba(231, 199, 143, .05);
+  border: 1px solid rgba(231, 199, 143, .10);
   text-decoration: none;
   transition: border-color .2s, background .2s, transform .2s;
 }
@@ -448,8 +451,8 @@
   gap: 7px;
   padding: 12px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, .045);
-  border: 1px solid rgba(255, 255, 255, .07);
+  background: rgba(231, 199, 143, .05);
+  border: 1px solid rgba(231, 199, 143, .10);
   text-decoration: none;
   transition: border-color .2s, transform .2s;
 }

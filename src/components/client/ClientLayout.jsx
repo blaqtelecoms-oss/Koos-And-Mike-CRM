@@ -25,7 +25,7 @@ export default function ClientLayout({ children }) {
     <div className="km-client km-app">
       <main className="km-content" data-page-content>
         <div className="km-topbar kc-apphead">
-          {/* Brand + app actions, styled as the portal's dark-blue app bar */}
+          {/* Brand + app actions, styled as the portal's warm espresso app bar */}
           <Link to="/ClientPortal" className="km-topbar-brand" style={{ textDecoration: "none" }}>
             <span className="km-topbar-logo">
               <img src={`${PUBLIC_ASSETS}/km-logo-round.png`} alt="Koos & Mike Cars" />
