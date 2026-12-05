@@ -26,9 +26,14 @@ export default function ClientMobileNav() {
   const tab = (item) => {
     const Icon = item.icon;
     return (
-      <Link key={item.label} to={item.path} className={`km-mnav-item ${isActive(item) ? "active" : ""}`}>
-        <span className="km-mnav-icon"><Icon /></span>
-        <span>{item.short || item.label}</span>
+      <Link
+        key={item.label}
+        to={item.path}
+        className={`km-mnav-tab ${isActive(item) ? "active" : ""}`}
+        aria-label={item.label}
+        title={item.label}
+      >
+        <Icon />
       </Link>
     );
   };
@@ -85,21 +90,25 @@ export default function ClientMobileNav() {
         </div>
       )}
 
-      <nav className="km-mnav" aria-label="Client portal navigation">
-        {left.map(tab)}
-
-        <button
-          type="button"
-          className={`km-mnav-more ${open ? "active" : ""}`}
-          onClick={() => setOpen((current) => !current)}
-          aria-expanded={open}
-          aria-label="More"
-        >
-          <span className="km-mnav-more-orb">{open ? <X /> : <Menu />}</span>
-        </button>
-
-        {right.map(tab)}
-      </nav>
+      <div className="km-mnav-dock">
+        <div className="km-mnav-wrap">
+          <nav className="km-mnav" aria-label="Client portal navigation">
+            {left.map(tab)}
+            <span className="km-mnav-gap" aria-hidden="true" />
+            {right.map(tab)}
+            <button
+              type="button"
+              className={`km-mnav-more ${open ? "active" : ""}`}
+              onClick={() => setOpen((current) => !current)}
+              aria-expanded={open}
+              aria-label="More"
+              title="More"
+            >
+              {open ? <X /> : <Menu />}
+            </button>
+          </nav>
+        </div>
+      </div>
     </>
   );
 }
