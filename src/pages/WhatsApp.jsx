@@ -6,7 +6,7 @@ import EmptyState from "@/components/premium/EmptyState";
 import Avatar from "@/components/premium/Avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertTriangle, Check, CheckCheck, ChevronLeft, Inbox, MessageCircle, Search, Send, Smile, Users } from "lucide-react";
+import { AlertTriangle, Check, CheckCheck, ChevronLeft, Clock, Inbox, MessageCircle, Mic, Phone, Search, Send, Smile, Trash2, Users, Video } from "lucide-react";
 import moment from "moment";
 
 const BATCH = 25;
@@ -31,10 +31,16 @@ export default function WhatsApp() {
   const [reply, setReply] = useState("");
   const [replying, setReplying] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [recordingMs, setRecordingMs] = useState(0);
+  const [sendingAudio, setSendingAudio] = useState(false);
   const messagesRef = useRef(null);
   const threadRef = useRef(null);
   const inputRef = useRef(null);
   const focusPending = useRef(false);
+  const recorderRef = useRef(null);
+  const chunksRef = useRef([]);
+  const streamRef = useRef(null);
 
   const { data: leads = [] } = useQuery({
     queryKey: ["leads", "whatsapp"],
@@ -153,22 +159,161 @@ export default function WhatsApp() {
     }
   };
 
+  // Optimistic cache writes: the bubble shows up the moment you hit send,
+  // then the server copy replaces it once the request settles.
+  const pushOptimistic = (item) =>
+    qc.setQueryData(["whatsapp-messages"], (old = []) => [...(old || []), item]);
+  const dropOptimistic = (id) =>
+    qc.setQueryData(["whatsapp-messages"], (old = []) => (old || []).filter((m) => m.id !== id));
+
   const sendReply = async () => {
     const text = reply.trim();
     if (!text || !active) return;
+    const tempId = `tmp-${Date.now()}`;
     setError("");
+    setReply("");
+    setEmojiOpen(false);
     setReplying(true);
+    pushOptimistic({
+      id: tempId,
+      phone: active.phone,
+      lead_id: active.lead?.id ?? null,
+      direction: "out",
+      body: text,
+      status: "sending",
+      created_at: new Date().toISOString(),
+    });
     try {
       await api.functions.invoke("whatsappSend", { to: active.phone, lead_id: active.lead?.id ?? null, text });
-      setReply("");
-      setEmojiOpen(false);
-      qc.invalidateQueries(["whatsapp-messages"]);
     } catch (err) {
       setError(err.message || "Could not send the reply");
     } finally {
+      await qc.refetchQueries(["whatsapp-messages"]).catch(() => {});
+      dropOptimistic(tempId);
       setReplying(false);
     }
   };
+
+  const releaseStream = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+  };
+
+  const startRecording = async () => {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError("Voice notes are not supported in this browser.");
+      return;
+    }
+    setError("");
+    setEmojiOpen(false);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const mime = ["audio/mp4", "audio/ogg;codecs=opus", "audio/webm;codecs=opus", "audio/webm"].find(
+        (type) => MediaRecorder.isTypeSupported(type),
+      );
+      const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      chunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => releaseStream();
+      recorder.start();
+      recorderRef.current = recorder;
+      setRecordingMs(0);
+      setRecording(true);
+    } catch {
+      releaseStream();
+      setError("Microphone access is needed to record a voice note.");
+    }
+  };
+
+  const cancelRecording = () => {
+    const recorder = recorderRef.current;
+    recorderRef.current = null;
+    if (recorder && recorder.state !== "inactive") {
+      recorder.onstop = null;
+      recorder.stop();
+    }
+    releaseStream();
+    setRecording(false);
+    setRecordingMs(0);
+  };
+
+  const stopRecording = () =>
+    new Promise((resolve) => {
+      const recorder = recorderRef.current;
+      recorderRef.current = null;
+      if (!recorder) return resolve(null);
+      const mime = recorder.mimeType || "audio/webm";
+      recorder.onstop = () => {
+        releaseStream();
+        resolve(new Blob(chunksRef.current, { type: mime }));
+      };
+      recorder.stop();
+    });
+
+  const blobToBase64 = (blob) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+
+  const sendVoiceNote = async () => {
+    if (!active) return;
+    const seconds = Math.max(1, Math.round(recordingMs / 1000));
+    const blob = await stopRecording();
+    setRecording(false);
+    setRecordingMs(0);
+    if (!blob || !blob.size) return;
+    const tempId = `tmp-${Date.now()}`;
+    setError("");
+    setSendingAudio(true);
+    pushOptimistic({
+      id: tempId,
+      phone: active.phone,
+      lead_id: active.lead?.id ?? null,
+      direction: "out",
+      body: `🎤 Voice message (${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")})`,
+      status: "sending",
+      created_at: new Date().toISOString(),
+    });
+    try {
+      const audio_base64 = await blobToBase64(blob);
+      await api.functions.invoke("whatsappSend", {
+        to: active.phone,
+        lead_id: active.lead?.id ?? null,
+        audio_base64,
+        audio_mime: blob.type || "audio/webm",
+        audio_seconds: seconds,
+      });
+    } catch (err) {
+      setError(err.message || "Could not send the voice note");
+    } finally {
+      await qc.refetchQueries(["whatsapp-messages"]).catch(() => {});
+      dropOptimistic(tempId);
+      setSendingAudio(false);
+    }
+  };
+
+  const startVideoCall = () => {
+    if (!active) return;
+    const key = `km-video-${active.phone}`;
+    let room = sessionStorage.getItem(key);
+    if (!room) {
+      room = `KoosMike-${active.phone.slice(-9)}-${Math.random().toString(36).slice(2, 8)}`;
+      sessionStorage.setItem(key, room);
+    }
+    window.open(`https://meet.jit.si/${room}`, "_blank", "noopener,noreferrer");
+  };
+
+  useEffect(() => {
+    if (!recording) return;
+    const id = setInterval(() => setRecordingMs((ms) => ms + 1000), 1000);
+    return () => clearInterval(id);
+  }, [recording]);
 
   return (
     <div className={`wa-page ${tab === "inbox" && conversations.length > 0 ? "wa-bleed" : ""}`}>
@@ -304,6 +449,14 @@ export default function WhatsApp() {
                   <b>{active.lead?.lead_name || `+${active.phone}`}</b>
                   <span>+{active.phone}</span>
                 </div>
+                <div className="wa-thread-actions">
+                  <a className="wa-glass-btn" href={`tel:+${active.phone}`} title="Voice call" aria-label="Voice call">
+                    <Phone />
+                  </a>
+                  <button type="button" className="wa-glass-btn" title="Video call" aria-label="Video call" onClick={startVideoCall}>
+                    <Video />
+                  </button>
+                </div>
               </div>
 
               <div className="wa-messages" ref={messagesRef}>
@@ -316,9 +469,11 @@ export default function WhatsApp() {
                       <span className="wa-time">
                         {moment(item.created_at).format("HH:mm")}
                         {item.direction === "out" && item.status !== "failed" && (
-                          item.status === "delivered" || item.status === "read"
-                            ? <CheckCheck className={`wa-tick ${item.status === "read" ? "read" : ""}`} />
-                            : <Check className="wa-tick" />
+                          item.status === "sending"
+                            ? <Clock className="wa-tick" />
+                            : item.status === "delivered" || item.status === "read"
+                              ? <CheckCheck className={`wa-tick ${item.status === "read" ? "read" : ""}`} />
+                              : <Check className="wa-tick" />
                         )}
                       </span>
                       {item.status === "failed" && item.error && (
@@ -357,24 +512,50 @@ export default function WhatsApp() {
                     ))}
                   </div>
                 )}
-                <button type="button" className="wa-emoji-btn" onClick={() => setEmojiOpen((open) => !open)} aria-label="Emoji">
-                  <Smile style={{ width: 20, height: 20 }} />
-                </button>
-                <textarea
-                  ref={inputRef}
-                  className="wa-input"
-                  value={reply}
-                  onChange={(e) => setReply(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendReply(); } }}
-                  onFocus={() => { const box = messagesRef.current; if (box) box.scrollTop = box.scrollHeight; }}
-                  rows={1}
-                  enterKeyHint="send"
-                  autoComplete="off"
-                  placeholder="Message"
-                />
-                <button type="button" className="wa-send" onClick={sendReply} disabled={replying || !reply.trim()} aria-label="Send message">
-                  <Send style={{ width: 18, height: 18 }} />
-                </button>
+                {recording ? (
+                  <>
+                    <div className="wa-recording">
+                      <span className="wa-rec-dot" />
+                      <span className="wa-rec-time">
+                        {Math.floor(recordingMs / 60000)}:{String(Math.floor((recordingMs % 60000) / 1000)).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <button type="button" className="wa-emoji-btn" onClick={cancelRecording} aria-label="Cancel voice note">
+                      <Trash2 style={{ width: 18, height: 18 }} />
+                    </button>
+                    <button type="button" className="wa-send" onClick={sendVoiceNote} disabled={sendingAudio} aria-label="Send voice note">
+                      <Send style={{ width: 18, height: 18 }} />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className="wa-emoji-btn" onClick={() => setEmojiOpen((open) => !open)} aria-label="Emoji">
+                      <Smile style={{ width: 20, height: 20 }} />
+                    </button>
+                    <textarea
+                      ref={inputRef}
+                      className="wa-input"
+                      value={reply}
+                      onChange={(e) => setReply(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendReply(); } }}
+                      onFocus={() => { const box = messagesRef.current; if (box) box.scrollTop = box.scrollHeight; }}
+                      rows={1}
+                      enterKeyHint="send"
+                      autoComplete="off"
+                      disabled={sendingAudio}
+                      placeholder="Message"
+                    />
+                    {reply.trim() ? (
+                      <button type="button" className="wa-send" onClick={sendReply} disabled={replying} aria-label="Send message">
+                        <Send style={{ width: 18, height: 18 }} />
+                      </button>
+                    ) : (
+                      <button type="button" className="wa-send" onClick={startRecording} disabled={sendingAudio} aria-label="Record voice note">
+                        <Mic style={{ width: 18, height: 18 }} />
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
             </div>
           )}

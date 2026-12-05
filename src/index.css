@@ -1544,7 +1544,13 @@ button, a, [role="button"] {
   box-shadow: 0 6px 16px rgba(30,50,80,.12), inset 0 1px 0 #fff;
 }
 .wa-back:hover { background: #fff; }
+.wa-thread-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.wa-thread-actions .wa-glass-btn { width: 34px; height: 34px; text-decoration: none; }
 .wa-thread-id { min-width: 0; }
+.wa-recording { display: flex; align-items: center; gap: 8px; flex: 1; padding: 0 6px 0 12px; }
+.wa-rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,.16); animation: wa-rec-pulse 1.2s ease-in-out infinite; }
+.wa-rec-time { font-size: 13px; font-variant-numeric: tabular-nums; color: #33404f; }
+@keyframes wa-rec-pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
 .wa-thread-id b { display: block; font-size: 15px; font-weight: 650; letter-spacing: -.015em; color: #0f1720; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wa-thread-id span { display: block; margin-top: 1px; font-size: 11.5px; color: #6f7c8a; }
 

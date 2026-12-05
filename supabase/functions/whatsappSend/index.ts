@@ -54,6 +54,35 @@ const sendTemplate = (to: string, text: string, name: string, lang: string) =>
     },
   });
 
+// Voice notes: WhatsApp only accepts aac / mp4 / mpeg / amr / ogg audio.
+// Browsers that record webm (Chrome) get the file delivered as a document instead.
+const AUDIO_TYPES = new Set(["audio/aac", "audio/mp4", "audio/mpeg", "audio/amr", "audio/ogg"]);
+
+async function uploadMedia(bytes: Uint8Array, mime: string, filename: string) {
+  const creds = credentials();
+  if (!creds) throw new Error("WhatsApp is not configured");
+  const form = new FormData();
+  form.append("messaging_product", "whatsapp");
+  form.append("type", mime);
+  form.append("file", new Blob([bytes], { type: mime }), filename);
+  const res = await fetch(`${GRAPH}/${creds.phoneId}/media`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${creds.token}` },
+    body: form,
+  });
+  const data: any = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error?.message || `WhatsApp media upload failed (${res.status})`);
+  return String(data.id);
+}
+
+const decodeBase64 = (value: string) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+
+const sendAudio = (to: string, mediaId: string) =>
+  postMessage({ to, type: "audio", audio: { id: mediaId } });
+
+const sendDocument = (to: string, mediaId: string, filename: string) =>
+  postMessage({ to, type: "document", document: { id: mediaId, filename } });
+
 const hasOpenWindow = async (sb: ReturnType<typeof db>, phone: string) => {
   const since = new Date(Date.now() - WINDOW_MS).toISOString();
   const { data } = await sb
@@ -79,7 +108,11 @@ serve(async (req) => {
 
   const body = await req.json().catch(() => ({}));
   const text = String(body.text ?? "").trim();
-  if (!text) return json({ error: "Message text is required" }, 400);
+  const audioBase64 = typeof body.audio_base64 === "string" ? body.audio_base64 : "";
+  const audioMime = String(body.audio_mime || "audio/webm").split(";")[0].trim().toLowerCase();
+  const audioSeconds = Math.max(0, Math.round(Number(body.audio_seconds) || 0));
+  if (!text && !audioBase64) return json({ error: "Message text is required" }, 400);
+  if (audioBase64.length > 12_000_000) return json({ error: "Voice note is too long to send." }, 400);
 
   const sb = db();
   const recipients: Recipient[] = [];
@@ -107,7 +140,28 @@ serve(async (req) => {
       results.push({ phone: recipient.phone, lead_id: recipient.lead_id, ok: false, error: "Invalid phone number" });
       continue;
     }
+    const storedBody = audioBase64 ? "🎤 Voice message" : text;
     try {
+      if (audioBase64) {
+        if (!(await hasOpenWindow(sb, phone))) {
+          throw new Error("Voice notes can only be sent within 24 hours of the customer's last message.");
+        }
+        const extension = audioMime.split("/")[1] || "webm";
+        const mediaId = await uploadMedia(decodeBase64(audioBase64), audioMime, `voice-note.${extension}`);
+        const waId = AUDIO_TYPES.has(audioMime)
+          ? await sendAudio(phone, mediaId)
+          : await sendDocument(phone, mediaId, `voice-note.${extension}`);
+        await sb.from("whatsapp_messages").insert({
+          lead_id: recipient.lead_id,
+          phone,
+          direction: "out",
+          body: `🎤 Voice message (${Math.floor(audioSeconds / 60)}:${String(audioSeconds % 60).padStart(2, "0")})`,
+          status: "sent",
+          wa_message_id: waId,
+        });
+        results.push({ phone, lead_id: recipient.lead_id, ok: true, mode: "audio" });
+        continue;
+      }
       const open = await hasOpenWindow(sb, phone);
       const useTemplate = body.mode === "template" || (body.mode !== "text" && !open);
       const waId = useTemplate
@@ -129,7 +183,7 @@ serve(async (req) => {
         lead_id: recipient.lead_id,
         phone,
         direction: "out",
-        body: text,
+        body: storedBody,
         status: "failed",
         error: message,
       });
