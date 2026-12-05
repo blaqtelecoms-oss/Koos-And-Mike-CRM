@@ -1367,8 +1367,7 @@ button, a, [role="button"] {
 /* The WhatsApp view owns the whole content area: header on top, chat filling
    the rest of the screen, with each pane scrolling internally. */
 .km-content:has(.wa-page) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.wa-page { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 16px 22px 18px; }
-.wa-page .km-hero { margin: 6px 0 14px; }
+.wa-page { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 12px 18px 16px; }
 .wa-page .wa-inbox { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 .wa-page .wa-list,
 .wa-page .wa-thread { min-height: 0; overflow: hidden; }

@@ -172,14 +172,7 @@ export default function WhatsApp() {
 
   return (
     <div className="wa-page">
-      <div className="km-hero">
-        <div>
-          <h1 className="km-h1">WhatsApp</h1>
-          <div className="km-sub">Message leads on the number they gave us and answer their replies</div>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
         <span className={`km-chip ${tab === "broadcast" ? "active" : ""}`} onClick={() => { setTab("broadcast"); setThreadOpen(false); }}>
           <Users style={{ width: 14, height: 14 }} /> Send to leads
         </span>
