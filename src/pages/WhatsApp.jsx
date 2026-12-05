@@ -16,7 +16,7 @@ const EMOJIS = ["😀", "😁", "😂", "🤣", "😊", "🙂", "😉", "😍", 
 
 export default function WhatsApp() {
   const qc = useQueryClient();
-  const [tab, setTab] = useState("broadcast");
+  const [tab, setTab] = useState("inbox");
   const [audience, setAudience] = useState("new");
   const [message, setMessage] = useState(
     "Hi there, this is Koos & Mike Cars. We received your enquiry — are you still looking for a vehicle? Reply here and a consultant will assist you.",
