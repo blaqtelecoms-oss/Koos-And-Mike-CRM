@@ -7,7 +7,7 @@ import Avatar from "@/components/premium/Avatar";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 
 // The tabs that stay one tap away on a phone; everything else lives in "More".
-const PRIMARY_PAGES = ["Dashboard", "Leads", "Social Posts"];
+const PRIMARY_PAGES = ["Dashboard", "Leads", "WhatsApp", "Social Posts"];
 
 export default function MobileNav({ navigation = [], clientNav = [], adminNav = [], user, newLeadsCount = 0, onLogout }) {
   const [open, setOpen] = useState(false);
@@ -22,8 +22,11 @@ export default function MobileNav({ navigation = [], clientNav = [], adminNav = 
     .map((name) => navigation.find((item) => item.name === name))
     .filter(Boolean);
   const rest = navigation.filter((item) => !PRIMARY_PAGES.includes(item.name));
-  const left = primary.slice(0, 2);
-  const right = primary.slice(2);
+  const home = primary.find((item) => item.page === "Dashboard") || primary[0];
+  const side = primary.filter((item) => item !== home);
+  const left = side.slice(0, 2);
+  const right = side.slice(2);
+  const HomeIcon = home?.icon;
 
   const groups = [
     { label: "Workspace", items: rest },
@@ -34,6 +37,23 @@ export default function MobileNav({ navigation = [], clientNav = [], adminNav = 
   const href = (item) => (item.path ? item.path : createPageUrl(item.page));
   const isActive = (item) => (item.path ? location.pathname === item.path : location.pathname === createPageUrl(item.page));
   const badgeFor = (item) => (item.page === "Leads" && newLeadsCount > 0 ? newLeadsCount : null);
+
+  const renderTab = (item) => {
+    const Icon = item.icon;
+    const badge = badgeFor(item);
+    return (
+      <Link
+        key={item.name}
+        to={href(item)}
+        className={`km-mnav-tab ${isActive(item) ? "active" : ""}`}
+        aria-label={item.name}
+        title={item.name}
+      >
+        <Icon />
+        {badge != null && <span className="km-mnav-badge">{badge}</span>}
+      </Link>
+    );
+  };
 
   return (
     <>
@@ -95,54 +115,34 @@ export default function MobileNav({ navigation = [], clientNav = [], adminNav = 
       )}
 
       <div className="km-mnav-dock">
-      <nav className="km-mnav" aria-label="Main navigation">
-        {left.map((item) => {
-          const Icon = item.icon;
-          const badge = badgeFor(item);
-          return (
-            <Link
-              key={item.name}
-              to={href(item)}
-              className={`km-mnav-item ${isActive(item) ? "active" : ""}`}
+        <div className="km-mnav-wrap">
+          <nav className="km-mnav" aria-label="Main navigation">
+            {left.map(renderTab)}
+            <span className="km-mnav-gap" aria-hidden="true" />
+            {right.map(renderTab)}
+            <button
+              type="button"
+              className={`km-mnav-tab km-mnav-more ${open ? "active" : ""}`}
+              onClick={() => setOpen((current) => !current)}
+              aria-expanded={open}
+              aria-label="More"
+              title="More"
             >
-              <span className="km-mnav-icon">
-                <Icon />
-                {badge != null && <span className="km-mnav-badge">{badge}</span>}
-              </span>
-              <span>{item.name}</span>
-            </Link>
-          );
-        })}
+              {open ? <X /> : <Menu />}
+            </button>
+          </nav>
 
-        {right.map((item) => {
-          const Icon = item.icon;
-          const badge = badgeFor(item);
-          return (
+          {home && (
             <Link
-              key={item.name}
-              to={href(item)}
-              className={`km-mnav-item ${isActive(item) ? "active" : ""}`}
+              to={href(home)}
+              className={`km-mnav-home ${isActive(home) ? "active" : ""}`}
+              aria-label={home.name}
+              title={home.name}
             >
-              <span className="km-mnav-icon">
-                <Icon />
-                {badge != null && <span className="km-mnav-badge">{badge}</span>}
-              </span>
-              <span>{item.name}</span>
+              {HomeIcon && <HomeIcon />}
             </Link>
-          );
-        })}
-
-      </nav>
-
-        <button
-          type="button"
-          className={`km-mnav-more ${open ? "active" : ""}`}
-          onClick={() => setOpen((current) => !current)}
-          aria-expanded={open}
-          aria-label="More"
-        >
-          {open ? <X /> : <Menu />}
-        </button>
+          )}
+        </div>
       </div>
     </>
   );

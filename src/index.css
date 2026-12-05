@@ -2169,3 +2169,98 @@ button, a, [role="button"] {
   border-color: rgba(23,19,10,.10);
   background: linear-gradient(150deg, rgba(255,255,255,.80), rgba(255,255,255,.46));
 }
+
+/* ===== Bottom dock: solid amber bar with a raised home button ===== */
+@media (max-width: 900px) {
+  .km-mnav-dock {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    z-index: 60;
+    justify-content: center;
+    padding: 0;
+    pointer-events: none;
+  }
+  .km-mnav-dock > * { pointer-events: auto; }
+
+  .km-mnav-wrap {
+    position: relative;
+    display: flex;
+    filter: drop-shadow(0 16px 30px rgba(0,0,0,.45));
+  }
+
+  .km-mnav {
+    display: flex;
+    position: relative;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f6ac2c 0%, #e88f0c 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.42);
+    -webkit-mask: radial-gradient(circle 37px at 50% 0, transparent 36px, #000 37px);
+    mask: radial-gradient(circle 37px at 50% 0, transparent 36px, #000 37px);
+  }
+  .km-mnav::before,
+  .km-mnav::after { content: none !important; display: none !important; }
+
+  .km-mnav-gap { width: 64px; height: 1px; flex: none; }
+
+  .km-app .km-mnav-tab {
+    position: relative;
+    flex: none;
+    box-shadow: none;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 15px;
+    background: none;
+    color: #221a0d;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .18s, color .18s;
+  }
+  .km-app .km-mnav-tab svg { width: 23px; height: 23px; stroke-width: 1.8; }
+  .km-app .km-mnav-tab.active { background: rgba(28,16,0,.16); color: #17110a; }
+  .km-app .km-mnav-tab:active { background: rgba(28,16,0,.10); }
+
+  .km-mnav-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: auto;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #e23a2e;
+    color: #fff;
+    border: 2px solid #f0a018;
+    font: 700 9px/13px 'Inter', sans-serif;
+    text-align: center;
+    box-shadow: none;
+  }
+
+  .km-mnav-home {
+    position: absolute;
+    left: 50%;
+    top: -28px;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #fbd08a 0%, #f0ab44 100%);
+    color: #221a0d;
+    text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .km-mnav-home svg { width: 24px; height: 24px; stroke-width: 1.7; }
+  .km-mnav-home.active { box-shadow: inset 0 0 0 2px rgba(34,26,13,.30), inset 0 1px 0 rgba(255,255,255,.6); }
+}
