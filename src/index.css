@@ -1364,6 +1364,16 @@ button, a, [role="button"] {
 }
 
 /* ===== WhatsApp chat ===== */
+/* The WhatsApp view owns the whole content area: header on top, chat filling
+   the rest of the screen, with each pane scrolling internally. */
+.km-content:has(.wa-page) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.wa-page { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 16px 22px 18px; }
+.wa-page .km-hero { margin: 6px 0 14px; }
+.wa-page .wa-inbox { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.wa-page .wa-list,
+.wa-page .wa-thread { min-height: 0; overflow: hidden; }
+.wa-page .wa-list-scroll,
+.wa-page .wa-messages { max-height: none; }
 .wa-inbox {
   display: grid;
   grid-template-columns: minmax(250px, 350px) minmax(0, 1fr);
@@ -1504,6 +1514,7 @@ button, a, [role="button"] {
 [data-theme="light"] .wa-input { background: transparent; }
 
 @media (max-width: 900px) {
+  .wa-page { padding: 10px 12px calc(92px + env(safe-area-inset-bottom)); }
   .wa-inbox { grid-template-columns: 1fr; min-height: 0; border-radius: 18px; }
   .wa-list { border-right: 0; }
   .wa-list-scroll { max-height: none; }
