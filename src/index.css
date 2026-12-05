@@ -1513,13 +1513,10 @@ button, a, [role="button"] {
 /* ===== Thread: wallpaper showing through clear glass ===== */
 .wa-thread {
   display: flex; flex-direction: column; min-width: 0;
-  background:
-    radial-gradient(58% 46% at 6% -6%, #f6cdb6 0%, rgba(246,205,182,0) 60%),
-    radial-gradient(56% 46% at 97% 0%, #bcd8f8 0%, rgba(188,216,248,0) 60%),
-    radial-gradient(48% 40% at 88% 42%, #e0cdf2 0%, rgba(224,205,242,0) 62%),
-    radial-gradient(64% 54% at 14% 104%, #c6e0f6 0%, rgba(198,224,246,0) 64%),
-    radial-gradient(50% 40% at 50% 55%, rgba(255,255,255,.9), rgba(255,255,255,0) 70%),
-    linear-gradient(160deg, #f6f8fc, #e8eef8);
+  background-color: #ecebe8;
+  background-image: url("/wa-chat-bg.png");
+  background-size: 340px auto;
+  background-repeat: repeat;
 }
 .wa-thread-head {
   display: flex; align-items: center; gap: 10px;
